@@ -106,6 +106,8 @@ Acompanha a cobertura da varredura e apresenta recortes de pacotes por operador,
 
 Prévia e gráficos reaproveitam o resumo até a troca das linhas. O filtro atualiza as duas tabelas de pacotes, a ordem muda só a tabela acionada, e a classificação manual atualiza o operador e a divisão entre comuns e volumosos. O Final usa apenas os totais de pacotes e cobertura. [Resumo compartilhado](../../js/reports/parcel-sweeper/state.js) · [Prévia](../../js/reports/parcel-sweeper/view.js)
 
+A cópia para **Base de Dados** monta os indicadores e a distribuição por operador a partir do resumo compartilhado no momento do clique. A lista usa até 12 linhas de `C185:J200` e independe dos filtros de pacotes e dos ajustes de classificação. [Cópia do Parcel Sweeper](copia-de-dados-para-planilha.md#parcel-sweeper)
+
 Verifique cobertura, casos de exceção e classificação em [parcel-sweeper.test.mjs](../../tests/parcel-sweeper.test.mjs) e [parcel-sweeper-overrides.test.mjs](../../tests/parcel-sweeper-overrides.test.mjs).
 
 ## Reversa

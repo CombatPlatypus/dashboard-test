@@ -15,10 +15,16 @@ Cada bloco por janela tem 56 linhas. Processamento copia o resumo de LHs, os vol
 
 | Relatório | Intervalo | Data | Indicadores |
 | --- | --- | --- | --- |
-| Parcel Sweeper | `C185:J187` | `G185` | Porcentagem em `C187`, separador em `D187`, Total de Bipado em `E187`, Exception em `G187` e Missorted em `I187` |
-| Reversa | `C189:J191` | `G189` | Return em `C191`, Missorted em `E191`, Liquidate em `G191` e Confiscado em `I191` |
+| Parcel Sweeper | `C185:J200` | | Porcentagem em `C187`, separador em `D187`, Total de Bipado em `E187`, Não Escaneados em `F187`, Backlog em `G187`, Exception em `H187` e Missorted em `I187` |
+| Reversa | `C202:J204` | `G202` | Return em `C204`, Missorted em `E204`, Liquidate em `G204` e Confiscado em `I204` |
 
-Parcel Sweeper e Reversa usam o dia da cópia no horário de São Paulo e os totais do relatório. A janela selecionada não altera esses dois destinos.
+A janela selecionada não altera os destinos de Parcel Sweeper e Reversa. A Reversa usa o dia da cópia no horário de São Paulo em `G202`, com o título em `C202:F202` e a data em `G202:J202`.
+
+### Parcel Sweeper
+
+Selecione o título mesclado `C185:J185` na aba **Base de Dados** e cole com `Ctrl+V`. A Porcentagem Total usa os pacotes esperados como base. **Total de Bipado** e **Não Escaneados** usam todas as linhas importadas. A linha 188 contém o título **Distribuição por Operador**. De 189 a 200, cada nome ocupa `C:H` mesclado, a quantidade fica em I e o percentual em J. O HTML leva os percentuais como números com duas casas decimais.
+
+A lista segue a ordem da prévia, por quantidade decrescente, com a mesma formatação de nomes e o mesmo percentual sobre os pacotes bipados por operadores identificados. Quando houver mais de 12 operadores, a cópia inclui os primeiros 12 e informa quantos entraram. Os indicadores e os percentuais mantêm o cálculo sobre a base completa. As linhas livres são copiadas vazias para apagar registros de uma colagem anterior. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
 
 ### Expedição do Ranking Mensal
 
