@@ -9,6 +9,9 @@ import { hasPlanningExportInputChanged } from "./planning/calculations.js";
 import { columnWidths as planningColumnWidths, createPlanningClipboardRows, getPlanningClipboardData } from "./planning/clipboard.js";
 import { formatParcelOperatorName } from "./parcel-sweeper/model.js";
 import { getParcelSnapshot, getParcelStateSummary, hasParcelRowsChanged, subscribeParcelState } from "./parcel-sweeper/state.js";
+import {
+    REVERSE_TYPE_DEFINITIONS, REVERSE_TYPE_KEYS, getReverseDistribution, getReverseTotals, normalizeReverseTransfers,
+} from "./reverse/model.js";
 import { getReverseSnapshot, getReverseStateTotals, subscribeReverseState } from "./reverse/state.js";
 import { setReportNotification } from "./report-notifications.js";
 
@@ -23,17 +26,18 @@ const shiftClipboardReports = {
 const parcelClipboardDestination = {
     target: "C185", sheet: operationDataSheet, label: "Relatório Parcel Sweeper", shift: null, copyError: "",
 };
-// Base de Dados reserva as linhas 189 a 200 para a distribuição do Parcel.
-const parcelOperatorCapacity = 12;
+const parcelOperatorCapacity = 10;
 const reverseClipboardDestination = {
-    target: "C202", sheet: operationDataSheet, label: "Resumo de reversa", shift: null, copyError: "",
+    target: "C201", sheet: operationDataSheet, label: "Resumo de reversa", shift: null, copyError: "",
 };
+const reverseTransferCapacity = 10;
+const operationDataStyle = { background: "#101010", fontSize: 10, border: true };
+const operationStripedStyle = { ...operationDataStyle, background: "#1b1b1b" };
+const operationHeadingStyle = { ...operationDataStyle, background: "#262626", fontSize: 11 };
+const operationTitleStyle = { ...operationHeadingStyle, background: "#333333", fontSize: 12 };
 const shiftClipboardPalette = { background: "#101010", color: "#f8faf8", borderColor: "#626262" };
 const rateFormatter = new Intl.NumberFormat("pt-BR", {
     style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2,
-});
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo",
 });
 // Sheets' clipboard fields: centered alignment (64 | 128), font family (4096) and size (8192).
 const sheetsFormatFields = 64 | 128 | 4096 | 8192;
@@ -165,38 +169,68 @@ function getReportSummaryCopyStatus(kind) {
     throw new Error("Tipo de resumo inválido.");
 }
 
+function operationCell(value, span = 1, style = operationDataStyle) {
+    return { value, span, style, rowSpan: 1 };
+}
+
+function operationPercentCell(value, span, style) {
+    const cell = operationCell(value, span, style);
+    return value == null ? cell : { ...cell, textValue: rateFormatter.format(value), numberFormat: "0.00%" };
+}
+
 function createParcelClipboardRows(summary) {
-    const dataStyle = { background: "#101010", fontSize: 10, border: true };
-    const headingStyle = { ...dataStyle, background: "#262626", fontSize: 11 };
-    const titleStyle = { ...headingStyle, background: "#333333", fontSize: 12 };
-    const cell = (value, span = 1, style = dataStyle) => ({ value, span, style, rowSpan: 1 });
-    const percent = value => value == null ? cell() : {
-        ...cell(value), textValue: rateFormatter.format(value), numberFormat: "0.00%",
-    };
     const totals = summary.hasData ? summary : {};
     const coverage = summary.expectedTotalCount > 0
         ? summary.expectedScannedCount / summary.expectedTotalCount
         : null;
     return [
-        [cell("Relatório Parcel Sweeper", 8, titleStyle)],
+        [operationCell("Relatório Parcel Sweeper", 8, operationTitleStyle)],
         [
-            cell("Porcentagem Total", 2, headingStyle),
+            operationCell("Porcentagem Total", 2, operationHeadingStyle),
             ...["Total de Bipado", "Não Escaneados", "Pacotes Backlog", "Pacotes Exception"]
-                .map(label => cell(label, 1, headingStyle)),
-            cell("Pacotes Missorted", 2, headingStyle),
+                .map(label => operationCell(label, 1, operationHeadingStyle)),
+            operationCell("Pacotes Missorted", 2, operationHeadingStyle),
         ],
         [
-            percent(coverage), cell(summary.hasData ? "-" : null), cell(totals.scannedCount),
-            cell(totals.unscannedCount), cell(totals.backlogCount), cell(totals.exceptionCount),
-            cell(totals.missortedCount, 2),
+            operationPercentCell(coverage), operationCell(summary.hasData ? "-" : null),
+            operationCell(totals.scannedCount), operationCell(totals.unscannedCount),
+            operationCell(totals.backlogCount), operationCell(totals.exceptionCount),
+            operationCell(totals.missortedCount, 2),
         ],
-        [cell("Distribuição por Operador", 8, headingStyle)],
+        [operationCell("Distribuição por Operador", 8, operationHeadingStyle)],
+        [
+            operationCell("Operador", 4, operationHeadingStyle),
+            operationCell("Quantidade", 2, operationHeadingStyle),
+            operationCell("Percentual", 2, operationHeadingStyle),
+        ],
         ...Array.from({ length: parcelOperatorCapacity }, (_, index) => {
             const operator = summary.operatorStats[index];
+            const style = index % 2 === 0 ? operationDataStyle : operationStripedStyle;
             return [
-                cell(operator && formatParcelOperatorName(operator.operator), 6),
-                cell(operator?.count),
-                percent(operator?.percentage),
+                operationCell(operator && formatParcelOperatorName(operator.operator), 4, style),
+                operationCell(operator?.count, 2, style),
+                operationPercentCell(operator?.percentage, 2, style),
+            ];
+        }),
+    ];
+}
+
+function createReverseClipboardRows(totals, transfers) {
+    const distribution = getReverseDistribution(transfers.slice(-reverseTransferCapacity), totals.total);
+    return [
+        [operationCell("Relatório da Reversa", 8, operationTitleStyle)],
+        REVERSE_TYPE_KEYS.map(type => operationCell(REVERSE_TYPE_DEFINITIONS[type].label, 2, operationHeadingStyle)),
+        REVERSE_TYPE_KEYS.map(type => operationCell(totals.hasData ? totals.quantities[type] : null, 2)),
+        [operationCell("Distribuição por TO", 8, operationHeadingStyle)],
+        ["TO", "Quantidade", "Percentual", "Tipo"].map(label => operationCell(label, 2, operationHeadingStyle)),
+        ...Array.from({ length: reverseTransferCapacity }, (_, index) => {
+            const transfer = distribution[index];
+            const style = index % 2 === 0 ? operationDataStyle : operationStripedStyle;
+            return [
+                operationCell(transfer?.to, 2, style),
+                operationCell(transfer?.quantity, 2, style),
+                operationPercentCell(transfer?.percentage, 2, style),
+                operationCell(transfer?.typeLabel, 2, style),
             ];
         }),
     ];
@@ -236,19 +270,20 @@ function createReportSummaryClipboard(kind, {
             : "";
         const rows = createParcelClipboardRows(summary);
         return {
-            ...createClipboardTable(rows, { getRowHeight: index => index < 3 ? 35 : 25 }),
+            ...createClipboardTable(rows, { getRowHeight: index => index < 3 ? 35 : 30 }),
             ...parcelClipboardDestination, hasData: summary.hasData, copyNotice,
         };
     }
     if (kind === "reverse") {
-        const summary = getReverseStateTotals(reverse ?? getReverseSnapshot());
-        const types = ["return", "missorted", "liquidate", "confiscated"];
-        const rows = [
-            [cell("Reversa", 4, 12), cell(dateFormatter.format(now), 4, 12)],
-            heading("Return", "Missorted", "Liquidate", "Confiscado"),
-            types.map(type => cell(summary.hasData ? summary.quantities[type] : null)),
-        ];
-        return { ...createClipboardTable(rows), ...reverseClipboardDestination, hasData: summary.hasData };
+        const transfers = reverse ? normalizeReverseTransfers(reverse.transfers) : getReverseSnapshot().transfers;
+        const totals = reverse ? getReverseTotals(transfers) : getReverseStateTotals();
+        const copyNotice = transfers.length > reverseTransferCapacity
+            ? `A lista inclui ${reverseTransferCapacity} de ${transfers.length} TOs.`
+            : "";
+        return {
+            ...createClipboardTable(createReverseClipboardRows(totals, transfers), { getRowHeight: () => 30 }),
+            ...reverseClipboardDestination, hasData: totals.hasData, copyNotice,
+        };
     }
     let rows;
     let hasData;

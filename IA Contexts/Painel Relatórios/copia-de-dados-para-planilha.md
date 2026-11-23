@@ -13,18 +13,26 @@ Cole os blocos na aba **Base de Dados**, começando pela primeira célula do int
 
 Cada bloco por janela tem 56 linhas. Processamento copia o resumo de LHs, os volumes e a lista dos recebedores selecionados. Expedição copia o resumo de rotas e volumes, a análise de erros e o ranking dos conferentes selecionados. As linhas restantes da lista ficam vazias para limpar os dados de uma colagem anterior. A cópia informa quando a seleção excede a capacidade do bloco.
 
-| Relatório | Intervalo | Data | Indicadores |
-| --- | --- | --- | --- |
-| Parcel Sweeper | `C185:J200` | | Porcentagem em `C187`, separador em `D187`, Total de Bipado em `E187`, Não Escaneados em `F187`, Backlog em `G187`, Exception em `H187` e Missorted em `I187` |
-| Reversa | `C202:J204` | `G202` | Return em `C204`, Missorted em `E204`, Liquidate em `G204` e Confiscado em `I204` |
+| Relatório | Intervalo | Indicadores |
+| --- | --- | --- |
+| Parcel Sweeper | `C185:J199` | Porcentagem em `C187`, separador em `D187`, Total de Bipado em `E187`, Não Escaneados em `F187`, Backlog em `G187`, Exception em `H187` e Missorted em `I187` |
+| Reversa | `C201:J215` | Return em `C203`, Missorted em `E203`, Liquidate em `G203` e Confiscado em `I203` |
 
-A janela selecionada não altera os destinos de Parcel Sweeper e Reversa. A Reversa usa o dia da cópia no horário de São Paulo em `G202`, com o título em `C202:F202` e a data em `G202:J202`.
+Parcel Sweeper e Reversa usam esses destinos em todas as janelas.
 
 ### Parcel Sweeper
 
-Selecione o título mesclado `C185:J185` na aba **Base de Dados** e cole com `Ctrl+V`. A Porcentagem Total usa os pacotes esperados como base. **Total de Bipado** e **Não Escaneados** usam todas as linhas importadas. A linha 188 contém o título **Distribuição por Operador**. De 189 a 200, cada nome ocupa `C:H` mesclado, a quantidade fica em I e o percentual em J. O HTML leva os percentuais como números com duas casas decimais.
+Selecione o título mesclado `C185:J185` na aba **Base de Dados** e cole com `Ctrl+V`. A Porcentagem Total usa os pacotes esperados como base. **Total de Bipado** e **Não Escaneados** usam todas as linhas importadas. A linha 188 contém o título **Distribuição por Operador** e a linha 189 contém os cabeçalhos. De 190 a 199, o nome ocupa C:F, a quantidade ocupa G:H e o percentual ocupa I:J. O HTML leva os percentuais como números com duas casas decimais.
 
-A lista segue a ordem da prévia, por quantidade decrescente, com a mesma formatação de nomes e o mesmo percentual sobre os pacotes bipados por operadores identificados. Quando houver mais de 12 operadores, a cópia inclui os primeiros 12 e informa quantos entraram. Os indicadores e os percentuais mantêm o cálculo sobre a base completa. As linhas livres são copiadas vazias para apagar registros de uma colagem anterior. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+A lista segue a ordem da prévia, por quantidade decrescente, com a mesma formatação de nomes e o mesmo percentual sobre os pacotes bipados por operadores identificados. Quando houver mais de 10 operadores, a cópia inclui os primeiros 10 e informa quantos entraram. Os indicadores e os percentuais mantêm o cálculo sobre a base completa. As linhas livres são copiadas vazias para apagar registros de uma colagem anterior. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+No XLSX de referência, as fórmulas em `I11` e `K11` da aba **Relatório Parcel** ainda leem `I190:I199` e `J190:J199` da Base de Dados. Para exibir a lista desse modelo, a fórmula de quantidade deve ler `G190:G199` e a de percentual deve ler `I190:I199`.
+
+### Resumo da Reversa
+
+Selecione o título mesclado `C201:J201` na aba **Base de Dados** e cole com `Ctrl+V`. O título ocupa a linha inteira. A linha 203 contém os totais por tipo, a linha 204 contém o título **Distribuição por TO** e a linha 205 contém os cabeçalhos. De 206 a 215, a TO ocupa C:D, a quantidade E:F, o percentual G:H e o tipo I:J.
+
+A lista segue a ordem da prévia, com as últimas TOs adicionadas primeiro. Cada percentual divide a quantidade da TO pelo total de pacotes da Reversa. Uma TO com mais de um tipo mantém todos os rótulos na mesma célula. A cópia preenche as linhas restantes com células vazias e informa quando apenas as 10 primeiras TOs couberem. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
 
 ### Expedição do Ranking Mensal
 
