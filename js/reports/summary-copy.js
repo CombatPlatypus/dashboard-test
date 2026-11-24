@@ -270,7 +270,7 @@ function createReportSummaryClipboard(kind, {
             : "";
         const rows = createParcelClipboardRows(summary);
         return {
-            ...createClipboardTable(rows, { getRowHeight: index => index < 3 ? 35 : 30 }),
+            ...createClipboardTable(rows, { getRowHeight: () => 35 }),
             ...parcelClipboardDestination, hasData: summary.hasData, copyNotice,
         };
     }
@@ -281,7 +281,9 @@ function createReportSummaryClipboard(kind, {
             ? `A lista inclui ${reverseTransferCapacity} de ${transfers.length} TOs.`
             : "";
         return {
-            ...createClipboardTable(createReverseClipboardRows(totals, transfers), { getRowHeight: () => 30 }),
+            ...createClipboardTable(createReverseClipboardRows(totals, transfers), {
+                getRowHeight: index => index < 3 ? 35 : 30,
+            }),
             ...reverseClipboardDestination, hasData: totals.hasData, copyNotice,
         };
     }
@@ -346,7 +348,10 @@ function createReportSummaryClipboard(kind, {
     const listCapacity = summaryRowCount - shiftClipboardReports[kind].headerRows;
     // Empty rows remove names left by a previous, longer list without touching the next window.
     rows.push(...Array.from({ length: listCapacity }, (_, index) => createOperatorRow(operators[index])));
-    return { ...createClipboardTable(rows, { palette: shiftClipboardPalette }), ...status };
+    const rowHeight = status.shift === "PM1" ? 21 : 30;
+    return { ...createClipboardTable(rows, {
+        palette: shiftClipboardPalette, getRowHeight: index => index === 0 ? 35 : rowHeight,
+    }), ...status };
 }
 
 function writeSummaryCopyEvent(payload) {

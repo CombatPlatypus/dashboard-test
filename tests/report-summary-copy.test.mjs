@@ -298,6 +298,7 @@ test("parcel copia indicadores e distribuição por operador em C185:J199", () =
     assert.equal(sheet.A6.v, "[Ops100] Ana");
     assert.equal(sheet.E6.v, 2);
     assert.equal([...payload.html.matchAll(/<col width="150"/g)].length, 8);
+    assert.equal([...payload.html.matchAll(/<tr style="height:35px">/g)].length, 15);
     const percentages = [...payload.html.matchAll(/data-sheets-value="([^"]+)" data-sheets-numberformat="([^"]+)">([^<]+)</g)];
     const decode = attribute => JSON.parse(attribute.replaceAll("&quot;", '"'));
     assert.deepEqual(percentages.map(([, value, , text]) => [decode(value), text]), [
@@ -427,6 +428,8 @@ test("reversa copia totais e distribuição por TO em C201:J215", () => {
     ]);
     assert.deepEqual([sheet.A3.v, sheet.C3.v, sheet.E3.v, sheet.G3.v], [8, 2, 7, 3]);
     assert.equal([...payload.html.matchAll(/<col width="150"/g)].length, 8);
+    assert.deepEqual([...payload.html.matchAll(/<tr style="height:(\d+)px">/g)].map(([, height]) => Number(height)),
+        [35, 35, 35, ...Array(12).fill(30)]);
     const cells = [...payload.html.matchAll(/<td\b([^>]*)>([^<]*)<\/td>/g)];
     assert.equal(cells.length, 54);
     for (const [, attributes] of cells) {
@@ -572,6 +575,8 @@ test("resumos e listas ocupam apenas o bloco reservado de cada janela", () => {
         assert.equal(matrix(expedition).length, 56);
         for (const payload of [receipt, expedition]) {
             assert.ok(matrix(payload).every(row => row.length === 4));
+            const heights = [...payload.html.matchAll(/<tr style="height:(\d+)px">/g)].map(([, height]) => Number(height));
+            assert.deepEqual(heights, [35, ...Array(55).fill(window === "PM1" ? 21 : 30)]);
             const [, column, rowNumber] = payload.target.match(/^([A-Z]+)(\d+)$/);
             const pasted = new Map(matrix(payload).flatMap((row, rowOffset) => row.map((value, columnOffset) => {
                 const cell = `${String.fromCharCode(column.charCodeAt(0) + columnOffset)}${Number(rowNumber) + rowOffset}`;
