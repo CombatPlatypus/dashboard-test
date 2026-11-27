@@ -106,9 +106,13 @@ Acompanha a cobertura da varredura e apresenta recortes de pacotes por operador,
 
 Prévia e gráficos reaproveitam o resumo até a troca das linhas. O filtro atualiza as duas tabelas de pacotes, a ordem muda só a tabela acionada, e a classificação manual atualiza o operador e a divisão entre comuns e volumosos. O Final usa apenas os totais de pacotes e cobertura. [Resumo compartilhado](../../js/reports/parcel-sweeper/state.js) · [Prévia](../../js/reports/parcel-sweeper/view.js)
 
+As tabelas **Pacotes Comuns** e **Pacotes Volumosos** exigem `Final Status = LMHub_Received` para incluir um BR de Backlog ou Exception. A regra vale nos filtros **Todos os Pacotes**, **Backlog** e **Exception**. A cópia de BRs segue o filtro e a ordem da tabela. Os indicadores de Backlog e Exception contam os registros da base completa pelo `Count Type`. [Filtro de pacotes](../../js/reports/parcel-sweeper/model.js#L812) · [Cópia de BRs](../../js/reports/parcel-sweeper/package-copy.js)
+
+O título de cada tabela mostra, entre parênteses, o total de BRs da própria tabela no filtro ativo. O valor vem das linhas filtradas e acompanha a reclassificação de operadores. As listas vazias exibem `(0)`. [Prévia das tabelas](../../js/reports/parcel-sweeper/view.js) · [Teste dos contadores](../../tests/parcel-sweeper-coverage.test.mjs)
+
 A cópia para **Base de Dados** monta os indicadores e a distribuição por operador a partir do resumo compartilhado no momento do clique. O bloco `C185:J199` inclui até 10 operadores e independe dos filtros de pacotes e dos ajustes de classificação. [Cópia do Parcel Sweeper](copia-de-dados-para-planilha.md#parcel-sweeper)
 
-Verifique cobertura, casos de exceção e classificação em [parcel-sweeper.test.mjs](../../tests/parcel-sweeper.test.mjs) e [parcel-sweeper-overrides.test.mjs](../../tests/parcel-sweeper-overrides.test.mjs).
+Verifique cobertura, filtros e classificação em [parcel-sweeper.test.mjs](../../tests/parcel-sweeper.test.mjs) e [parcel-sweeper-overrides.test.mjs](../../tests/parcel-sweeper-overrides.test.mjs). A [suíte de cópia dos BRs](../../tests/parcel-sweeper-copy.test.mjs) cobre os filtros nas duas tabelas.
 
 ## Reversa
 

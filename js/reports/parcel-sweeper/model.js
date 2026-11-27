@@ -820,17 +820,14 @@ function filterParcelPackageRows(
 
     return rows.filter(
         function (row) {
+            if (normalizeParcelText(row.finalStatus) !== "LMHub_Received") {
+                return false;
+            }
+
             const countType =
                 normalizeParcelCountType(
                     row.countType,
                 );
-
-            if (
-                countType === "exception" &&
-                normalizeParcelText(row.finalStatus) !== "LMHub_Received"
-            ) {
-                return false;
-            }
 
             if (
                 normalizedFilter ===
