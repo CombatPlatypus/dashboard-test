@@ -809,6 +809,10 @@ function createParcelAgingDistribution(
     return distribution;
 }
 
+function isParcelLMHubReceived(row) {
+    return normalizeParcelText(row.finalStatus) === "LMHub_Received";
+}
+
 function filterParcelPackageRows(
     rows,
     filter,
@@ -820,7 +824,7 @@ function filterParcelPackageRows(
 
     return rows.filter(
         function (row) {
-            if (normalizeParcelText(row.finalStatus) !== "LMHub_Received") {
+            if (!isParcelLMHubReceived(row)) {
                 return false;
             }
 
@@ -1036,6 +1040,7 @@ export {
     filterParcelPackageRows,
     formatParcelOperatorName,
     getParcelOperatorKey,
+    isParcelLMHubReceived,
     isParcelOperator,
     isParcelScannedRow,
     normalizeParcelColumnName,

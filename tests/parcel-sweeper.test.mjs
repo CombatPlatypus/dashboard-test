@@ -669,6 +669,7 @@ test("o HTML e a inicialização ligam todos os pontos do relatório", () => {
         "parcelOperatorDistributionBody",
         "parcelCommonPackagesBody",
         "parcelBulkyPackagesBody",
+        "parcelDownloadReceivedPackagesButton",
     ].forEach(
         function (id) {
             assert.equal(

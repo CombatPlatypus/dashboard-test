@@ -157,13 +157,14 @@ test("impede cliques duplicados e libera o botão conforme a tabela após a cóp
     assert.equal(button.title, "Copiar BRs");
 });
 
-test("HTML conecta os botões e mantém a nova orientação ao abrir e limpar", t => {
+test("HTML conecta os botões e exibe a mesma orientação ao abrir e limpar", t => {
     const { text } = setup(t);
-    const message = "No SPX, acesse Parcel Sweeper / Parcel Sweeper View, escolha um arquivo parcel para exportar e, em seguida, volte aqui e clique em importar.";
+    const message = "No SPX, acesse Parcel Sweeper / Parcel Sweeper View, escolha um arquivo para exportar e, em seguida, volte aqui e clique em importar.";
     resetReportNotification("parcel");
     assert.equal(text.textContent, message);
     const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-    assert.match(html, /<h4 id="parcelNotificationText">\s*No SPX, acesse Parcel Sweeper \/ Parcel Sweeper View, escolha um arquivo parcel para exportar e, em seguida, volte aqui e clique em importar\./);
+    const initialMessage = html.match(/<h4 id="parcelNotificationText">([\s\S]*?)<\/h4>/)?.[1].trim();
+    assert.equal(initialMessage, message);
     for (const [id, kind] of [["parcelCopyCommonPackagesButton", "common"], ["parcelCopyBulkyPackagesButton", "bulky"]]) {
         assert.equal(html.split(`id="${id}"`).length - 1, 1);
         assert.match(html, new RegExp(`<button id="${id}" type="button" data-parcel-copy="${kind}"[^>]*>`));
