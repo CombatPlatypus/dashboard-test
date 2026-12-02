@@ -49,13 +49,13 @@ https://docs.google.com/spreadsheets/d/1SpChx2r8HHeqWQAYDELewvKzQM8eRLIgknT2EiMj
 Lista Padrão
 
  . Checklist Operacional
-https://docs.google.com/spreadsheets/d/1zjg2F1iPf9cd8lvuoCGgYIBm4qwtnpL56hWyJclJlnI/
+https://docs.google.com/spreadsheets/d/1r8GntVQJVpipIiZyEMPnVTf53l7ypcNCSRe7FxBs5cc/
 
  . Avarias
-https://docs.google.com/spreadsheets/d/1-T7ok_Pzfh2-002wgH8qx5oH7I8UDPv2/
+https://docs.google.com/spreadsheets/d/1QfZASG6mmQ55gqneFGPsQCyCgTGUrSVo/
 
  . Pacotes em Análise
-https://docs.google.com/spreadsheets/d/111dayXmqz5HZiXFYYBp-EzIgOhrXsaKC/
+https://docs.google.com/spreadsheets/d/1PbcN8GGb1iyBlYVNBZFeaj2LxCHzT_Wf/
 
 . Justificativas
 https://docs.google.com/spreadsheets/d/1sOzs3lgS6dO0WluGRQR2B8kmFTDUR5VC/
@@ -64,13 +64,13 @@ https://docs.google.com/spreadsheets/d/1sOzs3lgS6dO0WluGRQR2B8kmFTDUR5VC/
 https://docs.google.com/spreadsheets/d/1MJFZlrUrcZXve4WOYYLjCrKeUkD0QgSshCfZdWxNMZA/
 
  . Controle de Endereços
-https://docs.google.com/spreadsheets/d/166K25CQqHYERaZ3xotO6-p-BTCO9OrBQNsNHJa3YWKI/
+https://docs.google.com/spreadsheets/d/14aIyfflsf5BKQEgwf6q-mUUdtPVjDTOadggJhqY_C2s/
 
  . Backlog
-https://docs.google.com/spreadsheets/d/1jbnACxvCZV2zpJorNPf7pB5bIpygd1ELOIhlcm7AFbM/
+https://docs.google.com/spreadsheets/d/1YV6PpyG-v0pPghadGRjYavw9dirDXt2Z5mkWupRYkKw/
 
  . Pacotes Retornados
-https://docs.google.com/spreadsheets/d/1Nqfqc2CWhIPgpDSzXKbtgVRY4MNz9y60/
+https://docs.google.com/spreadsheets/d/1B7O34EvfNNT_nu5b6SCW_pltrmRc8RkM/
 
  . Reversa
 https://docs.google.com/spreadsheets/d/1wtALHYfXyFm9nfkV9TP1idnVV12oBwa-/
@@ -82,16 +82,16 @@ https://docs.google.com/spreadsheets/d/1UWlOQfVw-eD1ZkD5gxCo2MHZ4CEyJUd4osungKFT
 https://docs.google.com/spreadsheets/d/1FisKLnYYdqg94k6ZFENFIj8nJaCv4-rr4TeCHm4mCSw/
 
  . Pacotes Full
-https://docs.google.com/spreadsheets/d/1PnKEGQtfETj0ptk7xAIPG3dcrZgbBunWFUJp18O_XDE/
+https://docs.google.com/spreadsheets/d/1ajJ-SvYqpu2gek2P1I9qG70cz_2oRpnP_4SW2dSdIrE/
 
  . Insucesso
-https://docs.google.com/spreadsheets/d/1CvONso--DM9_Rdf4ieesREV5lpD0e-hb/
+https://docs.google.com/spreadsheets/d/1dUr9qyzi164wltzsZRhlKFlde1NDC3w7/
 
  . Controle de Equipamentos
 https://docs.google.com/spreadsheets/d/1EDSg6R1qmHWpif4b-0J-qxUo78XUK-a8/
 
  . Mapa de Calor
-https://docs.google.com/spreadsheets/d/1wtCWPTkgkAULZ7lPCL9R2UWLGUSzypNV/
+https://docs.google.com/spreadsheets/d/1sx3ws5o-UfZxk1xXsashNwnhEDVbiRxM/
 
  . Avarias AppSheet
 https://docs.google.com/spreadsheets/d/1SpChx2r8HHeqWQAYDELewvKzQM8eRLIgknT2EiMjPnU/
