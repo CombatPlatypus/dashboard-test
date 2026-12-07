@@ -1745,21 +1745,8 @@ async function importDamageAndLossesFile(
     file,
     importButton,
 ) {
-    const originalTitle =
-        importButton.title;
-
-    const originalAriaLabel =
-        importButton.getAttribute(
-            "aria-label",
-        );
 
     importButton.disabled = true;
-    importButton.title =
-        "Importando avarias e perdas...";
-    importButton.setAttribute(
-        "aria-label",
-        "Importando avarias e perdas",
-    );
     importButton.setAttribute(
         "aria-busy",
         "true",
@@ -1800,15 +1787,6 @@ async function importDamageAndLossesFile(
 
         return false;
     } finally {
-        importButton.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            importButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         importButton.removeAttribute(
             "aria-busy",

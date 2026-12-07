@@ -273,23 +273,12 @@ async function handleCopyLossesRateReport() {
         return;
     }
 
-    const originalTitle =
-        lossesRateCopyReportButton.title;
-
-    const originalAriaLabel =
-        lossesRateCopyReportButton.getAttribute(
-            "aria-label",
-        );
-
     lossesRateExportBusy =
         true;
 
     renderLossesRateExportStatus(
         state,
     );
-
-    lossesRateCopyReportButton.title =
-        "Copiando relatório...";
 
     lossesRateCopyReportButton.setAttribute(
         "aria-busy",
@@ -322,16 +311,6 @@ async function handleCopyLossesRateReport() {
         lossesRateExportBusy =
             false;
 
-        lossesRateCopyReportButton.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            lossesRateCopyReportButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
-
         renderLossesRateExportStatus(
             getLossesRateState(),
         );
@@ -353,23 +332,12 @@ async function handleDownloadLossesRateReport() {
         return;
     }
 
-    const originalTitle =
-        lossesRateDownloadReportButton.title;
-
-    const originalAriaLabel =
-        lossesRateDownloadReportButton.getAttribute(
-            "aria-label",
-        );
-
     lossesRateExportBusy =
         true;
 
     renderLossesRateExportStatus(
         state,
     );
-
-    lossesRateDownloadReportButton.title =
-        "Gerando relatório...";
 
     lossesRateDownloadReportButton.setAttribute(
         "aria-busy",
@@ -400,16 +368,6 @@ async function handleDownloadLossesRateReport() {
     } finally {
         lossesRateExportBusy =
             false;
-
-        lossesRateDownloadReportButton.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            lossesRateDownloadReportButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         lossesRateDownloadReportButton.removeAttribute(
             "aria-busy",

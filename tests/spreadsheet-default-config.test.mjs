@@ -12,7 +12,6 @@ import {
 } from "../js/spreadsheets/default-spreadsheets.js";
 import {
     FALLBACK_SPREADSHEET_SETTINGS,
-    OPERATION_SPREADSHEET_SETTINGS,
 } from "../js/spreadsheets/spreadsheet-presets.js";
 
 const configPath =
@@ -52,28 +51,6 @@ test("ordem padrão mantém os dezesseis nomes e links solicitados", async () =>
 test("configuração incorporada mantém a mesma ordem e os mesmos links da configuração padrão", async () => {
     const configuration = JSON.parse(await readFile(configPath, "utf8"));
     assert.deepEqual(FALLBACK_SPREADSHEET_SETTINGS, normalizeDefaultSpreadsheetSettings(configuration));
-});
-
-test("atalho da operação mantém quinze nomes completos e seus respectivos destinos", () => {
-    const expected = [
-        ["Resumo da Operação", "1ikhuvRYNdqlEmkBPuclqLqqeSO88ITvAtxZN0nhhzFs"],
-        ["Checklist Operacional", "15goeiy-QDNIVC6N1kFSG55rqECRwv58FMXwgoDyt25o"],
-        ["Avarias e Perdas", "11jdHDwRBiDKTpP2G7s02v0wR2K27nJ5mG9G6aExwESQ"],
-        ["Registros de Backlog", "1PUheTCH7QeLo-4c3t3-GS8eQrtAHiZ8B4ICZFsUJ8hA"],
-        ["Registros de Erros", "10qRP4k-3VYNqvzQMrRjJ4rmsLK4ihh9I95GLPz8KCls"],
-        ["Reversa", "1CIdBvPaCkLo9elCjyHuKzQ7rfLepiMv6xBXAeYxUL1Y"],
-        ["Planejamento", "1vdJ7cgfN56hlKR1UnGDpctzfxZK2EkLSXfgxCIEMUNE"],
-        ["Controle de Endereços", "166K25CQqHYERaZ3xotO6-p-BTCO9OrBQNsNHJa3YWKI"],
-        ["Justificativas", "1sOzs3lgS6dO0WluGRQR2B8kmFTDUR5VC"],
-        ["Controle Operacional", "1UWlOQfVw-eD1ZkD5gxCo2MHZ4CEyJUd4osungKFTfwA"],
-        ["Stuck Orders", "1FisKLnYYdqg94k6ZFENFIj8nJaCv4-rr4TeCHm4mCSw"],
-        ["Pacotes Full", "1PnKEGQtfETj0ptk7xAIPG3dcrZgbBunWFUJp18O_XDE"],
-        ["Insucesso", "1CvONso--DM9_Rdf4ieesREV5lpD0e-hb"],
-        ["Controle de Estoque", "1EDSg6R1qmHWpif4b-0J-qxUo78XUK-a8"],
-        ["Avarias AppSheet", "1SpChx2r8HHeqWQAYDELewvKzQM8eRLIgknT2EiMjPnU"],
-    ];
-    assert.deepEqual(OPERATION_SPREADSHEET_SETTINGS,
-        expected.map(([menuName, id]) => ({ menuName, link: `https://docs.google.com/spreadsheets/d/${id}/` })));
 });
 
 test(

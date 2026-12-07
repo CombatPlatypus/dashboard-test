@@ -64,8 +64,7 @@ function getConsolidatedCompositionIndicators(root, prefix) {
 }
 
 function updateConsolidatedCompositionChart(chart, summary, indicators) {
-    const { composition, total, hasData, hasDamageData, hasLossesData, monthName, year } = summary;
-    const [underReview, confirmedLosses, hub, soc] = composition;
+    const { composition, total, hasData, hasDamageData, hasLossesData } = summary;
 
     indicators.forEach((element, index) => {
         const value = composition[index];
@@ -76,9 +75,6 @@ function updateConsolidatedCompositionChart(chart, summary, indicators) {
     });
     chart.data.datasets[0].data = composition.slice();
     chart.options.plugins.consolidatedCenterText.text = hasData ? quantity.format(total) : "—";
-    chart.canvas.setAttribute("aria-label", hasData
-        ? `Composição das ocorrências de ${monthName} de ${year}: ${underReview} em análise, ${confirmedLosses} perdas confirmadas, ${hub} avarias do Hub e ${soc} avarias do SOC.`
-        : "Composição das ocorrências: sem dados importados.");
     chart.update("none");
 }
 

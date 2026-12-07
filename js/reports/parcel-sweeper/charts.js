@@ -408,19 +408,15 @@ function updateParcelCharts(
     const horizontalHeight = getParcelHorizontalChartHeight(Math.max(
         summary.scannedStatusDistribution.length, summary.finalStatusDistribution.length));
     updateParcelHorizontalChart(parcelScannedStatusChart, summary.scannedStatusDistribution, {
-        title: "Quantidade de pacotes por Scanned Status", color: PARCEL_BAR_COLOR, height: horizontalHeight,
+        color: PARCEL_BAR_COLOR, height: horizontalHeight,
     });
     updateParcelHorizontalChart(parcelFinalStatusChart, summary.finalStatusDistribution, {
-        title: "Quantidade de pacotes por Final Status", color: PARCEL_BAR_COLOR, height: horizontalHeight,
+        color: PARCEL_BAR_COLOR, height: horizontalHeight,
     });
 
     const nextStepActions = summary.nextStepActionDistribution;
     parcelNextStepActionChart.data.labels = nextStepActions.map(createParcelNextStepActionChartLabel);
     parcelNextStepActionChart.data.datasets[0].data = nextStepActions.map(group => group.count);
-    parcelNextStepActionChart.canvas.setAttribute("aria-label", nextStepActions.length
-        ? `Quantidade de pacotes por Next Step Action: ${nextStepActions.map(group =>
-            `${group.label}: ${parcelChartIntegerFormatter.format(group.count)}`).join("; ")}.`
-        : "Quantidade de pacotes por Next Step Action: sem pacotes importados.");
     parcelNextStepActionChart.update();
 }
 

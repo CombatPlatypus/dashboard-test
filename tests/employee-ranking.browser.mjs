@@ -299,7 +299,9 @@ try {
     });
     await page.waitForFunction(() => document.querySelector("#receiptNotification").dataset.notificationType === "success");
     assert.equal(await page.locator("#receiptPreviewReceived").textContent(), "2");
-    await page.locator('select[aria-label="Erros do etiquetador de Analista"]').evaluate(select => {
+    const analystControl = page.locator("#receiptOperatorControls [data-receipt-operator-id]")
+        .filter({ hasText: "Etiquetador de Analista" });
+    await analystControl.locator('[data-receipt-operator-field="errorQuantity"]').evaluate(select => {
         select.value = "1";
         select.dispatchEvent(new Event("change", { bubbles: true }));
     });

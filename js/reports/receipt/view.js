@@ -480,14 +480,6 @@ function createReceiptOperatorControl(
     setReceiptLabelerInputs(inputs, operator.labeler);
     inputs.labelerOps.disabled = false;
     inputs.labeler.disabled = false;
-    inputs.labelerOps.setAttribute(
-        "aria-label",
-        `Código OPS do etiquetador${labelerContext}`,
-    );
-    inputs.labeler.setAttribute(
-        "aria-label",
-        `Nome do etiquetador${labelerContext}`,
-    );
 
     configureReceiptErrorSelect(
         inputs.errorQuantity,
@@ -496,11 +488,6 @@ function createReceiptOperatorControl(
 
     inputs.errorQuantity.disabled =
         false;
-
-    inputs.errorQuantity.setAttribute(
-        "aria-label",
-        `Erros do etiquetador${labelerContext}`,
-    );
 
     const selectionId =
         `receiptReceiver${operator.id}`;
@@ -513,13 +500,6 @@ function createReceiptOperatorControl(
 
     inputs.selection.disabled =
         false;
-
-    inputs.selection.setAttribute(
-        "aria-label",
-        receiverName
-            ? `Exibir ${receiverName} no relatório`
-            : "Exibir recebedor no relatório",
-    );
 
     inputs.selectionLabel.htmlFor =
         selectionId;
@@ -550,11 +530,6 @@ function createEmptyReceiptOperatorControl(
     setReceiptLabelerInputs(inputs, "");
     inputs.labelerOps.disabled = true;
     inputs.labeler.disabled = true;
-    inputs.labelerOps.setAttribute("aria-label", `Código OPS do etiquetador ${position}`);
-    inputs.labeler.setAttribute(
-        "aria-label",
-        `Nome do etiquetador ${position}`,
-    );
 
     configureReceiptErrorSelect(
         inputs.errorQuantity,
@@ -563,11 +538,6 @@ function createEmptyReceiptOperatorControl(
 
     inputs.errorQuantity.disabled =
         true;
-
-    inputs.errorQuantity.setAttribute(
-        "aria-label",
-        `Erros do etiquetador ${position}`,
-    );
 
     const selectionId =
         `receiptReceiverEmpty${position}`;
@@ -580,11 +550,6 @@ function createEmptyReceiptOperatorControl(
 
     inputs.selection.disabled =
         true;
-
-    inputs.selection.setAttribute(
-        "aria-label",
-        `Recebedor ${position} indisponível`,
-    );
 
     inputs.selectionLabel.htmlFor =
         selectionId;

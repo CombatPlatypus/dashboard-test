@@ -17,6 +17,8 @@ O painel recebe uma base e uma lista de valores, um por linha. A finalidade esco
 
 Os controles ficam em `#filter` de [index.html](../../index.html). [init.js](../../js/filter/init.js) reúne as regras em `FILTER_PURPOSES` e controla a sequência de seleção, leitura da fonte, `filterRows()`, prévia, cópia e download. [clipboard-source.js](../../js/filter/clipboard-source.js) interpreta tabelas HTML e texto tabulado e localiza os cabeçalhos da fonte copiada.
 
+Ao selecionar uma finalidade, o painel habilita a importação e configura as extensões aceitas no campo de arquivo. [Controle de importação](../../js/filter/init.js)
+
 A tabela de prévia, o conteúdo copiado e o CSV podem ter colunas diferentes. Ao alterar uma finalidade, confira em conjunto o campo de pesquisa, os cabeçalhos obrigatórios, a ordem dos valores e as projeções de cada saída. Trocar de finalidade ou editar a lista invalida os resultados anteriores.
 
 A aba guarda a finalidade, a base importada e a lista de valores em `dashboard-filter-session-v1`. Ao recarregar, o painel refaz a filtragem se ela já estava aplicada. Descartar os dados remove a cópia da sessão. Trocar de finalidade invalida também qualquer leitura de arquivo ou da área de transferência que ainda esteja em andamento.

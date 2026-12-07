@@ -75,7 +75,6 @@ function createCompositionChart(canvas, labels, values, colors, centerText, cent
     legendItems.forEach((item, index) => {
         item.tabIndex = 0;
         item.setAttribute("role", "button");
-        item.setAttribute("aria-label", `Mostrar ou ocultar ${labels[index]}`);
         item.setAttribute("aria-pressed", "true");
         item.style.cursor = "pointer";
         function toggle() {

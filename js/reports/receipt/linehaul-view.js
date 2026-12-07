@@ -272,10 +272,6 @@ function createReceiptLinehaulControl(
     inputs.driver.disabled = false;
     inputs.driver.readOnly =
         !manualEntryEnabled;
-    inputs.driver.setAttribute(
-        "aria-label",
-        `Motorista do LH ${position}`,
-    );
 
     setReceiptLinehaulInputValue(
         inputs.code,
@@ -285,12 +281,6 @@ function createReceiptLinehaulControl(
     inputs.code.disabled = false;
     inputs.code.readOnly =
         !manualEntryEnabled;
-    inputs.code.title =
-        linehaul.code;
-    inputs.code.setAttribute(
-        "aria-label",
-        `Código do LH ${position}`,
-    );
 
     setReceiptLinehaulInputValue(
         inputs.origin,
@@ -300,10 +290,6 @@ function createReceiptLinehaulControl(
     inputs.origin.disabled = false;
     inputs.origin.readOnly =
         !manualEntryEnabled;
-    inputs.origin.setAttribute(
-        "aria-label",
-        `Origem do LH ${position}`,
-    );
 
     setReceiptLinehaulInputValue(
         inputs.loadedOrders,
@@ -315,10 +301,6 @@ function createReceiptLinehaulControl(
 
     inputs.loadedOrders.readOnly =
         !manualEntryEnabled;
-    inputs.loadedOrders.setAttribute(
-        "aria-label",
-        `Quantidade do LH ${position}`,
-    );
 
     const selectionId =
         `receiptLinehaulSelection${linehaul.id}`;
@@ -331,11 +313,6 @@ function createReceiptLinehaulControl(
 
     inputs.selection.disabled =
         false;
-
-    inputs.selection.setAttribute(
-        "aria-label",
-        `Adicionar ${linehaul.code} à prévia de descarregamentos`,
-    );
 
     inputs.selectionLabel.htmlFor =
         selectionId;
@@ -367,31 +344,15 @@ function createEmptyReceiptLinehaulControl(
 
     inputs.driver.value = "";
     inputs.driver.disabled = true;
-    inputs.driver.setAttribute(
-        "aria-label",
-        `Motorista do LH ${position}`,
-    );
 
     inputs.code.value = "";
     inputs.code.disabled = true;
-    inputs.code.setAttribute(
-        "aria-label",
-        `Código do LH ${position}`,
-    );
 
     inputs.origin.value = "";
     inputs.origin.disabled = true;
-    inputs.origin.setAttribute(
-        "aria-label",
-        `Origem do LH ${position}`,
-    );
 
     inputs.loadedOrders.value = "";
     inputs.loadedOrders.disabled = true;
-    inputs.loadedOrders.setAttribute(
-        "aria-label",
-        `Quantidade do LH ${position}`,
-    );
 
     const selectionId =
         `receiptLinehaulEmpty${position}`;
@@ -401,11 +362,6 @@ function createEmptyReceiptLinehaulControl(
 
     inputs.selection.checked = false;
     inputs.selection.disabled = true;
-
-    inputs.selection.setAttribute(
-        "aria-label",
-        `LH ${position} indisponível`,
-    );
 
     inputs.selectionLabel.htmlFor =
         selectionId;

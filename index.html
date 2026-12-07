@@ -15,13 +15,10 @@
         <!-- TÍTULO DA PÁGINA -->
 
         <title>Dashboard do Inventário</title>
-
-        <!-- ICONE DO DASHBOARD -->
+        
+        <!-- ICONE E ARQUIVOS CSS  -->
 
         <link rel="icon" href="images/geral-icons/hub-logo.svg">
-
-        <!-- ARQUIVOS CSS -->
-
         <link rel="stylesheet" href="css/font-face.css">
         <link rel="stylesheet" href="css/reset-style.css">
         <link rel="stylesheet" href="css/dashboard-style.css">
@@ -30,7 +27,6 @@
         <link rel="stylesheet" href="css/data-analysis.css">
         <link rel="stylesheet" href="css/docs.css">
         <link rel="stylesheet" href="css/filter.css">
-
     </head>
 
     <!-- CONTEÚDO DA PÁGINA -->
@@ -42,14 +38,14 @@
         <nav class="main-menu">
             <div class="flex-box-between">
 
-                <!-- FOTO, NOME DO SISTEMA E VERSÃO -->
+                <!-- INFORMAÇÕES SOBRE O SISTEMA (LOGO, NOME E VERSÃO) -->
 
                 <div class="flex-box-start">
-                    <img id="dashboardSpreadsheetPresetLogo" src="images/geral-icons/hub-logo-menu.svg" data-dashboard-profile-icon alt="Ícone do dashboard" role="button" tabindex="0" draggable="false" aria-label="Carregar planilhas da operação" title="Clique duas vezes ou pressione Enter para carregar as planilhas da operação">
+                    <img src="images/geral-icons/hub-logo-menu.svg" data-dashboard-profile-icon>
 
                     <div>
                         <h3>Dashboard do Inventário</h3>
-                        <p><i>Versão 1.8 - Operações Last Mile</i></p>
+                        <p><i>Versão 2.0 - Operações Last Mile</i></p>
                     </div>
                 </div>
 
@@ -57,7 +53,7 @@
 
                 <ul class="flex-box-start tabs" data-tabs id="change-panel">
 
-                    <!-- PAINEL - PLANILHAS -->
+                    <!-- PAINEL PLANILHAS -->
 
                     <li class="tabs-title is-active">
                         <a href="#spreadsheets">
@@ -68,7 +64,7 @@
                         </a>
                     </li> 
 
-                    <!-- PAINEL - REPORTS -->
+                    <!-- PAINEL REPORTS -->
 
                     <li class="tabs-title">
                         <a href="#reports">
@@ -79,7 +75,7 @@
                         </a>
                     </li> 
 
-                    <!-- PAINEL - ANÁLISE -->
+                    <!-- PAINEL ANÁLISE -->
 
                     <li class="tabs-title">
                         <a href="#analysis">
@@ -101,30 +97,28 @@
                         </a>
                     </li> 
 
-                    <!-- LISTA DE BOTÕES PRINCIPAIS DO MENU -->
+                    <!-- LISTA DE BOTÕES DO MENU -->
 
                     <div class="nav-actions">
-                        <button id="reportDownloadButton" type="button" title="Salvar sessão" aria-label="Salvar sessão dos relatórios">
+                        <button id="reportDownloadButton" type="button">
                             <img src="images/geral-icons/save-icon.svg" aria-hidden="true">
                         </button>
 
-                        <button id="reportImportButton" type="button" title="Importar sessão" aria-label="Importar sessão dos relatórios">
+                        <button id="reportImportButton" type="button">
                             <img src="images/geral-icons/import-icon.svg" aria-hidden="true">
                         </button>
 
                         <input id="reportSessionFileInput" type="file" accept=".js,text/javascript,application/javascript" hidden>
 
-                        <a rel="opener" href="settings.html" id="dashboardSettingsLink" aria-label="Configurações do dashboard" title="Configurações do dashboard">
+                        <a rel="opener" href="settings.html" id="dashboardSettingsLink">
                             <img src="images/menu-icons/settings-icon.svg">
-                        </a>
-
-                        <a href="https://chat.whatsapp.com/Kr5rdRRfJjiKbzHhPK3geA">
-                            <img src="images/menu-icons/support-icon.svg">
                         </a>
                     </div>
                 </ul> 
             </div>        
         </nav>
+
+        <!-- BARRA DE NOTIFICAÇÕES OCULTA -->
 
         <div class="warning report-session-feedback" id="reportSessionFeedback" role="status" aria-live="polite" aria-atomic="true" data-notification-type="info" hidden>
             <div class="flex-box-start">
@@ -134,12 +128,12 @@
             </div>
         </div>
 
-        <!-- ESTRUTURA PRINCIPAL -->
+        <!-- ESTRUTURA DO CONTEÚDO -->
 
         <div class="main-structure">
             <div class="tabs-content" data-tabs-content="change-panel">
 
-                <!-- PAINEL - PLANILHAS -->
+                <!-- PAINEL PLANILHAS -->
 
                 <div class="tabs-panel is-active" id="spreadsheets">
                     <div class="spreadsheets-layout">
@@ -154,11 +148,11 @@
                     </div>
                 </div>
 
-                <!-- PAINEL - REPORTS -->
+                <!-- PAINEL REPORTS -->
 
                 <div class="tabs-panel" id="reports">
 
-                    <!-- INPUTS E INFORMAÇÕES GLOBAIS -->
+                    <!-- INPUTS GLOBAIS -->
 
                     <div class="global-inputs">
                         <div>
@@ -264,12 +258,12 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="receiptSpreadsheetDownloadButton" type="button" title="Baixar planilha de processamento" aria-label="Baixar planilha de processamento" hidden disabled>
+                                    <button id="receiptSpreadsheetDownloadButton" type="button" hidden disabled>
                                         <img src="images/geral-icons/file-xlsx-icon.svg">
                                     </button>
 
-                                    <button id="receiptCopySummaryButton" type="button" title="Copiar resumo de processamento para a planilha" aria-label="Copiar resumo de processamento para a planilha" disabled>
-                                        <img src="images/geral-icons/copy-icon.svg" alt="">
+                                    <button id="receiptCopySummaryButton" type="button" disabled>
+                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
                                     <button id="receiptCopyReportButton" type="button">
@@ -599,8 +593,8 @@
                                         <div class="title">
                                             <h4>Defina os Etiquetadores</h4>
 
-                                            <button id="receiptLabelerLookupButton" type="button" title="Preencher códigos OPS pela lista copiada" aria-label="Preencher códigos OPS pela lista copiada">
-                                                <img src="images/geral-icons/user-add-icon.svg" alt="">
+                                            <button id="receiptLabelerLookupButton" type="button">
+                                                <img src="images/geral-icons/user-add-icon.svg" aria-hidden="true">
                                             </button>
                                         </div>
 
@@ -642,11 +636,11 @@
                                             <h4>Defina os LHs</h4>
 
                                             <div class="flex-box-start">
-                                                <button id="receiptLinehaulAddButton" type="button" title="Adicionar LH" aria-label="Adicionar LH">
+                                                <button id="receiptLinehaulAddButton" type="button">
                                                     <img src="images/geral-icons/add-icon.svg">
                                                 </button>
 
-                                                <button id="receiptLinehaulRemoveButton" type="button" title="Remover último LH" aria-label="Remover último LH">
+                                                <button id="receiptLinehaulRemoveButton" type="button">
                                                     <img src="images/geral-icons/remove-icon.svg">
                                                 </button>
                                             </div>
@@ -668,7 +662,7 @@
 
                                                     <div>
                                                         <input type="text" data-receipt-linehaul-field="code" placeholder="Código" autocomplete="off" readonly disabled>
-                                                        <input type="text" data-receipt-linehaul-field="origin" placeholder="Origem" aria-label="Origem do LH 1" maxlength="30" autocomplete="off" readonly disabled>
+                                                        <input type="text" data-receipt-linehaul-field="origin" placeholder="Origem" maxlength="30" autocomplete="off" readonly disabled>
                                                         <input type="text" data-receipt-linehaul-field="loadedOrders" placeholder="Qtd" maxlength="8" autocomplete="off" inputmode="numeric" pattern="[0-9]*" readonly disabled>
                                                     </div>
                                                 </div>
@@ -725,12 +719,12 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="expeditionSpreadsheetDownloadButton" type="button" title="Baixar planilha de expedição" aria-label="Baixar planilha de expedição" hidden disabled>
+                                    <button id="expeditionSpreadsheetDownloadButton" type="button" hidden disabled>
                                         <img src="images/geral-icons/file-xlsx-icon.svg">
                                     </button>
 
-                                    <button id="expeditionCopySummaryButton" type="button" title="Copiar resumo de expedição e erros para a planilha" aria-label="Copiar resumo de expedição e erros para a planilha" disabled>
-                                        <img src="images/geral-icons/copy-icon.svg" alt="">
+                                    <button id="expeditionCopySummaryButton" type="button" disabled>
+                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
                                     <button id="expeditionCopyReportButton" type="button">
@@ -1060,7 +1054,7 @@
 
                                                 <div>
                                                     <h4>Retirados</h4>
-                                                    <input id="expeditionWithdrawnInput" type="text" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Pacotes retirados" disabled>
+                                                    <input id="expeditionWithdrawnInput" type="text" inputmode="numeric" maxlength="8" autocomplete="off" disabled>
                                                 </div>
                                             </div>
 
@@ -1146,8 +1140,8 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="planningCopySummaryButton" type="button" title="Copiar planejamento para C2:L3 da aba Modelo" aria-label="Copiar planejamento para C2:L3 da aba Modelo" disabled>
-                                        <img src="images/geral-icons/copy-icon.svg" alt="">
+                                    <button id="planningCopySummaryButton" type="button" disabled>
+                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
                                     <button id="planningCopyReportButton" type="button">
@@ -1350,11 +1344,11 @@
                                                 <h4>Lista de LHs</h4>
 
                                                 <div class="flex-box-start">
-                                                    <button id="planningAddLh" type="button" title="Adicionar LH" aria-label="Adicionar LH">
+                                                    <button id="planningAddLh" type="button">
                                                         <img src="images/geral-icons/add-icon.svg">
                                                     </button>
 
-                                                    <button id="planningRemoveLh" type="button" title="Remover último LH" aria-label="Remover último LH">
+                                                    <button id="planningRemoveLh" type="button">
                                                         <img src="images/geral-icons/remove-icon.svg">
                                                     </button>
                                                 </div>
@@ -1370,11 +1364,11 @@
                                                 <h4>Defina TOs para Segregar</h4>
 
                                                 <div class="flex-box-start">
-                                                    <button id="planningAddTo" type="button" title="Adicionar TO" aria-label="Adicionar TO">
+                                                    <button id="planningAddTo" type="button">
                                                         <img src="images/geral-icons/add-icon.svg">
                                                     </button>
 
-                                                    <button id="planningRemoveTo" type="button" title="Remover última TO" aria-label="Remover última TO">
+                                                    <button id="planningRemoveTo" type="button">
                                                         <img src="images/geral-icons/remove-icon.svg">
                                                     </button>
                                                 </div>
@@ -1456,12 +1450,12 @@
                                                 <div class="input-group">
                                                     <div>
                                                         <h4>Pacotes</h4>
-                                                        <textarea id="planningBacklogPackages" data-planning-backlog-field="packages" placeholder="Cole um BR por linha." aria-label="Códigos BR de pacotes" autocomplete="off" spellcheck="false"></textarea>
+                                                        <textarea id="planningBacklogPackages" data-planning-backlog-field="packages" placeholder="Cole um BR por linha." autocomplete="off" spellcheck="false"></textarea>
                                                     </div>
 
                                                     <div>
                                                         <h4>Volumosos</h4>
-                                                        <textarea id="planningBacklogBulky" data-planning-backlog-field="bulky" placeholder="Cole um BR por linha." aria-label="Códigos BR de pacotes volumosos" autocomplete="off" spellcheck="false"></textarea>
+                                                        <textarea id="planningBacklogBulky" data-planning-backlog-field="bulky" placeholder="Cole um BR por linha." autocomplete="off" spellcheck="false"></textarea>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1569,7 +1563,7 @@
                                                 </div>
                                             </div>
                                             
-                                            <div class="damage-chart-period-selector" id="damageChartPeriodSelector" role="tablist" aria-label="Período exibido no gráfico de avarias">
+                                            <div class="damage-chart-period-selector" id="damageChartPeriodSelector" role="tablist">
                                                 <button class="is-active" type="button" role="tab" aria-selected="true" data-damage-chart-period="last7">
                                                     <span>Últimos 7 dias</span>
                                                 </button>
@@ -1799,15 +1793,15 @@
 
                                                 <!-- HISTÓRICO DE AVARIAS -->
 
-                                                <div class="consolidated-history-table" tabindex="0" role="region" aria-label="Histórico mensal de avarias">
+                                                <div class="consolidated-history-table" tabindex="0" role="region">
                                                     <table id="consolidatedDamageHistoryTable">
                                                         <caption>
                                                             <div class="flex-box-start">
 
                                                                 <span>Histórico de Avarias</span>
 
-                                                                <button id="consolidatedCopyDamageButton" type="button" title="Copiar registros exibidos de avarias" aria-label="Copiar registros exibidos de avarias" data-html2canvas-ignore="true" disabled>
-                                                                    <img src="images/geral-icons/copy-mini-icon.svg" alt="">
+                                                                <button id="consolidatedCopyDamageButton" type="button" data-html2canvas-ignore="true" disabled>
+                                                                    <img src="images/geral-icons/copy-mini-icon.svg" aria-hidden="true">
                                                                 </button>
                                                             </div>
                                                         </caption>
@@ -1861,7 +1855,7 @@
                                                         </div>
 
                                                         <div class="chart-canvas-container" style="height: 269px;">
-                                                            <canvas id="consolidatedCompositionChart" role="img" aria-label="Composição das ocorrências: sem dados importados.">
+                                                            <canvas id="consolidatedCompositionChart" role="img">
                                                                 Seu navegador não suporta gráficos em canvas.
                                                             </canvas>
                                                         </div>
@@ -1892,15 +1886,15 @@
 
                                                 <!-- HISTÓRICO DE PERDAS -->
 
-                                                <div class="consolidated-history-table" tabindex="0" role="region" aria-label="Histórico mensal de perdas">
+                                                <div class="consolidated-history-table" tabindex="0" role="region">
                                                     <table id="consolidatedLossesHistoryTable">
                                                         <caption>
                                                             <div class="flex-box-start">
 
                                                                 <span>Histórico de Perdas</span>
 
-                                                                <button id="consolidatedCopyLossesButton" type="button" title="Copiar registros exibidos de perdas" aria-label="Copiar registros exibidos de perdas" data-html2canvas-ignore="true" disabled>
-                                                                    <img src="images/geral-icons/copy-mini-icon.svg" alt="">
+                                                                <button id="consolidatedCopyLossesButton" type="button" data-html2canvas-ignore="true" disabled>
+                                                                    <img src="images/geral-icons/copy-mini-icon.svg" aria-hidden="true">
                                                                 </button>
                                                             </div>
                                                         </caption>
@@ -2056,7 +2050,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="damage-chart-period-selector" id="lossesChartPeriodSelector" role="tablist" aria-label="Período exibido no gráfico de perdas.">
+                                            <div class="damage-chart-period-selector" id="lossesChartPeriodSelector" role="tablist">
                                                 <button class="is-active" type="button" role="tab" aria-selected="true" data-losses-chart-period="last7">
                                                     <span>Últimos 7 dias</span>
                                                 </button>
@@ -2204,17 +2198,17 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="lossesRateCopyReportButton" type="button" title="Clique para copiar; segure por 1,5 s para baixar" aria-label="Copiar relatório de taxa de perdas; segure por 1,5 segundo para baixar">
+                                    <button id="lossesRateCopyReportButton" type="button">
                                         <img src="images/geral-icons/image-icon.svg">
                                     </button>
 
-                                    <button id="lossesRateImportActionButton" type="button" title="Importar planilha de avarias e perdas" aria-label="Importar planilha de avarias e perdas">
+                                    <button id="lossesRateImportActionButton" type="button">
                                         <img src="images/geral-icons/import-icon.svg">
                                     </button>
 
                                     <input id="lossesRateFileInput" type="file" accept=".xlsx,.xls" hidden>
 
-                                    <button id="lossesRateClearReportButton" type="button" title="Limpar relatório" aria-label="Limpar relatório de taxa de perdas">
+                                    <button id="lossesRateClearReportButton" type="button">
                                         <img src="images/geral-icons/trash-basket-icon.svg">
                                     </button>
                                 </div>
@@ -2320,25 +2314,25 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="parcelDownloadReceivedPackagesButton" type="button" title="Baixar em XLSX os BRs de Backlog e Exception com Final Status LMHub_Received e operador identificado" aria-label="Baixar em XLSX os BRs de Backlog e Exception com Final Status LMHub_Received e operador identificado" disabled>
-                                        <img src="images/geral-icons/file-xlsx-icon.svg" alt="">
+                                    <button id="parcelDownloadReceivedPackagesButton" type="button" disabled>
+                                        <img src="images/geral-icons/file-xlsx-icon.svg" aria-hidden="true">
                                     </button>
 
-                                    <button id="parcelCopySummaryButton" type="button" title="Copiar resumo do Parcel Sweeper para a planilha" aria-label="Copiar resumo do Parcel Sweeper para a planilha" disabled>
-                                        <img src="images/geral-icons/copy-icon.svg" alt="">
+                                    <button id="parcelCopySummaryButton" type="button" disabled>
+                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
-                                    <button id="parcelCopyReportButton" type="button" title="Clique para copiar; segure por 1,5 s para baixar" aria-label="Copiar relatório do parcel; segure por 1,5 segundo para baixar">
+                                    <button id="parcelCopyReportButton" type="button">
                                         <img src="images/geral-icons/image-icon.svg">
                                     </button>
 
-                                    <button id="parcelImportActionButton" type="button" title="Importar dados do Parcel Sweeper" aria-label="Importar arquivo do Parcel Sweeper">
+                                    <button id="parcelImportActionButton" type="button">
                                         <img src="images/geral-icons/import-icon.svg">
                                     </button>
 
                                     <input id="parcelFileInput" type="file" accept=".csv,.xlsx,.xls" hidden>
 
-                                    <button id="parcelClearReportButton" type="button" title="Limpar relatório" aria-label="Limpar relatório do parcel">
+                                    <button id="parcelClearReportButton" type="button">
                                         <img src="images/geral-icons/trash-basket-icon.svg">
                                     </button>
                                 </div>
@@ -2385,7 +2379,7 @@
                                             </div>
                                             
                                             <div class="chart-canvas-container">
-                                                <canvas id="parcelCoverageChart" role="img" aria-label="Cobertura da varredura entre pacotes escaneados e não escaneados"></canvas>
+                                                <canvas id="parcelCoverageChart" role="img"></canvas>
                                             </div>
 
                                             <div class="chart-label">
@@ -2446,7 +2440,7 @@
 
                                     <!-- BOTÕES DO BACKLOG -->
 
-                                    <div class="data-selector" id="parcelPackageFilter" role="tablist" aria-label="Filtrar pacotes por tipo de contagem">
+                                    <div class="data-selector" id="parcelPackageFilter" role="tablist">
                                         <button class="is-active" type="button" role="tab" aria-selected="true" data-parcel-filter="all" disabled>
                                             <span>Todos os Pacotes</span>
                                         </button>
@@ -2470,7 +2464,7 @@
 
                                                         <span>Pacotes Comuns <span data-parcel-package-count>(0)</span></span>
 
-                                                        <button id="parcelCopyCommonPackagesButton" type="button" data-parcel-copy="common" title="Copiar BRs de pacotes comuns" aria-label="Copiar BRs de pacotes comuns" disabled>
+                                                        <button id="parcelCopyCommonPackagesButton" type="button" data-parcel-copy="common" disabled>
                                                             <img src="images/geral-icons/copy-mini-icon.svg">
                                                         </button>
                                                     </div>
@@ -2479,12 +2473,12 @@
                                                 <thead>
                                                     <tr>
                                                         <th scope="col" aria-sort="none">
-                                                            <button class="parcel-sort-button" type="button" data-parcel-sort="operator" aria-label="Ordenar pela coluna Operador">
+                                                            <button class="parcel-sort-button" type="button" data-parcel-sort="operator">
                                                                 <span>Operador</span><span class="parcel-sort-indicator" aria-hidden="true">↕</span>
                                                             </button>
                                                         </th>
                                                         <th scope="col" aria-sort="none">
-                                                            <button class="parcel-sort-button" type="button" data-parcel-sort="trackingNumber" aria-label="Ordenar pela coluna Código BR">
+                                                            <button class="parcel-sort-button" type="button" data-parcel-sort="trackingNumber">
                                                                 <span>Código BR</span><span class="parcel-sort-indicator" aria-hidden="true">↕</span>
                                                             </button>
                                                         </th>
@@ -2505,7 +2499,7 @@
                                                     <div class="flex-box-start">
                                                         <span>Pacotes Volumosos <span data-parcel-package-count>(0)</span></span>
                                                         
-                                                        <button id="parcelCopyBulkyPackagesButton" type="button" data-parcel-copy="bulky" title="Copiar BRs de pacotes volumosos" aria-label="Copiar BRs de pacotes volumosos" disabled>
+                                                        <button id="parcelCopyBulkyPackagesButton" type="button" data-parcel-copy="bulky" disabled>
                                                             <img src="images/geral-icons/copy-mini-icon.svg">
                                                         </button>
                                                     </div>
@@ -2514,12 +2508,12 @@
                                                 <thead>
                                                     <tr>
                                                         <th scope="col" aria-sort="none">
-                                                            <button class="parcel-sort-button" type="button" data-parcel-sort="operator" aria-label="Ordenar pela coluna Operador">
+                                                            <button class="parcel-sort-button" type="button" data-parcel-sort="operator">
                                                                 <span>Operador</span><span class="parcel-sort-indicator" aria-hidden="true">↕</span>
                                                             </button>
                                                         </th>
                                                         <th scope="col" aria-sort="none">
-                                                            <button class="parcel-sort-button" type="button" data-parcel-sort="trackingNumber" aria-label="Ordenar pela coluna Código BR">
+                                                            <button class="parcel-sort-button" type="button" data-parcel-sort="trackingNumber">
                                                                 <span>Código BR</span><span class="parcel-sort-indicator" aria-hidden="true">↕</span>
                                                             </button>
                                                         </th>
@@ -2543,7 +2537,7 @@
                                         </div>
 
                                         <div class="chart-canvas-container" id="parcelAgingChartContainer">
-                                            <canvas id="parcelAgingChart" role="img" aria-label="Quantidade de pacotes escaneados por faixa de aging"></canvas>
+                                            <canvas id="parcelAgingChart" role="img"></canvas>
                                         </div>
                                     </div>
 
@@ -2604,21 +2598,21 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="reverseCopySummaryButton" type="button" title="Copiar resumo de reversa para a planilha" aria-label="Copiar resumo de reversa para a planilha" disabled>
-                                        <img src="images/geral-icons/copy-icon.svg" alt="">
+                                    <button id="reverseCopySummaryButton" type="button" disabled>
+                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
-                                    <button id="reverseCopyReportButton" type="button" title="Clique para copiar; segure por 1,5 s para baixar" aria-label="Copiar relatório de reversa; segure por 1,5 segundo para baixar">
+                                    <button id="reverseCopyReportButton" type="button">
                                         <img src="images/geral-icons/image-icon.svg">
                                     </button>
 
-                                    <button id="reverseImportActionButton" type="button" title="Importar arquivo de reversa do SPX" aria-label="Importar arquivo de reversa do SPX">
+                                    <button id="reverseImportActionButton" type="button">
                                         <img src="images/geral-icons/import-icon.svg">
                                     </button>
 
                                     <input id="reverseFileInput" type="file" accept=".csv,.xlsx,.xls" hidden>
 
-                                    <button id="reverseClearReportButton" type="button" title="Limpar relatório" aria-label="Limpar relatório de reversa">
+                                    <button id="reverseClearReportButton" type="button">
                                         <img src="images/geral-icons/trash-basket-icon.svg">
                                     </button>
                                 </div>
@@ -2663,7 +2657,7 @@
                                             </div>
 
                                             <div class="chart-canvas-container" id="reverseCompositionChartContainer">
-                                                <canvas id="reverseCompositionChart" role="img" aria-label="Composição da reversa por tipo"></canvas>
+                                                <canvas id="reverseCompositionChart" role="img"></canvas>
                                             </div>
 
                                             <div class="chart-label">
@@ -2720,7 +2714,7 @@
 
                                                         <span>Return / Missorted</span>
 
-                                                        <button id="reverseCopyReturnMissortedPackagesButton" type="button" data-reverse-copy="returnMissorted" title="Copiar BRs e TOs de Return / Missorted" aria-label="Copiar BRs e TOs de Return / Missorted" disabled>
+                                                        <button id="reverseCopyReturnMissortedPackagesButton" type="button" data-reverse-copy="returnMissorted" disabled>
                                                             <img src="images/geral-icons/copy-mini-icon.svg">
                                                         </button>
                                                     </div>
@@ -2748,7 +2742,7 @@
 
                                                         <span>Liquidate</span>
 
-                                                        <button id="reverseCopyLiquidatePackagesButton" type="button" data-reverse-copy="liquidate" title="Copiar BRs e TOs de Liquidate" aria-label="Copiar BRs e TOs de Liquidate" disabled>
+                                                        <button id="reverseCopyLiquidatePackagesButton" type="button" data-reverse-copy="liquidate" disabled>
                                                             <img src="images/geral-icons/copy-mini-icon.svg">
                                                         </button>
                                                     </div>
@@ -2776,7 +2770,7 @@
 
                                                         <span>Confiscado</span>
 
-                                                        <button id="reverseCopyConfiscatedPackagesButton" type="button" data-reverse-copy="confiscated" title="Copiar BRs e TOs de Confiscado" aria-label="Copiar BRs e TOs de Confiscado" disabled>
+                                                        <button id="reverseCopyConfiscatedPackagesButton" type="button" data-reverse-copy="confiscated" disabled>
                                                             <img src="images/geral-icons/copy-mini-icon.svg">
                                                         </button>
                                                     </div>
@@ -2839,8 +2833,8 @@
                                         </div>
 
                                         <div class="report-actions">
-                                            <button id="overallAnalysisExportHtmlButton" type="button" title="Complete a análise geral para gerar o resumo HTML" aria-label="Baixar resumo HTML interativo da análise geral" disabled>
-                                                <img src="images/files-icons/html-icon.svg" alt="">
+                                            <button id="overallAnalysisExportHtmlButton" type="button" disabled>
+                                                <img src="images/files-icons/html-icon.svg" aria-hidden="true">
                                             </button>
 
                                             <button id="overallAnalysisCopyReportButton" type="button">
@@ -2934,7 +2928,7 @@
                                             <div class="losses-rate-charts flex-box-start">
                                                 <div class="chart doughnut-chart">
                                                     <div class="chart-canvas-container">
-                                                        <canvas id="overallAnalysisDamageAndLossesCompositionChart" role="img" aria-label="Composição das ocorrências">
+                                                        <canvas id="overallAnalysisDamageAndLossesCompositionChart" role="img">
                                                             Seu navegador não suporta gráficos em canvas.
                                                         </canvas>
                                                     </div>
@@ -2964,7 +2958,7 @@
 
                                                 <div class="chart line-chart">
                                                     <div class="chart-canvas-container">
-                                                        <canvas id="overallAnalysisLossesRateHistoryChart" role="img" aria-label="Histórico da taxa de perdas">
+                                                        <canvas id="overallAnalysisLossesRateHistoryChart" role="img">
                                                             Seu navegador não suporta gráficos em canvas.
                                                         </canvas>
                                                     </div>
@@ -3213,7 +3207,7 @@
                                                 <div class="flex-box-start">
                                                     <div class="chart horizontal-bars-chart expedition-error-balance-chart">
                                                         <div class="chart-canvas-container">
-                                                            <canvas id="overallAnalysisErrorBalanceChart" role="img" aria-label="Acompanhamento dos Erros"></canvas>
+                                                            <canvas id="overallAnalysisErrorBalanceChart" role="img"></canvas>
                                                         </div>
                                                     </div>
 
@@ -3346,7 +3340,7 @@
 
                                                     <div class="chart doughnut-chart">
                                                         <div class="chart-canvas-container" id="overallAnalysisParcelCoverageChartContainer">
-                                                            <canvas id="overallAnalysisParcelCoverageChart" role="img" aria-label="Cobertura da varredura entre pacotes escaneados e não escaneados"></canvas>
+                                                            <canvas id="overallAnalysisParcelCoverageChart" role="img"></canvas>
                                                         </div>
 
                                                         <div class="chart-label">
@@ -3386,7 +3380,7 @@
 
                                                     <div class="chart doughnut-chart">
                                                         <div class="chart-canvas-container" id="overallAnalysisReverseCompositionChartContainer">
-                                                            <canvas id="overallAnalysisReverseCompositionChart" role="img" aria-label="Composição da reversa por tipo"></canvas>
+                                                            <canvas id="overallAnalysisReverseCompositionChart" role="img"></canvas>
                                                         </div>
 
                                                         <div class="chart-label">
@@ -3419,7 +3413,7 @@
                                     <div class="flex-box-start" style="gap: 15px;">
                                         <div class="warning" id="employeeRankingNotification" role="status" aria-live="polite" aria-atomic="true" data-notification-type="idle">
                                             <div class="flex-box-start">
-                                                <img id="employeeRankingNotificationIcon" src="images/geral-icons/bell-icon.svg" alt="">
+                                                <img id="employeeRankingNotificationIcon" src="images/geral-icons/bell-icon.svg" aria-hidden="true">
 
                                                 <h4 id="employeeRankingNotificationText">
                                                     Importe dados de Processamento, Expedição ou Avarias e Perdas para preencher o ranking.
@@ -3428,20 +3422,20 @@
                                         </div>
 
                                         <div class="report-actions">
-                                            <button id="employeeRankingCopyButton" type="button" title="Copiar ranking para B2:W3 da aba Ranking de Colaboradores" aria-label="Copiar ranking para B2:W3 da planilha" disabled>
-                                                <img src="images/geral-icons/copy-icon.svg" alt="">
+                                            <button id="employeeRankingCopyButton" type="button" disabled>
+                                                <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                             </button>
 
-                                            <button id="employeeRankingImageButton" type="button" title="Copiar a imagem do ranking. Segure para baixar." aria-label="Copiar a imagem do ranking" disabled>
-                                                <img src="images/geral-icons/image-icon.svg" alt="">
+                                            <button id="employeeRankingImageButton" type="button" disabled>
+                                                <img src="images/geral-icons/image-icon.svg" aria-hidden="true">
                                             </button>
 
-                                            <button id="employeeRankingImportButton" type="button" title="Importar o acumulado copiado com os IDs das colunas C, H e M" aria-label="Importar o acumulado anterior da planilha">
-                                                <img src="images/geral-icons/import-icon.svg" alt="">
+                                            <button id="employeeRankingImportButton" type="button">
+                                                <img src="images/geral-icons/import-icon.svg" aria-hidden="true">
                                             </button>
 
-                                            <button id="employeeRankingClearButton" type="button" title="Descartar o acumulado importado e mostrar os dados atuais" aria-label="Descartar o acumulado importado" disabled>
-                                                <img src="images/geral-icons/trash-basket-icon.svg" alt="">
+                                            <button id="employeeRankingClearButton" type="button" disabled>
+                                                <img src="images/geral-icons/trash-basket-icon.svg" aria-hidden="true">
                                             </button>
                                         </div>
                                     </div>
@@ -3454,7 +3448,7 @@
                                                 <h2>Ranking de Colaboradores</h2>
                                             </div>
 
-                                            <div class="employee-ranking" role="region" aria-label="Tabelas do ranking de colaboradores" tabindex="0">
+                                            <div class="employee-ranking" role="region" tabindex="0">
                                                 <div>
                                                     <table>
                                                         <caption>Pacotes Recebidos</caption>
@@ -3563,7 +3557,7 @@
                     </div>
                 </div>
 
-                <!-- PAINEL - ANÁLISE -->
+                <!-- PAINEL ANÁLISE -->
 
                 <div class="tabs-panel" id="analysis">
 
@@ -3601,21 +3595,21 @@
                         </div>
 
                         <div class="report-actions">
-                            <button id="analysisCopyButton" type="button" title="Copia os dados filtrados" aria-label="Copia os dados filtrados" data-analysis-requires-data disabled>
+                            <button id="analysisCopyButton" type="button" data-analysis-requires-data disabled>
                                 <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                             </button>
 
-                            <button id="analysisSaveButton" type="button" title="Salvar arquivo filtrado em CSV" aria-label="Salvar arquivo filtrado em CSV" data-analysis-requires-data disabled>
+                            <button id="analysisSaveButton" type="button" data-analysis-requires-data disabled>
                                 <img src="images/geral-icons/save-icon.svg" aria-hidden="true">
                             </button>
 
-                            <button id="analysisImportButton" type="button" title="Importar base de dados" aria-label="Importar base de dados">
+                            <button id="analysisImportButton" type="button">
                                 <img src="images/geral-icons/import-icon.svg" aria-hidden="true">
                             </button>
 
                             <input id="analysisFileInput" type="file" accept=".csv,.xlsx,.xls" hidden>
 
-                            <button id="analysisClearButton" type="button" title="Descartar arquivo importado" aria-label="Descartar arquivo importado" data-analysis-requires-data disabled>
+                            <button id="analysisClearButton" type="button" data-analysis-requires-data disabled>
                                 <img src="images/geral-icons/trash-basket-icon.svg" aria-hidden="true">
                             </button>
                         </div>
@@ -3902,21 +3896,21 @@
                         </div>
 
                         <div class="report-actions">
-                            <button id="filterCopyButton" type="button" title="Copia os dados filtrados" aria-label="Copia os dados filtrados" disabled>
+                            <button id="filterCopyButton" type="button" disabled>
                                 <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                             </button>
 
-                            <button id="filterSaveButton" type="button" title="Salvar arquivo filtrado em CSV" aria-label="Salvar arquivo filtrado em CSV" disabled>
+                            <button id="filterSaveButton" type="button" disabled>
                                 <img src="images/geral-icons/save-icon.svg" aria-hidden="true">
                             </button>
 
-                            <button id="filterImportButton" type="button" title="Selecione uma finalidade" aria-label="Selecione uma finalidade" disabled>
+                            <button id="filterImportButton" type="button" disabled>
                                 <img src="images/geral-icons/import-icon.svg" aria-hidden="true">
                             </button>
 
                             <input id="filterFileInput" type="file" accept=".csv,.xlsx,.xls" hidden>
 
-                            <button id="filterClearButton" type="button" title="Descartar arquivo importado" aria-label="Descartar arquivo importado" disabled>
+                            <button id="filterClearButton" type="button" disabled>
                                 <img src="images/geral-icons/trash-basket-icon.svg" aria-hidden="true">
                             </button>
                         </div>
@@ -3942,7 +3936,6 @@
                                     <option value="export-damage-clipboard">Export Avaria (Área de Transferência)</option>
                                     <option value="free-filter-file">Filtragem Livre (.CSV/XLSX)</option>
                                     <option value="free-filter-clipboard">Filtragem Livre (Área de Transferência)</option>
-                                    <option value="not-listed" disabled>Não Listada (em breve)</option>
                                 </select>
 
                                 <div class="comparison-textarea-title flex-box-between">
@@ -3985,10 +3978,13 @@
             </div>
         </div>
 
-        <!-- FOOTER DO DASHBOARD -->
+        <!-- FOOTER -->
 
         <footer>
             <div>
+
+                <!-- ATALHO DA DOCUMENTAÇÃO -->
+
                 <div>
                     <img src="images/geral-icons/docs-icon.svg">
 
@@ -3996,6 +3992,8 @@
                         Documentação ↗
                     </button>
                 </div>
+
+                <!-- ATALHO DO SISTEMA SPX -->
 
                 <div>
                     <img src="images/links-icons/box-icon.svg">
@@ -4005,7 +4003,8 @@
                     </button>
                 </div>
 
-                <!-- Planilhas Base: temporariamente oculto. -->
+                <!-- ATALHO DAS PLANILHAS BASE (OCULTO TEMPORARIAMENTE) -->
+
                 <div hidden>
                     <img src="images/geral-icons/sheets-icon.svg">
 
@@ -4014,12 +4013,16 @@
                     </button>
                 </div>
 
+                <!-- ATALHO DO FORMS DA REVERSA -->
+
                 <div>
                     <img src="images/links-icons/forms-icon.svg">
                     <button id="footerReverseFormLink" type="button" class="external-link" data-url="" disabled>
                         Forms de Reversa ↗
                     </button>
                 </div>
+
+                <!-- ATALHO DO PACK RECOVERY -->
 
                 <div>
                     <img src="images/links-icons/recovery-icon.svg">
@@ -4029,6 +4032,8 @@
                     </button>
                 </div>
 
+                <!-- ATALHO DO APP DAS AVARIAS -->
+
                 <div>
                     <img src="images/links-icons/avarias-icon.svg">
 
@@ -4037,17 +4042,19 @@
                     </button>
                 </div>
 
+                <!-- ATALHO DO APP DAS COLETAS -->
+
                 <div>
                     <img src="images/links-icons/coleta-icon.svg">
 
                     <button id="footerCollectionAppLink" type="button" class="external-link" data-url="" disabled>
-                        App das Coletas ➚
+                        App da Coleta ➚
                     </button>
                 </div>
             </div>
         </footer>
 
-        <!-- REVEAL - REVERSA -->
+        <!-- CONTAINER REVEAL - REVERSA -->
 
         <div class="reveal small" id="reverseImportTypeModal" data-reveal data-close-on-click="true" aria-labelledby="reverseImportTypeTitle">
             <div class="title">
@@ -4071,12 +4078,12 @@
                 </form>
             </div>
 
-            <button class="close-button" data-close type="button" aria-label="Cancelar importação">
+            <button class="close-button" data-close type="button">
                 <span aria-hidden="true">&times;</span>
             </button>
         </div>
 
-        <!-- REVEAL - SELEÇÃO DA JANELA DO PLANEJAMENTO -->
+        <!-- CONTAINER REVEAL - SELEÇÃO DA JANELA DO PLANEJAMENTO -->
 
         <div class="reveal tiny" id="planningImportWindowModal" data-reveal data-close-on-click="false" aria-labelledby="planningImportWindowTitle">
             <h3 id="planningImportWindowTitle">Escolha o Planejamento</h3>
@@ -4098,7 +4105,7 @@
             </div>
         </div>
 
-        <!-- REVEAL - SELEÇÃO DA JANELA DOS DESCARREGAMENTOS -->
+        <!-- CONTAINER REVEAL - SELEÇÃO DA JANELA DOS DESCARREGAMENTOS -->
 
         <div class="reveal tiny" id="receiptLinehaulImportWindowModal" data-reveal data-close-on-click="false" aria-labelledby="receiptLinehaulImportWindowTitle">
             <h3 id="receiptLinehaulImportWindowTitle">Escolha os Descarregamentos</h3>

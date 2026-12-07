@@ -18,6 +18,8 @@ O botão de imagem captura a visualização de dados da subaba aberta. Quando as
 
 O botão de cópia de dados usa os estados relevantes para indicar disponibilidade e destino. Os blocos em HTML e TSV para o Resumo da Operação e para Planejamento são montados no clique. Consulte os intervalos e o formato no [contexto da cópia de dados para planilha](copia-de-dados-para-planilha.md).
 
+A barra de notificações informa o destino ao copiar um resumo e apresenta o total e a janela ao importar LHs. [Cópia de resumo](../../js/reports/summary-copy.js) · [Importação de Planejamento](../../js/reports/planning/import.js) · [Importação de Descarregamento de LHs](../../js/reports/receipt/linehaul-import.js)
+
 ## Importação de LHs do SPX
 
 Planejamento e Descarregamento de LHs usam a mesma regra para os dados copiados do SPX. O importador lê o CPT (`AM`, `PM1` ou `PM2`) e usa o nome da viagem quando a janela precisa ser recuperada. Outro CPT encerra o bloco. Em blocos mistos, a seleção considera os LHs com um vizinho consecutivo do mesmo CPT.
@@ -142,7 +144,7 @@ Abaixo dos indicadores de **Avarias e Perdas**, o Relatório Final exibe dois gr
 
 A seção **Análise de Erros** fica entre os resumos de Processamento e Expedição e os de Parcel Sweeper e Reversa. O modelo reutiliza `getExpeditionErrorAnalysis` e copia os oito indicadores da tabela para a exportação. Alterações na Expedição atualizam a prévia pelo controlador do Relatório Final. Os indicadores indisponíveis aparecem como travessões conforme a origem e as barras usam zero para valores ausentes. [Modelo](../../js/reports/overall-analysis/model.js) · [Prévia](../../js/reports/overall-analysis/view.js) · [Teste de integração](../../tests/overall-analysis-html.browser.mjs)
 
-Na prévia e no HTML baixado, o gráfico de erros aparece abaixo da tabela de totais com o nome acessível **Acompanhamento dos Erros**. Ao lado, a tabela por rua usa os mesmos valores da subaba **Análise de Ruas** da Expedição. A tabela mostra Rua, Pacotes Ausentes, Erros da Rua e Taxa de Erros. A prévia acompanha as atualizações da Expedição e conserva esses dados ao reimportar Avarias e Perdas. São exibidas pelo menos 12 linhas, preenchidas com travessões quando faltam ruas. [Prévia do Relatório Final](../../index.html) · [Modelo HTML](../../final-report.html)
+Na prévia e no HTML baixado, o gráfico de erros aparece abaixo da tabela de totais. Ao lado, a tabela por rua usa os mesmos valores da subaba **Análise de Ruas** da Expedição. A tabela mostra Rua, Pacotes Ausentes, Erros da Rua e Taxa de Erros. A prévia acompanha as atualizações da Expedição e conserva esses dados ao reimportar Avarias e Perdas. São exibidas pelo menos 12 linhas, preenchidas com travessões quando faltam ruas. [Prévia do Relatório Final](../../index.html) · [Modelo HTML](../../final-report.html)
 
 A cópia em imagem captura a própria prévia e pode ser usada quando há dados disponíveis nos gráficos da Taxa de Perdas. O HTML baixado abre offline com as fontes e os ícones incorporados, as cores do tema ativo e o mesmo formato de data da prévia. Processamento e Expedição compartilham a configuração dos gráficos de volume entre a prévia e o HTML. Em telas de até 900 px, o HTML empilha os blocos que aparecem lado a lado no desktop. Ao mudar a prévia, confira no modelo a estrutura, a tipografia, as cores, as bordas e o espaçamento. [Modelo HTML](../../final-report.html) · [Gráficos de volume](../../js/reports/overall-analysis/volume-chart.js) · [Teste de paridade](../../tests/overall-analysis-html.browser.mjs)
 

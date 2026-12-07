@@ -117,25 +117,12 @@ async function runDamageReportExport({
             ? lossesExportArea
             : damageExportArea;
 
-    const originalTitle =
-        copyButton.title;
-
-    const originalAriaLabel =
-        copyButton.getAttribute(
-            "aria-label",
-        );
-
     damageExportBusy = true;
     renderDamageActionButtons(
         panel,
         copyButton,
         clearButton,
     );
-
-    copyButton.title =
-        isCopy
-            ? "Copiando relatório..."
-            : "Gerando relatório...";
 
     copyButton.setAttribute(
         "aria-busy",
@@ -186,18 +173,9 @@ async function runDamageReportExport({
         });
     } finally {
         damageExportBusy = false;
-        copyButton.title =
-            originalTitle;
         copyButton.removeAttribute(
             "aria-busy",
         );
-
-        if (originalAriaLabel) {
-            copyButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         renderDamageActionButtons(
             panel,

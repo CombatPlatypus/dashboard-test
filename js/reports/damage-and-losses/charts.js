@@ -1003,12 +1003,6 @@ function renderDamageAndLossesCharts(
                 )
                 : 5;
 
-    damageLastSevenDaysChart.canvas
-        .setAttribute(
-            "aria-label",
-            `Avarias do Soc e do Hub: ${selectedPeriod.title}`,
-        );
-
     damageLastSevenDaysChart.update();
 
     damageCompositionChart
@@ -1031,12 +1025,6 @@ function renderDamageAndLossesCharts(
             selectedPeriod.liquid,
             selectedPeriod.glass,
         ];
-
-    damageCompositionChart.canvas
-        .setAttribute(
-            "aria-label",
-            `Composição das avarias: ${selectedPeriod.title}`,
-        );
 
     damageCompositionChart.update();
 
@@ -1101,12 +1089,6 @@ function renderDamageAndLossesCharts(
                     maximumSocCount * 1.15,
                 )
                 : 5;
-
-    damageSocChart.canvas
-        .setAttribute(
-            "aria-label",
-            `Quantidade de avarias por Soc: ${selectedPeriod.title}`,
-        );
 
     damageSocChart.resize();
     damageSocChart.update();

@@ -7,7 +7,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDashboardSettingsFile, serializeDashboardSettingsFile } from "../js/settings/settings-file.js";
-import { OPERATION_SPREADSHEET_SETTINGS } from "../js/spreadsheets/spreadsheet-presets.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -51,7 +50,9 @@ try {
     const readySettings = () => page.waitForFunction(() => document.querySelectorAll("[data-dashboard-spreadsheet-row]").length === 20);
     const choose = async (id, label) => {
         await page.locator(`#select2-${id}-container`).click();
+        assert.equal(await page.locator("[title], [aria-label], [aria-description]").count(), 0);
         await page.getByRole("option", { name: label, exact: true }).click();
+        assert.equal(await page.locator("[title], [aria-label], [aria-description]").count(), 0);
     };
     const importSource = async (id, source) => page.locator(id).setInputFiles({
         name: "configuracoes-teste.js", mimeType: "text/javascript", buffer: Buffer.from(source),
@@ -85,6 +86,7 @@ try {
 
     await page.goto(base);
     await readyIndex();
+    assert.equal(await page.locator("[title], [aria-label], [aria-description]").count(), 0);
     assert.equal(await page.locator('.reveal#settings, [data-open="settings"]').count(), 0);
     assert.equal(await page.locator("#reportCapacityInput, #reportCollaboratorsInput").count(), 0);
     assert.equal(await page.locator(".global-inputs > div").count(), 3);
@@ -530,52 +532,34 @@ try {
     assert.equal((await themeColors()).theme, "default");
     assert.equal(await page.locator("#footerReverseFormLink").isVisible(), true);
 
-    // O clique simples mantém os padrões; o duplo clique aplica a lista da operação na aba.
+    // O logo exibe o perfil sem substituir as planilhas da aba.
     const defaultSpreadsheets = JSON.parse(await readFile(path.join(root, "config/spreadsheets.json"), "utf8")).spreadsheets;
+    const defaultSpreadsheetLinks = defaultSpreadsheets.map(({ menuName, link }) => ({ menuName, link }));
     const spreadsheetMenu = () => page.locator("#switch-spreadsheet .tabs-title").evaluateAll(items => items.map(item => ({
         menuName: item.querySelector("a").textContent,
         link: item.querySelector("button").dataset.url,
     })));
     assert.equal(defaultSpreadsheets.length, 16);
-    assert.deepEqual(await spreadsheetMenu(), defaultSpreadsheets.map(({ menuName, link }) => ({ menuName, link })));
-    const contextBeforePreset = await reportContext();
-    const reportsBeforePreset = await page.evaluate(async () =>
-        (await import("/js/reports/core/report-manager.js")).reportManager.exportSession());
-    const logo = page.locator("#dashboardSpreadsheetPresetLogo");
+    assert.deepEqual(await spreadsheetMenu(), defaultSpreadsheetLinks);
+    const settingsBeforeLogo = await sessionSettings(page);
+    const logo = page.locator(".main-menu [data-dashboard-profile-icon]");
+    assert.equal(await logo.getAttribute("role"), null);
+    assert.equal(await logo.evaluate(image => image.tabIndex), -1);
     await logo.click();
-    assert.deepEqual(await spreadsheetMenu(), defaultSpreadsheets.map(({ menuName, link }) => ({ menuName, link })));
     await logo.dblclick();
-    assert.deepEqual(await spreadsheetMenu(), OPERATION_SPREADSHEET_SETTINGS);
-    assert.deepEqual(await page.locator("#spreadsheetPanels iframe").evaluateAll(frames => frames.map(frame => ({
-        menuName: frame.title, link: frame.dataset.src,
-    }))), OPERATION_SPREADSHEET_SETTINGS);
-    assert.deepEqual(await reportContext(), contextBeforePreset);
-    assert.deepEqual(await page.evaluate(async () =>
-        (await import("/js/reports/core/report-manager.js")).reportManager.exportSession()), reportsBeforePreset);
-    const operationSettings = await page.evaluate(async () =>
-        (await import("/js/spreadsheets/load-spreadsheets.js")).exportDashboardSettings());
-    assert.deepEqual(await sessionSettings(page), operationSettings);
-    await logo.dblclick();
-    assert.deepEqual(await sessionSettings(page), operationSettings);
-    await page.screenshot({ path: path.join(output, "planilhas-operacao.png"), fullPage: true });
-    await page.reload();
-    await readyIndex();
-    assert.deepEqual(await spreadsheetMenu(), OPERATION_SPREADSHEET_SETTINGS);
-    await page.locator("#dashboardSpreadsheetPresetLogo").press("Enter");
-    assert.deepEqual(await spreadsheetMenu(), OPERATION_SPREADSHEET_SETTINGS);
+    await logo.dispatchEvent("keydown", { key: "Enter" });
+    await logo.dispatchEvent("keydown", { key: " " });
+    assert.deepEqual(await spreadsheetMenu(), defaultSpreadsheetLinks);
+    assert.deepEqual(await page.locator("#spreadsheetPanels iframe").evaluateAll(frames =>
+        frames.map(frame => frame.dataset.src)), defaultSpreadsheetLinks.map(({ link }) => link));
+    assert.deepEqual(await sessionSettings(page), settingsBeforeLogo);
     await page.goto(`${base}/settings.html`);
     await readySettings();
-    assert.equal(await page.locator("#settingsSpreadsheetName15").inputValue(), "Avarias AppSheet");
-    assert.equal(await page.locator("#settingsSpreadsheetLink15").inputValue(), OPERATION_SPREADSHEET_SETTINGS[14].link);
+    assert.equal(await page.locator("#settingsSpreadsheetName15").inputValue(), defaultSpreadsheetLinks[14].menuName);
+    assert.equal(await page.locator("#settingsSpreadsheetLink15").inputValue(), defaultSpreadsheetLinks[14].link);
     assert.equal(await page.locator("#settingsSpreadsheetName13").getAttribute("maxlength"), "60");
-    await page.evaluate(() => sessionStorage.clear());
-    await page.goto(`${base}/index.html`);
-    await readyIndex();
-    assert.deepEqual(await spreadsheetMenu(), defaultSpreadsheets.map(({ menuName, link }) => ({ menuName, link })));
 
     // Falhas do armazenamento não impedem baixar o arquivo nem indicam sucesso da cópia na aba.
-    await page.goto(`${base}/settings.html`);
-    await readySettings();
     await page.evaluate(key => {
         const original = Storage.prototype.setItem;
         Storage.prototype.setItem = function (name, value) {

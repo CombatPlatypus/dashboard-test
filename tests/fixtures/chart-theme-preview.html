@@ -37,7 +37,7 @@
 <body>
     <header>
         <div><h1>Dashboard do Inventário</h1><p>Temas dos gráficos · Dados fictícios para conferência visual</p></div>
-        <nav aria-label="Tema da prévia">
+        <nav>
             <button data-theme="default" aria-pressed="false">Padrão</button>
             <button data-theme="red" aria-pressed="false">Vermelho</button>
             <button data-theme="blue" aria-pressed="false">Azul</button>
@@ -49,22 +49,22 @@
     <main id="reports" class="theme-grid">
         <section class="theme-card chart">
             <h2>Rosca 3D sem dados</h2>
-            <div class="chart-canvas-container"><canvas id="emptyChart" aria-label="Rosca sem dados"></canvas></div>
+            <div class="chart-canvas-container"><canvas id="emptyChart"></canvas></div>
             <footer>Cor do tema com contraste em relação ao fundo</footer>
         </section>
         <section class="theme-card chart">
             <h2>Histórico · Eixos e grades</h2>
-            <div class="chart-canvas-container"><canvas id="lineChart" aria-label="Histórico com dados fictícios"></canvas></div>
+            <div class="chart-canvas-container"><canvas id="lineChart"></canvas></div>
             <footer>Grades e eixos acompanham as bordas do tema</footer>
         </section>
         <section class="theme-card chart">
             <h2>Ranking · Barras e base 3D</h2>
-            <div class="chart-canvas-container"><canvas id="barChart" aria-label="Ranking com dados fictícios"></canvas></div>
+            <div class="chart-canvas-container"><canvas id="barChart"></canvas></div>
             <footer>Base acompanha o tema · Cores dos dados preservadas</footer>
         </section>
         <section class="theme-card chart">
             <h2>Rosca 3D com dados</h2>
-            <div class="chart-canvas-container"><canvas id="dataChart" aria-label="Composição com dados fictícios"></canvas></div>
+            <div class="chart-canvas-container"><canvas id="dataChart"></canvas></div>
             <footer>Em Análise · Lost · Avarias</footer>
         </section>
     </main>

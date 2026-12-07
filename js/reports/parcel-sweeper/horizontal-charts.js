@@ -112,7 +112,7 @@ function createParcelHorizontalChart(canvas, color) {
     });
 }
 
-function updateParcelHorizontalChart(chart, distribution, { title, color, height }) {
+function updateParcelHorizontalChart(chart, distribution, { color, height }) {
     const labels = distribution.map(item => item.label);
     const values = distribution.map(item => item.count);
     const maximum = Math.max(0, ...values);
@@ -131,9 +131,6 @@ function updateParcelHorizontalChart(chart, distribution, { title, color, height
         : ["#a8a9ad"];
     chart.options.scales.x.suggestedMax = maximum > 0 ? Math.ceil(maximum * 1.15) : 1;
     chart.options.layout.padding.right = Math.max(64, quantityText.length * 10 + 24);
-    chart.canvas.setAttribute("aria-label", `${title}: ${distribution.length > 0
-        ? distribution.map(item => `${item.label}: ${parcelHorizontalQuantityFormatter.format(item.count)}`).join("; ")
-        : "sem pacotes importados"}.`);
     chart.update();
 }
 

@@ -21,7 +21,7 @@ import {
     setReportNotification,
 } from "../report-notifications.js";
 
-import { getOverallAnalysisMissingSections, isOverallAnalysisComplete } from "./completeness.js";
+import { isOverallAnalysisComplete } from "./completeness.js";
 import {
     createStandaloneOverallAnalysisHtml,
     createStandaloneOverallAnalysisFileName,
@@ -131,13 +131,7 @@ function renderOverallAnalysisActions(
         overallAnalysisExportBusy ||
         !canClearOverallAnalysisSources();
 
-    const missing = getOverallAnalysisMissingSections(data);
-    overallAnalysisHtmlButton.disabled = overallAnalysisExportBusy || missing.length > 0;
-    overallAnalysisHtmlButton.title = overallAnalysisExportBusy
-        ? "Gerando relatório..."
-        : missing.length
-            ? `Complete a análise geral. Falta: ${missing.join("; ")}.`
-            : "Baixar resumo HTML interativo";
+    overallAnalysisHtmlButton.disabled = overallAnalysisExportBusy || !isOverallAnalysisComplete(data);
 
     return true;
 }
@@ -210,26 +204,12 @@ async function runOverallAnalysisExport(
     const isCopy =
         mode === "copy";
 
-    const originalTitle =
-        overallAnalysisCopyButton.title;
-
-    const originalAriaLabel =
-        overallAnalysisCopyButton
-            .getAttribute(
-                "aria-label",
-            );
-
     overallAnalysisExportBusy =
         true;
 
     renderOverallAnalysisActions(
         overallAnalysisHasExportableData,
     );
-
-    overallAnalysisCopyButton.title =
-        isCopy
-            ? "Copiando relatório..."
-            : "Gerando relatório...";
 
     overallAnalysisCopyButton.setAttribute(
         "aria-busy",
@@ -279,21 +259,10 @@ async function runOverallAnalysisExport(
         overallAnalysisExportBusy =
             false;
 
-        overallAnalysisCopyButton.title =
-            originalTitle;
-
         overallAnalysisCopyButton
             .removeAttribute(
                 "aria-busy",
             );
-
-        if (originalAriaLabel) {
-            overallAnalysisCopyButton
-                .setAttribute(
-                    "aria-label",
-                    originalAriaLabel,
-                );
-        }
 
         renderOverallAnalysisActions(
             overallAnalysisHasExportableData,

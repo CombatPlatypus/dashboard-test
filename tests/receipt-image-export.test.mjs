@@ -10,7 +10,6 @@ class Element extends EventTarget {
     classList = { contains: () => false };
     attributes = new Map();
     disabled = false;
-    title = "";
 
     constructor(id) {
         super();

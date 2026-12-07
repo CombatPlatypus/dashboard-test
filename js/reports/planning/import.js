@@ -26,20 +26,11 @@ import {
 const PLANNING_IMPORT_BUTTON_ID =
     "planningImportClipboardButton";
 
-const PLANNING_IMPORT_DEFAULT_TEXT =
-    "Importar LHs da área de transferência";
-
 const PLANNING_IMPORT_SOURCE =
     "spx-clipboard";
 
-const PLANNING_IMPORT_SUCCESS_DURATION =
-    3000;
-
 const PLANNING_SPX_LH_PATTERN =
     /\bLT[A-Z0-9]{8,24}\b/i;
-
-let planningImportFeedbackTimer =
-    null;
 
 /* NORMALIZA UM TEXTO PARA COMPARAÇÃO */
 
@@ -1207,42 +1198,6 @@ function hasPlanningImportReplacementData() {
         );
 }
 
-/* RESTAURA O TEXTO DO BOTÃO */
-
-function restorePlanningImportButton(
-    button,
-) {
-    if (
-        planningImportFeedbackTimer !==
-        null
-    ) {
-        window.clearTimeout(
-            planningImportFeedbackTimer,
-        );
-    }
-
-    planningImportFeedbackTimer =
-        window.setTimeout(
-            function () {
-                button.title =
-                    button.dataset
-                        .planningImportDefaultTitle ||
-                    PLANNING_IMPORT_DEFAULT_TEXT;
-
-                button.setAttribute(
-                    "aria-label",
-                    button.dataset
-                        .planningImportDefaultAriaLabel ||
-                    PLANNING_IMPORT_DEFAULT_TEXT,
-                );
-
-                planningImportFeedbackTimer =
-                    null;
-            },
-            PLANNING_IMPORT_SUCCESS_DURATION,
-        );
-}
-
 /* IMPORTA OS LHS */
 
 async function handlePlanningClipboardImport(
@@ -1258,31 +1213,7 @@ async function handlePlanningClipboardImport(
         return;
     }
 
-    if (
-        planningImportFeedbackTimer !==
-        null
-    ) {
-        window.clearTimeout(
-            planningImportFeedbackTimer,
-        );
-
-        planningImportFeedbackTimer =
-            null;
-    }
-
     button.disabled = true;
-
-    button.removeAttribute(
-        "title",
-    );
-
-    button.title =
-        "Lendo área de transferência...";
-
-    button.setAttribute(
-        "aria-label",
-        "Lendo área de transferência",
-    );
 
     button.setAttribute(
         "aria-busy",
@@ -1376,11 +1307,9 @@ async function handlePlanningClipboardImport(
         const referenceDate = new Date();
         const importCandidates = [
             {
-                format: "HTML",
                 records: htmlRecords,
             },
             {
-                format: "texto",
                 records: plainTextRecords,
             },
         ]
@@ -1461,9 +1390,6 @@ async function handlePlanningClipboardImport(
                 null,
             );
 
-        const importFormat =
-            selectedCandidate.format;
-
         if (
             selectedCandidate
                 .windowCandidates
@@ -1513,18 +1439,12 @@ async function handlePlanningClipboardImport(
             validWindowCandidates
                 .length > 1
         ) {
-            button.title =
-                "Escolha a janela da importação";
-
             selectedWindow =
                 await requestPlanningImportWindow(
                     validWindowCandidates,
                 );
 
             if (!selectedWindow) {
-                restorePlanningImportButton(
-                    button,
-                );
 
                 return;
             }
@@ -1556,9 +1476,6 @@ async function handlePlanningClipboardImport(
                 );
 
             if (!shouldReplace) {
-                restorePlanningImportButton(
-                    button,
-                );
 
                 return;
             }
@@ -1567,82 +1484,6 @@ async function handlePlanningClipboardImport(
         replacePlanningLhs(
             selection.lhs,
             PLANNING_IMPORT_SOURCE,
-        );
-
-        const ignoredParts = [];
-        const includedParts = [];
-
-        if (
-            selection.skippedUngrouped > 0
-        ) {
-            ignoredParts.push(
-                `${selection.skippedUngrouped} fora de um agrupamento válido`,
-            );
-        }
-
-        if (
-            selection.skippedDuplicates > 0
-        ) {
-            ignoredParts.push(
-                `${selection.skippedDuplicates} duplicado(s)`,
-            );
-        }
-
-        if (selection.skippedScheduleGroups > 0) {
-            ignoredParts.push(selection.skippedScheduleGroups === 1
-                ? "1 bloco com STA/STD ausente ou fora do período"
-                : `${selection.skippedScheduleGroups} blocos com STA/STD ausente ou fora do período`);
-        }
-
-        if (
-            selection
-                .includedWithoutQuantity > 0
-        ) {
-            includedParts.push(
-                `${selection.includedWithoutQuantity} sem quantidade`,
-            );
-        }
-
-        if (
-            selection.includedWaiting > 0
-        ) {
-            includedParts.push(
-                `${selection.includedWaiting} com Waiting`,
-            );
-        }
-
-        if (
-            selection
-                .includedWithoutWindow > 0
-        ) {
-            includedParts.push(
-                `${selection.includedWithoutWindow} sem CPT`,
-            );
-        }
-
-        button.title =
-            `${selection.lhs.length} LHs importados — ${selection.targetWindow}`;
-
-        button.title = [
-            `Importação por ${importFormat}.`,
-
-            ignoredParts.length > 0
-                ? `Ignorados: ${ignoredParts.join(", ")}.`
-                : "Nenhum registro precisou ser ignorado.",
-
-            includedParts.length > 0
-                ? `Incluídos: ${includedParts.join(", ")}.`
-                : "",
-        ]
-            .filter(
-                Boolean,
-            )
-            .join(
-                " ",
-            );
-
-        restorePlanningImportButton(
-            button,
         );
 
         setReportNotification({
@@ -1655,9 +1496,6 @@ async function handlePlanningClipboardImport(
             "Falha ao importar os LHs do SPX.",
             error,
         );
-
-        button.title =
-            "Não foi possível importar";
 
         setReportNotification({
             reportId: "planning",
@@ -1674,9 +1512,6 @@ async function handlePlanningClipboardImport(
                 : "Não foi possível importar os dados copiados do SPX.",
         );
 
-        restorePlanningImportButton(
-            button,
-        );
     } finally {
         button.disabled = false;
 
@@ -1718,18 +1553,6 @@ function initializePlanningImport(
         .dataset
         .planningImportInitialized =
             "true";
-
-    button.dataset
-        .planningImportDefaultTitle =
-            button.title ||
-            PLANNING_IMPORT_DEFAULT_TEXT;
-
-    button.dataset
-        .planningImportDefaultAriaLabel =
-            button.getAttribute(
-                "aria-label",
-            ) ||
-            PLANNING_IMPORT_DEFAULT_TEXT;
 
     button.addEventListener(
         "click",

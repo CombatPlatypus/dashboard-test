@@ -1,4 +1,4 @@
-import { getReportContext, subscribeReportContext } from "./core/report-context.js";
+import { getReportContext } from "./core/report-context.js";
 import { requestReportUpdate } from "./core/report-updates.js";
 import { formatReportPersonWithOps } from "./core/person-name.js";
 import { getReceiptState, getReceiptSummary, subscribeReceiptState } from "./receipt/state.js";
@@ -408,10 +408,6 @@ function bindReportSummaryCopyButton(button, {
     function render() {
         const payload = getStatus();
         button.disabled = busy || !payload.hasData;
-        if (!busy) {
-            button.title = payload.copyError || `${payload.label}: copiar para ${destination(payload)}.`;
-            button.setAttribute("aria-label", button.title);
-        }
     }
 
     async function copy() {
@@ -424,7 +420,6 @@ function bindReportSummaryCopyButton(button, {
         }
         busy = true;
         button.disabled = true;
-        button.title = "Copiando dados...";
         button.setAttribute("aria-busy", "true");
 
         try {
@@ -452,15 +447,6 @@ function bindReportSummaryCopyButton(button, {
     return true;
 }
 
-function subscribeSummaryWindow(listener) {
-    let previousWindow = getReportContext().window;
-    return subscribeReportContext(context => {
-        if (context.window === previousWindow) return;
-        previousWindow = context.window;
-        listener();
-    });
-}
-
 function initializeReportSummaryCopy(root = document) {
     const receiptButton = root.querySelector("#receiptCopySummaryButton");
     const expeditionButton = root.querySelector("#expeditionCopySummaryButton");
@@ -478,7 +464,6 @@ function initializeReportSummaryCopy(root = document) {
                     (change.type === "linehaul-record-updated" && ["driver", "origin"].includes(change.field))) return;
                 render();
             }),
-            subscribeSummaryWindow,
         ],
     });
     const expeditionBound = bindReportSummaryCopyButton(expeditionButton, {
@@ -486,7 +471,7 @@ function initializeReportSummaryCopy(root = document) {
         subscribe: [render => subscribeExpeditionState((_, change) => {
             const scope = getExpeditionChangeScope(change);
             if (scope.ranking || scope.availability) render();
-        }), subscribeSummaryWindow],
+        })],
     });
     const planningBound = bindReportSummaryCopyButton(planningButton, {
         reportId: "planning", kind: "planning",

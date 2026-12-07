@@ -204,10 +204,6 @@ function createPreviewView(
                             String(
                                 columnIndex,
                             );
-                    checkbox.setAttribute(
-                        "aria-label",
-                        `Exibir coluna ${header}`,
-                    );
 
                     checkboxControl.classList
                         .add(
@@ -224,8 +220,6 @@ function createPreviewView(
                     );
 
                     columnName.textContent =
-                        header;
-                    columnName.title =
                         header;
 
                     checkboxControl.append(
@@ -532,10 +526,6 @@ function createPreviewView(
                             String(
                                 columnIndex,
                             );
-                    sortButton.setAttribute(
-                        "aria-label",
-                        `Ordenar pela coluna ${snapshot.dataset.headers[columnIndex]}`,
-                    );
 
                     indicator.classList.add(
                         "analysis-sort-indicator",
@@ -570,13 +560,11 @@ function createPreviewView(
                         const copyButton = document.createElement("button");
                         copyButton.type = "button";
                         copyButton.className = "analysis-copy-column-button";
-                        copyButton.title = `Copiar coluna ${snapshot.dataset.headers[columnIndex]}`;
-                        copyButton.setAttribute("aria-label", copyButton.title);
                         copyButton.disabled = !snapshot.canExport;
 
                         const icon = document.createElement("img");
                         icon.src = "images/geral-icons/copy-mini-icon.svg";
-                        icon.alt = "";
+                        icon.setAttribute("aria-hidden", "true");
                         copyButton.appendChild(icon);
 
                         actions.append(sortButton, copyButton);

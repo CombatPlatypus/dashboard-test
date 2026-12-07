@@ -13,6 +13,14 @@ O dashboard é uma aplicação web estática. A hospedagem entrega HTML, CSS e J
 
 A página de Configurações edita preferências usadas pelo painel Planilhas, pelo menu e pelo rodapé. Nome e turno também podem preencher os campos operacionais de Relatórios. [Página de Configurações](P%C3%A1gina%20de%20Configura%C3%A7%C3%B5es/README.md)
 
+## Imagens na interface
+
+O HTML das páginas, dos elementos criados por JavaScript e do Relatório Final é gerado sem o atributo `alt`. Ícones decorativos recebem `aria-hidden="true"`.
+
+## Rótulos e descrições dos controles
+
+O HTML do dashboard, inclusive o conteúdo gerado pelo JavaScript e o Relatório Final exportado, é gerado sem `title`, `aria-label` e `aria-description`. O Select2 distribuído com o dashboard também omite esses atributos. A cópia do Foundation omite `aria-label` nos submenus. Ao atualizar o Select2, confira os atributos antes de abrir um seletor, com a lista aberta e depois de escolher uma opção. [Select2](../js/select2/select2.min.js) · [Foundation](../js/foundation/foundation.min.js) · [Roteiro de navegador](../tests/dashboard-settings.browser.mjs)
+
 ## Como o painel Relatórios organiza os dados
 
 O painel registra sete módulos operacionais e o módulo do Relatório Final no `ReportManager`. Cada módulo oferece a mesma interface para inicializar, renderizar, limpar, importar dados, exportar ou restaurar seu estado de sessão e indicar se pode exportar. Os campos globais formam o contexto da janela, com turno, analista, volume planejado, número de colaboradores e capacidade. [Inicialização](../js/reports/init.js) · [Gerenciador](../js/reports/core/report-manager.js) · [Contrato dos módulos](../js/reports/core/report-contract.js) · [Contexto da janela](../js/reports/core/report-context.js)

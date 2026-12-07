@@ -5,7 +5,7 @@
     <div class="flex-box-between">
 
         <div class="flex-box-start">
-            <img src="images/geral-icons/statistics-icon.svg" alt="">
+            <img src="images/geral-icons/statistics-icon.svg" aria-hidden="true">
             <h3>Montagem de Gráficos</h3>
         </div>
 
@@ -52,24 +52,24 @@
             <div id="statisticsChartTypes" class="types-of-charts flex-box-between">
 
                 <div>
-                    <button type="button" data-chart-type="bar" aria-label="Gráfico de colunas" aria-pressed="true">
-                        <img src="images/geral-icons/chart-columns-icon.svg" alt="">
+                    <button type="button" data-chart-type="bar" aria-pressed="true">
+                        <img src="images/geral-icons/chart-columns-icon.svg" aria-hidden="true">
                     </button>
 
                     <h4>Colunas</h4>
                 </div>
 
                 <div>
-                    <button type="button" data-chart-type="line" aria-label="Gráfico de linhas" aria-pressed="false">
-                        <img src="images/geral-icons/chart-lines-icon.svg" alt="">
+                    <button type="button" data-chart-type="line" aria-pressed="false">
+                        <img src="images/geral-icons/chart-lines-icon.svg" aria-hidden="true">
                     </button>
 
                     <h4>Linhas</h4>
                 </div>
 
                 <div>
-                    <button type="button" data-chart-type="pie" aria-label="Gráfico de pizza" aria-pressed="false">
-                        <img src="images/geral-icons/chart-pizza-icon.svg" alt="">
+                    <button type="button" data-chart-type="pie" aria-pressed="false">
+                        <img src="images/geral-icons/chart-pizza-icon.svg" aria-hidden="true">
                     </button>
 
                     <h4>Pizza</h4>
@@ -86,16 +86,16 @@
                 <h4>Cores</h4>
 
                 <div id="statisticsChartColors" class="flex-box-start">
-                    <button type="button" data-chart-color="#ff5533" aria-label="Cor coral" aria-pressed="true"></button>
-                    <button type="button" data-chart-color="#dfe3e8" aria-label="Cor cinza claro" aria-pressed="false"></button>
-                    <button type="button" data-chart-color="#f2a900" aria-label="Cor amarela" aria-pressed="false"></button>
-                    <button type="button" data-chart-color="#3478d4" aria-label="Cor azul" aria-pressed="false"></button>
-                    <button type="button" data-chart-color="#1abc9c" aria-label="Cor turquesa" aria-pressed="false"></button>
-                    <button type="button" data-chart-color="#8e5cd9" aria-label="Cor roxa" aria-pressed="false"></button>
-                    <button type="button" data-chart-color="#e85d9e" aria-label="Cor rosa" aria-pressed="false"></button>
-                    <button type="button" data-chart-color="#3dbfd9" aria-label="Cor ciano" aria-pressed="false"></button>
-                    <button type="button" data-chart-color="#62b44b" aria-label="Cor verde" aria-pressed="false"></button>
-                    <button type="button" data-chart-color="#9c755f" aria-label="Cor marrom" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#ff5533" aria-pressed="true"></button>
+                    <button type="button" data-chart-color="#dfe3e8" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#f2a900" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#3478d4" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#1abc9c" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#8e5cd9" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#e85d9e" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#3dbfd9" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#62b44b" aria-pressed="false"></button>
+                    <button type="button" data-chart-color="#9c755f" aria-pressed="false"></button>
                 </div>
             </div>
 

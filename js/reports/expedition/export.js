@@ -120,23 +120,12 @@ async function runExpeditionExport({
             ? copyButton
             : downloadButton;
 
-    const originalTitle = button.title;
-    const originalAriaLabel =
-        button.getAttribute(
-            "aria-label",
-        );
-
     expeditionExportBusy = true;
     renderExpeditionExportButtons(
         panel,
         copyButton,
         downloadButton,
     );
-
-    button.title =
-        isCopy
-            ? "Copiando relatório..."
-            : "Gerando relatório...";
 
     button.setAttribute(
         "aria-busy",
@@ -197,17 +186,9 @@ async function runExpeditionExport({
         );
     } finally {
         expeditionExportBusy = false;
-        button.title = originalTitle;
         button.removeAttribute(
             "aria-busy",
         );
-
-        if (originalAriaLabel) {
-            button.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         renderExpeditionExportButtons(
             panel,

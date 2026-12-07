@@ -105,7 +105,7 @@ test(
 
         assert.match(
             dashboard,
-            /<button id="overallAnalysisExportHtmlButton"[^>]*aria-label="Baixar resumo HTML interativo da análise geral"/,
+            /<button id="overallAnalysisExportHtmlButton"[^>]*type="button"[^>]*\bdisabled\b/,
         );
     },
 );

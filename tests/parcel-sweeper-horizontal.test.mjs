@@ -152,13 +152,13 @@ test("atualização limpa dados antigos, adapta altura e reserva espaço para qu
     chart.update = () => { updates += 1; };
     chart.resize = () => { resizes += 1; };
     updateParcelHorizontalChart(chart, [{ label: "LMHub_Received", count: 10000000 }, { label: "-", count: 20 }], {
-        title: "Final Status", color: "#42A5F5", height: 416,
+        color: "#42A5F5", height: 416,
     });
     assert.deepEqual(chart.data.datasets[0].data, [10000000, 20]);
     assert.deepEqual(chart.data.datasets[0].backgroundColor, ["#42A5F5", "#a8a9ad"]);
     assert.equal(chart.canvas.parentElement.style.height, "416px");
     assert.ok(chart.options.layout.padding.right >= 90);
-    updateParcelHorizontalChart(chart, [], { title: "Final Status", color: "#42A5F5", height: 220 });
+    updateParcelHorizontalChart(chart, [], { color: "#42A5F5", height: 220 });
     assert.deepEqual(chart.data.labels, ["—"]);
     assert.deepEqual(chart.data.datasets[0].data, [0]);
     assert.equal(chart.$parcelHasDistribution, false);

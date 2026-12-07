@@ -326,11 +326,6 @@ function renderVisibleColumnSelector() {
                     columnIndex,
                 );
 
-            checkbox.setAttribute(
-                "aria-label",
-                `Exibir coluna ${header}`,
-            );
-
             checkbox.addEventListener(
                 "change",
                 function () {
@@ -356,11 +351,6 @@ function renderVisibleColumnSelector() {
 
             columnName.textContent =
                 header;
-
-            columnName.title =
-                profile.type === "empty"
-                    ? `${header} — coluna vazia`
-                    : header;
 
             label.append(
                 checkbox,
@@ -582,11 +572,6 @@ function renderTableHeader() {
             "statistics-sort-button",
         );
 
-        sortButton.setAttribute(
-            "aria-label",
-            `Ordenar pela coluna ${headerValue}`,
-        );
-
         sortButton.append(
             document.createTextNode(
                 headerValue,
@@ -648,11 +633,6 @@ function renderTableHeader() {
         filterInput.value =
             columnFilter.text;
 
-        filterInput.setAttribute(
-            "aria-label",
-            `Filtrar coluna ${headerValue}`,
-        );
-
         filterInput.addEventListener(
             "input",
             function () {
@@ -707,11 +687,6 @@ function renderTableHeader() {
 
             occurrenceFilter.value =
                 columnFilter.occurrence;
-
-            occurrenceFilter.setAttribute(
-                "aria-label",
-                `Filtrar valores duplicados, únicos ou vazios da coluna ${headerValue}`,
-            );
 
             const updateOccurrenceFilter =
                 function () {
@@ -820,11 +795,6 @@ function renderTableHeader() {
             numericOperator.value =
                 columnFilter.numericOperator;
 
-            numericOperator.setAttribute(
-                "aria-label",
-                `Comparação numérica da coluna ${headerValue}`,
-            );
-
             const updateNumericOperator =
                 function () {
                     columnFilter.numericOperator =
@@ -868,11 +838,6 @@ function renderTableHeader() {
 
             numericValue.classList.add(
                 "statistics-numeric-value",
-            );
-
-            numericValue.setAttribute(
-                "aria-label",
-                `Valor numérico para filtrar a coluna ${headerValue}`,
             );
 
             numericValue.addEventListener(

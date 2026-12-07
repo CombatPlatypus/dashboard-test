@@ -89,7 +89,6 @@ function createPlanningLhInput({
     field,
     value = "",
     placeholder,
-    ariaLabel,
     maxLength = 30,
 }) {
     const input =
@@ -101,10 +100,6 @@ function createPlanningLhInput({
     input.dataset.field = field;
     input.value = value ?? "";
     input.placeholder = placeholder;
-    input.setAttribute(
-        "aria-label",
-        ariaLabel,
-    );
 
     if (
         maxLength !== null
@@ -194,11 +189,6 @@ function createPlanningLhElement(
     segregateCheckbox.checked =
         lh.segregate;
 
-    segregateCheckbox.setAttribute(
-        "aria-label",
-        `Segregar LH ${position}`,
-    );
-
     const segregateText =
         document.createElement(
             "span",
@@ -234,8 +224,6 @@ function createPlanningLhElement(
             field: "code",
             value: lh.code,
             placeholder: "Código",
-            ariaLabel:
-                `Código do LH ${position}`,
         });
 
     const originInput =
@@ -243,8 +231,6 @@ function createPlanningLhElement(
             field: "origin",
             value: lh.origin,
             placeholder: "Origem",
-            ariaLabel:
-                `Origem do LH ${position}`,
         });
 
     const quantityInput =
@@ -252,8 +238,6 @@ function createPlanningLhElement(
             field: "quantity",
             value: lh.quantity,
             placeholder: "Qtd",
-            ariaLabel:
-                `Quantidade total do LH ${position}`,
             maxLength: 5,
         });
 
@@ -328,8 +312,6 @@ function createPlanningToElement(
             field: "code",
             value: to.code,
             placeholder: "Código",
-            ariaLabel:
-                `Código da TO ${position}`,
         });
 
     const quantityInput =
@@ -337,8 +319,6 @@ function createPlanningToElement(
             field: "quantity",
             value: to.quantity,
             placeholder: "Qtd",
-            ariaLabel:
-                `Quantidade da TO ${position}`,
             maxLength: 5,
         });
 
@@ -1159,24 +1139,8 @@ async function handleCopyPlanningReport() {
         return;
     }
 
-    const originalTitle =
-        planningCopyReportButton.title;
-
-    const originalAriaLabel =
-        planningCopyReportButton.getAttribute(
-            "aria-label",
-        );
-
     planningCopyReportButton.disabled =
         true;
-
-    planningCopyReportButton.title =
-        "Copiando relatório...";
-
-    planningCopyReportButton.setAttribute(
-        "aria-label",
-        "Copiando relatório de planejamento",
-    );
 
     planningCopyReportButton.setAttribute(
         "aria-busy",
@@ -1220,16 +1184,6 @@ async function handleCopyPlanningReport() {
             "aria-busy",
         );
 
-        planningCopyReportButton.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            planningCopyReportButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
-
         planningCopyReportButton.disabled =
             !canExportPlanningReport(
                 getPlanningState(),
@@ -1251,24 +1205,8 @@ async function handleDownloadPlanningReport() {
         return;
     }
 
-    const originalTitle =
-        planningDownloadReportButton.title;
-
-    const originalAriaLabel =
-        planningDownloadReportButton.getAttribute(
-            "aria-label",
-        );
-
     planningDownloadReportButton.disabled =
         true;
-
-    planningDownloadReportButton.title =
-        "Gerando relatório...";
-
-    planningDownloadReportButton.setAttribute(
-        "aria-label",
-        "Gerando relatório de planejamento",
-    );
 
     planningDownloadReportButton.setAttribute(
         "aria-busy",
@@ -1307,15 +1245,6 @@ async function handleDownloadPlanningReport() {
             message: "Não foi possível baixar o relatório de planejamento.",
         });
     } finally {
-        planningDownloadReportButton.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            planningDownloadReportButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         planningDownloadReportButton.removeAttribute(
             "aria-busy",

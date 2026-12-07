@@ -25,20 +25,11 @@ import {
 const RECEIPT_LINEHAUL_IMPORT_BUTTON_ID =
     "receiptImportActionButton";
 
-const RECEIPT_LINEHAUL_IMPORT_DEFAULT_TEXT =
-    "Importar viagens de carga da área de transferência";
-
-const RECEIPT_LINEHAUL_IMPORT_FEEDBACK_DURATION =
-    3000;
-
 const RECEIPT_LINEHAUL_CODE_PATTERN =
     /\bLT[A-Z0-9]{8,24}\b/i;
 
 const RECEIPT_LINEHAUL_PLATE_PATTERN =
     /\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\b/i;
-
-let receiptLinehaulImportFeedbackTimer =
-    null;
 
 function normalizeReceiptLinehaulImportText(
     value,
@@ -1347,51 +1338,6 @@ async function readReceiptLinehaulClipboard() {
     };
 }
 
-function restoreReceiptLinehaulImportButton(
-    button,
-) {
-    if (
-        receiptLinehaulImportFeedbackTimer !==
-        null
-    ) {
-        window.clearTimeout(
-            receiptLinehaulImportFeedbackTimer,
-        );
-    }
-
-    receiptLinehaulImportFeedbackTimer =
-        window.setTimeout(
-            function () {
-                if (
-                    button.getAttribute(
-                        "aria-busy",
-                    ) === "true"
-                ) {
-                    receiptLinehaulImportFeedbackTimer =
-                        null;
-
-                    return;
-                }
-
-                button.title =
-                    button.dataset
-                        .receiptLinehaulImportDefaultTitle ||
-                    RECEIPT_LINEHAUL_IMPORT_DEFAULT_TEXT;
-
-                button.setAttribute(
-                    "aria-label",
-                    button.dataset
-                        .receiptLinehaulImportDefaultAriaLabel ||
-                    RECEIPT_LINEHAUL_IMPORT_DEFAULT_TEXT,
-                );
-
-                receiptLinehaulImportFeedbackTimer =
-                    null;
-            },
-            RECEIPT_LINEHAUL_IMPORT_FEEDBACK_DURATION,
-        );
-}
-
 async function handleReceiptLinehaulClipboardImport(
     event,
 ) {
@@ -1421,26 +1367,7 @@ async function handleReceiptLinehaulClipboardImport(
         return;
     }
 
-    if (
-        receiptLinehaulImportFeedbackTimer !==
-        null
-    ) {
-        window.clearTimeout(
-            receiptLinehaulImportFeedbackTimer,
-        );
-
-        receiptLinehaulImportFeedbackTimer =
-            null;
-    }
-
     button.disabled = true;
-    button.title =
-        "Lendo área de transferência...";
-
-    button.setAttribute(
-        "aria-label",
-        "Lendo viagens de carga da área de transferência",
-    );
 
     button.setAttribute(
         "aria-busy",
@@ -1471,11 +1398,9 @@ async function handleReceiptLinehaulClipboardImport(
         const referenceDate = new Date();
         const importCandidates = [
             {
-                format: "HTML",
                 records: htmlRecords,
             },
             {
-                format: "texto",
                 records: plainTextRecords,
             },
         ]
@@ -1572,18 +1497,12 @@ async function handleReceiptLinehaulClipboardImport(
                 .window;
 
         if (validWindowCandidates.length > 1) {
-            button.title =
-                "Escolha a janela da importação";
-
             selectedWindow =
                 await requestReceiptLinehaulImportWindow(
                     validWindowCandidates,
                 );
 
             if (!selectedWindow) {
-                restoreReceiptLinehaulImportButton(
-                    button,
-                );
 
                 return;
             }
@@ -1619,23 +1538,12 @@ async function handleReceiptLinehaulClipboardImport(
                 "A importação substituirá as viagens carregadas atualmente. Deseja continuar?",
             )
         ) {
-            restoreReceiptLinehaulImportButton(
-                button,
-            );
 
             return;
         }
 
         replaceReceiptLinehauls(
             selection.records,
-        );
-
-        button.title =
-            `${selection.records.length} LHs importados — ${selection.targetWindow}. ` +
-            `Importação realizada por ${selectedCandidate.format}.`;
-
-        restoreReceiptLinehaulImportButton(
-            button,
         );
 
         setReportNotification({
@@ -1648,9 +1556,6 @@ async function handleReceiptLinehaulClipboardImport(
             "Falha ao importar os LHs do processamento.",
             error,
         );
-
-        button.title =
-            "Não foi possível importar";
 
         enableReceiptLinehaulManualEntry();
 
@@ -1669,9 +1574,6 @@ async function handleReceiptLinehaulClipboardImport(
                 : "Não foi possível importar as viagens copiadas do SPX.",
         );
 
-        restoreReceiptLinehaulImportButton(
-            button,
-        );
     } finally {
         button.disabled = false;
 
@@ -1706,18 +1608,6 @@ function initializeReceiptLinehaulImport(
     button.dataset
         .receiptLinehaulImportInitialized =
             "true";
-
-    button.dataset
-        .receiptLinehaulImportDefaultTitle =
-            button.title ||
-            RECEIPT_LINEHAUL_IMPORT_DEFAULT_TEXT;
-
-    button.dataset
-        .receiptLinehaulImportDefaultAriaLabel =
-            button.getAttribute(
-                "aria-label",
-            ) ||
-            RECEIPT_LINEHAUL_IMPORT_DEFAULT_TEXT;
 
     button.addEventListener(
         "click",

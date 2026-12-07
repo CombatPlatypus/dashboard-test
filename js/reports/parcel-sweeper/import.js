@@ -369,21 +369,8 @@ async function importParcelFile(
     file,
     importButton,
 ) {
-    const originalTitle =
-        importButton.title;
-
-    const originalAriaLabel =
-        importButton.getAttribute(
-            "aria-label",
-        );
 
     importButton.disabled = true;
-    importButton.title =
-        "Importando arquivo do Parcel Sweeper...";
-    importButton.setAttribute(
-        "aria-label",
-        "Importando arquivo do Parcel Sweeper",
-    );
     importButton.setAttribute(
         "aria-busy",
         "true",
@@ -430,18 +417,10 @@ async function importParcelFile(
         );
     } finally {
         importButton.disabled = false;
-        importButton.title =
-            originalTitle;
         importButton.removeAttribute(
             "aria-busy",
         );
 
-        if (originalAriaLabel) {
-            importButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
     }
 }
 

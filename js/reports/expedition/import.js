@@ -648,24 +648,9 @@ async function importExpeditionFile(
     file,
     importButton,
 ) {
-    const originalTitle =
-        importButton.title;
-
-    const originalAriaLabel =
-        importButton.getAttribute(
-            "aria-label",
-        );
 
     importButton.disabled =
         true;
-
-    importButton.title =
-        "Importando arquivo da expedição...";
-
-    importButton.setAttribute(
-        "aria-label",
-        "Importando arquivo da expedição",
-    );
 
     importButton.setAttribute(
         "aria-busy",
@@ -734,15 +719,6 @@ async function importExpeditionFile(
             errorMessage,
         );
     } finally {
-        importButton.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            importButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         importButton.removeAttribute(
             "aria-busy",

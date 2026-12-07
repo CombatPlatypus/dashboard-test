@@ -3,7 +3,6 @@ import {
 } from "./default-spreadsheets.js";
 import {
     FALLBACK_SPREADSHEET_SETTINGS,
-    OPERATION_SPREADSHEET_SETTINGS,
     SPREADSHEET_MENU_NAME_MAX_LENGTH,
 } from "./spreadsheet-presets.js";
 import { updateReportContextField } from "../reports/core/report-context.js";
@@ -582,8 +581,6 @@ function getVisibleSpreadsheetConfigurations() {
                         key:
                             `configured-${index + 1}`,
                         menuName,
-                        spreadsheetName:
-                            menuName,
                         url,
                     };
                 },
@@ -607,8 +604,6 @@ function getVisibleSpreadsheetConfigurations() {
                 key:
                     `empty-${index + 1}`,
                 menuName:
-                    EMPTY_SPREADSHEET_LABEL,
-                spreadsheetName:
                     EMPTY_SPREADSHEET_LABEL,
                 url:
                     EMPTY_SPREADSHEET_URL,
@@ -683,11 +678,6 @@ function createSpreadsheetTab(
     spreadsheetButton.dataset.url =
         configuration.url;
 
-    spreadsheetButton.setAttribute(
-        "aria-label",
-        `Abrir ${configuration.menuName} em uma nova aba`,
-    );
-
     spreadsheetButton.appendChild(
         createSpreadsheetLinkIcon(),
     );
@@ -751,9 +741,6 @@ function createSpreadsheetPanel(
 
     iframe.dataset.src =
         configuration.url;
-
-    iframe.title =
-        configuration.spreadsheetName;
 
     iframe.setAttribute(
         "loading",
@@ -917,46 +904,12 @@ function renderSpreadsheetMenuName(
             "a",
         );
 
-    const externalButton =
-        tabItem.querySelector(
-            "button.spreadsheets-links",
-        );
-
     if (!tabLink) {
         return false;
     }
 
     tabLink.textContent =
         menuName;
-
-    externalButton?.setAttribute(
-        "aria-label",
-        `Abrir ${menuName} em uma nova aba`,
-    );
-
-    const panelId =
-        tabLink
-            .getAttribute(
-                "href",
-            )
-            ?.replace(
-                /^#/,
-                "",
-            );
-
-    const iframe =
-        panelId
-            ? dashboardSettingsElements
-                .panels
-                .querySelector(
-                    `[id="${panelId}"] iframe`,
-                )
-            : null;
-
-    if (iframe) {
-        iframe.title =
-            menuName;
-    }
 
     return true;
 }
@@ -1117,10 +1070,6 @@ function createSpreadsheetSettingsRow(
         "Link da Planilha";
     linkInput.dataset.dashboardSpreadsheetField =
         "link";
-    linkInput.setAttribute(
-        "aria-label",
-        `Link da planilha ${position}`,
-    );
 
     const nameInput =
         document.createElement(
@@ -1135,10 +1084,6 @@ function createSpreadsheetSettingsRow(
     nameInput.maxLength = SPREADSHEET_MENU_NAME_MAX_LENGTH;
     nameInput.dataset.dashboardSpreadsheetField =
         "menuName";
-    nameInput.setAttribute(
-        "aria-label",
-        `Nome da planilha ${position} no menu`,
-    );
 
     const selectContainer =
         document.createElement(
@@ -1159,10 +1104,6 @@ function createSpreadsheetSettingsRow(
         "100%";
     visibilitySelect.dataset.dashboardSpreadsheetField =
         "visible";
-    visibilitySelect.setAttribute(
-        "aria-label",
-        `Visibilidade da planilha ${position}`,
-    );
 
     visibilitySelect.append(
         new Option(
@@ -1227,8 +1168,6 @@ function renderUrlInputValidity(
     input,
     normalizeUrl =
         normalizeDashboardUrl,
-    invalidMessage =
-        "Informe um endereço HTTP ou HTTPS válido.",
 ) {
     const hasValue =
         normalizeSettingsText(
@@ -1248,10 +1187,6 @@ function renderUrlInputValidity(
             : "false",
     );
 
-    input.title =
-        isInvalid
-            ? invalidMessage
-            : "";
 }
 
 /* RENDERIZA OS VALORES NOS INPUTS */
@@ -1324,7 +1259,6 @@ function renderSettingsInputs() {
                 renderUrlInputValidity(
                     linkInput,
                     normalizeSpreadsheetUrl,
-                    `Informe um link iniciado por ${GOOGLE_SPREADSHEETS_URL_PREFIX}`,
                 );
             },
         );
@@ -1458,7 +1392,6 @@ function renderDashboardProfile(applyToReports = true) {
     const profile = dashboardSettingsState.profile;
     document.querySelectorAll("[data-dashboard-profile-icon]").forEach(image => {
         image.src = DASHBOARD_PROFILE_ICONS[profile.icon];
-        image.alt = profile.name ? `Perfil de ${profile.name}` : "Ícone do dashboard";
     });
     if (applyToReports && document.getElementById("reportWindowInput")) {
         updateReportContextField("window", profile.shift);
@@ -1527,15 +1460,6 @@ function readDashboardSettingsFromSession(storage) {
     }
 }
 
-function applyOperationSpreadsheetSettings() {
-    dashboardSettingsState.spreadsheets = Array.from(
-        { length: DASHBOARD_SPREADSHEET_LIMIT },
-        (_, index) => normalizeSpreadsheetSetting(OPERATION_SPREADSHEET_SETTINGS[index]),
-    );
-    renderSettingsInputs();
-    renderSpreadsheetInterface();
-}
-
 /* AGENDA A ATUALIZAÇÃO DO PAINEL */
 
 function scheduleSpreadsheetRender() {
@@ -1562,26 +1486,6 @@ function bindDashboardSettingsEvents() {
         spreadsheetRows,
         anotherLinks,
     } = dashboardSettingsElements;
-
-    const presetLogo = document.getElementById("dashboardSpreadsheetPresetLogo");
-    if (presetLogo && presetLogo.dataset.presetInitialized !== "true") {
-        const applyPreset = () => {
-            applyOperationSpreadsheetSettings();
-            try {
-                saveDashboardSettingsToSession();
-            } catch (error) {
-                console.warn("Não foi possível guardar a lista de planilhas na sessão da aba.", error);
-            }
-        };
-        presetLogo.addEventListener("dblclick", applyPreset);
-        presetLogo.addEventListener("keydown", event => {
-            if (["Enter", " "].includes(event.key)) {
-                event.preventDefault();
-                if (!event.repeat) applyPreset();
-            }
-        });
-        presetLogo.dataset.presetInitialized = "true";
-    }
 
     const settingsLink = document.getElementById("dashboardSettingsLink");
     if (settingsLink && settingsLink.dataset.settingsNavigationInitialized !== "true") {
@@ -1792,7 +1696,6 @@ function bindDashboardSettingsEvents() {
                 renderUrlInputValidity(
                     input,
                     normalizeSpreadsheetUrl,
-                    `Informe um link iniciado por ${GOOGLE_SPREADSHEETS_URL_PREFIX}`,
                 );
 
                 scheduleSpreadsheetRender();
@@ -2042,7 +1945,6 @@ async function initializeDashboardSettings() {
 if (globalThis.document) await initializeDashboardSettings();
 
 export {
-    applyOperationSpreadsheetSettings,
     DASHBOARD_SETTINGS_SESSION_KEY,
     exportDashboardSettings,
     importDashboardSettings,

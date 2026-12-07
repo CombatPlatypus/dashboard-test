@@ -404,28 +404,9 @@ async function importReceiptFile(
     file,
     importButton,
 ) {
-    const originalTitle =
-        importButton.dataset
-            .receiptLinehaulImportDefaultTitle ||
-        importButton.title;
-
-    const originalAriaLabel =
-        importButton.dataset
-            .receiptLinehaulImportDefaultAriaLabel ||
-        importButton.getAttribute(
-            "aria-label",
-        );
 
     importButton.disabled =
         true;
-
-    importButton.title =
-        "Importando arquivo de recebimento...";
-
-    importButton.setAttribute(
-        "aria-label",
-        "Importando arquivo de recebimento",
-    );
 
     importButton.setAttribute(
         "aria-busy",
@@ -473,15 +454,6 @@ async function importReceiptFile(
                     : "Não foi possível importar o arquivo de recebimento.",
         });
     } finally {
-        importButton.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            importButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         importButton.removeAttribute(
             "aria-busy",

@@ -678,17 +678,9 @@ function createExpeditionOperatorControl(
         nameInput.value =
             operatorName;
 
-        nameInput.title =
-            operatorName;
-
         checkbox.checked =
             operator.selected !==
             false;
-
-        checkbox.setAttribute(
-            "aria-label",
-            `Exibir ${operatorName} no relatório`,
-        );
 
         checkbox.addEventListener(
             "change",
@@ -706,10 +698,6 @@ function createExpeditionOperatorControl(
         checkbox.disabled =
             true;
 
-        checkbox.setAttribute(
-            "aria-label",
-            "Conferente indisponível",
-        );
     }
 
     checkboxContainer.append(
@@ -1039,12 +1027,6 @@ function renderExpeditionGuardianControls(
             input.type = "text";
             input.maxLength = 22;
             input.autocomplete = "off";
-            input.setAttribute(
-                "aria-label",
-                street
-                    ? `Guardião da rua ${street.name}`
-                    : "Guardião de rua ainda não importada",
-            );
             input.dataset
                 .expeditionGuardianInput =
                     "true";

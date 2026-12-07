@@ -25,7 +25,7 @@ class Element {
 }
 class Image extends Element {}
 class Button extends Element {
-    constructor() { super(); this.listeners = []; this.title = "Copiar BRs"; }
+    constructor() { super(); this.listeners = []; }
     addEventListener(name, handler) { if (name === "click") this.listeners.push(handler); }
     async click() { await Promise.all(this.listeners.map(handler => handler())); }
 }
@@ -63,7 +63,6 @@ test("copia todos os BRs na ordem da tabela, sem cabeçalho ou placeholders", as
     assert.equal(notification.dataset.notificationType, "success");
     assert.equal(text.textContent, "4 BRs de pacotes comuns copiados.");
     assert.equal(button.disabled, false);
-    assert.equal(button.title, "Copiar BRs");
     assert.equal(button.attributes["aria-busy"], undefined);
     assert.equal(body.rows[0].cells[1].textContent, " BR10 ");
     body.setCodes(Array.from({ length: 1500 }, (_, index) => `BR${index}`));
@@ -154,7 +153,6 @@ test("impede cliques duplicados e libera o botão conforme a tabela após a cóp
     finish(); await pending;
     assert.equal(button.disabled, true);
     assert.equal(button.dataset.parcelCopyBusy, undefined);
-    assert.equal(button.title, "Copiar BRs");
 });
 
 test("HTML conecta os botões e exibe a mesma orientação ao abrir e limpar", t => {

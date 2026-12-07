@@ -194,7 +194,6 @@ function renderParcelOperatorTable(
             button.className = "parcel-bulky-toggle";
             button.dataset.parcelOperatorKey = operator.operatorKey ?? getParcelOperatorKey(operator.operator);
             button.textContent = isBulky ? "Sim" : "Não";
-            button.setAttribute("aria-label", `Volumoso? ${formatParcelOperatorName(operator.operator)}`);
             button.setAttribute("aria-pressed", String(isBulky));
             classificationCell.appendChild(button);
             row.appendChild(classificationCell);

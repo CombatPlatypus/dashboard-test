@@ -407,9 +407,6 @@ function appendAnalysisMetrics(
             metricValue.textContent =
                 metric.value;
 
-            metricValue.title =
-                metric.value;
-
             metricElement.append(
                 metricLabel,
                 metricValue,
@@ -623,11 +620,6 @@ function renderAnalysisColumnSelector() {
                     columnIndex,
                 );
 
-            checkbox.setAttribute(
-                "aria-label",
-                `Analisar coluna ${header}`,
-            );
-
             checkbox.addEventListener(
                 "change",
                 function () {
@@ -654,9 +646,6 @@ function renderAnalysisColumnSelector() {
             );
 
             columnName.textContent =
-                header;
-
-            columnName.title =
                 header;
 
             columnModes.classList.add(
@@ -699,11 +688,6 @@ function renderAnalysisColumnSelector() {
                     modeButton.setAttribute(
                         "aria-pressed",
                         String(isActive),
-                    );
-
-                    modeButton.setAttribute(
-                        "aria-label",
-                        `Analisar ${header} como ${getColumnTypeLabel(mode)}`,
                     );
 
                     modeButton.disabled =

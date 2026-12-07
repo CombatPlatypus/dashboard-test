@@ -92,9 +92,6 @@ function createMetrics(metrics) {
                     metric.value,
                 );
 
-            metricValue.title =
-                metric.value;
-
             metricElement.append(
                 metricLabel,
                 metricValue,

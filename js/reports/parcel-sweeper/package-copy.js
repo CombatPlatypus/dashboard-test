@@ -34,10 +34,8 @@ function bindParcelPackageCopyButton(button, body, label) {
             return;
         }
 
-        const originalTitle = button.title;
         button.dataset.parcelCopyBusy = "true";
         button.disabled = true;
-        button.title = "Copiando BRs...";
         button.setAttribute("aria-busy", "true");
 
         try {
@@ -54,7 +52,6 @@ function bindParcelPackageCopyButton(button, body, label) {
         } finally {
             delete button.dataset.parcelCopyBusy;
             button.disabled = getParcelPackageCodes(body).length === 0;
-            button.title = originalTitle;
             button.removeAttribute("aria-busy");
         }
     });

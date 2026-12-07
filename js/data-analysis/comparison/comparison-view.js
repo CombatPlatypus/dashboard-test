@@ -332,11 +332,6 @@ function createComparisonTable({
                 .comparisonSortColumn =
                     header.key;
 
-            sortButton.setAttribute(
-                "aria-label",
-                `Ordenar por ${header.label}`,
-            );
-
             sortButton.append(
                 document.createTextNode(
                     header.label,

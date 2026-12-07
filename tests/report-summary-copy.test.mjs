@@ -358,8 +358,6 @@ test("botão do parcel acompanha importação, limpeza e restauração e orienta
     assert.equal(nativeCopies.length, 0);
     replaceParcelRows(parcelRows);
     assert.equal(parcel.disabled, false);
-    assert.equal(parcel.title, "Relatório Parcel Sweeper: copiar para C185 da aba Base de Dados.");
-    assert.equal(parcel.attributes["aria-label"], parcel.title);
     await parcel.fire();
     const payload = createReportSummaryClipboard("parcel");
     assert.equal(nativeCopies[0]["text/plain"], payload.text);
@@ -468,8 +466,6 @@ test("botão da reversa acompanha TOs atualizadas, limpeza e restauração e cop
     assert.equal(nativeCopies.length, 0);
     restoreReverseState({ transfers: reverseTransfers });
     assert.equal(reverse.disabled, false);
-    assert.equal(reverse.title, "Resumo de reversa: copiar para C201 da aba Base de Dados.");
-    assert.equal(reverse.attributes["aria-label"], reverse.title);
     await reverse.fire();
     const payload = createReportSummaryClipboard("reverse");
     assert.equal(nativeCopies[0]["text/plain"], payload.text);
@@ -739,7 +735,6 @@ class Element {
 class Image extends Element {}
 class Button extends Element {
     listeners = {};
-    title = "Copiar resumo";
     addEventListener(name, handler) { (this.listeners[name] ??= []).push(handler); }
     async fire(name = "click", event = {}) {
         await Promise.all((this.listeners[name] ?? []).map(handler => handler(event)));
@@ -812,7 +807,6 @@ test("botão de planejamento copia o relatório atual e indica C2:L3 da aba Mode
     assert.equal(planning.disabled, true);
     restorePlanningState(createPlanningState());
     assert.equal(planning.disabled, false);
-    assert.match(planning.title, /C2:L3 da aba Modelo/);
     updateReportContextField("window", "PM2");
     await planning.fire();
     assert.equal(nativeCopies.length, 1);
@@ -848,7 +842,6 @@ test("clique grava apenas os dados e cabeçalhos do relatório em HTML e TSV", a
     await button.fire("click", { shiftKey: true });
     assert.equal(await writes[2]["text/plain"].text(), createReportSummaryClipboard("receipt").text);
     assert.match(text.textContent, /Cole em C127/);
-    assert.match(button.title, /C127/);
     assert.equal(copyListeners.size, 0);
 });
 
@@ -927,25 +920,14 @@ test("ambos os botões atualizam as notificações e dicas de colagem conforme a
     const { receipt, expedition, root } = createCopyButtons();
     assert.equal(initializeReportSummaryCopy(root), true);
     assert.equal(initializeReportSummaryCopy(root), true);
-    let updatedLabels = 0;
-    for (const button of [receipt, expedition]) {
-        const setAttribute = button.setAttribute.bind(button);
-        button.setAttribute = (name, value) => {
-            if (name === "aria-label") updatedLabels += 1;
-            setAttribute(name, value);
-        };
-    }
     updateReportContextField("analyst", "Ana");
     updateReportContextField("plannedVolume", 4321);
     restoreReportContext({ window: "AM", analyst: "Bia", plannedVolume: 4321 });
-    assert.equal(updatedLabels, 0);
     for (const [window, receiptTarget, expeditionTarget] of [
         ["AM", "C7", "G7"], ["PM1", "C67", "G67"], ["PM2", "C127", "G127"],
     ]) {
         updateReportContextField("window", window);
-        for (const [button, target] of [[receipt, receiptTarget], [expedition, expeditionTarget]]) {
-            assert.ok(button.title.includes(`copiar para ${target} da aba Base de Dados.`));
-            assert.equal(button.attributes["aria-label"], button.title);
+        for (const button of [receipt, expedition]) {
             await button.fire();
         }
         assert.equal(text.textContent,
@@ -957,8 +939,6 @@ test("ambos os botões atualizam as notificações e dicas de colagem conforme a
     assert.ok(writes.every(value => value.split("\n").length === 56));
     assert.equal(matrix({ text: writes[0] })[4][0], "4321");
     restoreReportContext({ window: "AM", plannedVolume: 4321 });
-    assert.match(receipt.title, /copiar para C7 da aba Base de Dados/);
-    assert.match(expedition.title, /copiar para G7 da aba Base de Dados/);
     assert.equal(expedition.listeners.click.length, 1);
     resetExpeditionReport();
     assert.equal(expedition.disabled, true);

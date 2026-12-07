@@ -563,31 +563,11 @@ async function runReceiptExport(
             : receiptExportElements
                 .downloadButton;
 
-    const originalTitle =
-        button.title;
-
-    const originalAriaLabel =
-        button.getAttribute(
-            "aria-label",
-        );
-
     receiptExportBusy =
         true;
 
     renderReceiptExportStatus(
         state,
-    );
-
-    button.title =
-        isCopy
-            ? "Copiando relatório..."
-            : "Gerando relatório...";
-
-    button.setAttribute(
-        "aria-label",
-        isCopy
-            ? "Copiando relatório de processamento"
-            : "Gerando relatório de processamento",
     );
 
     button.setAttribute(
@@ -642,16 +622,6 @@ async function runReceiptExport(
     } finally {
         receiptExportBusy =
             false;
-
-        button.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            button.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         button.removeAttribute(
             "aria-busy",

@@ -698,10 +698,6 @@ function renderLossesCharts(
         maximumTotal > 0
             ? Math.ceil(maximumTotal * 1.2)
             : 5;
-    lossesPeriodChart.canvas.setAttribute(
-        "aria-label",
-        `Pacotes em análise e perdas confirmadas: ${selectedPeriod.title}`,
-    );
     lossesPeriodChart.update();
 
     const recoveryValues = [
@@ -719,10 +715,6 @@ function renderLossesCharts(
         maximumRecovery > 0
             ? Math.ceil(maximumRecovery * 1.15)
             : 1;
-    lossesPackRecoveryChart.canvas.setAttribute(
-        "aria-label",
-        `Pack Recovery: ${selectedPeriod.title}`,
-    );
     lossesPackRecoveryChart.update();
 
     const comparisonValues = [
@@ -741,10 +733,6 @@ function renderLossesCharts(
         maximumComparison > 0
             ? Math.ceil(maximumComparison * 1.15)
             : 1;
-    lossesReturnedComparisonChart.canvas.setAttribute(
-        "aria-label",
-        `Pacotes em análise, perdidos e retornados: ${selectedPeriod.title}`,
-    );
     lossesReturnedComparisonChart.update();
 
     return true;

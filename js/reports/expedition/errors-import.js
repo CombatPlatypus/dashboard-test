@@ -313,21 +313,8 @@ function getExpeditionErrorsSuccessMessage(analysis) {
 async function importExpeditionErrorsFromClipboard(
     importButton,
 ) {
-    const originalTitle = importButton.title;
-
-    const originalAriaLabel =
-        importButton.getAttribute(
-            "aria-label",
-        );
 
     importButton.disabled = true;
-    importButton.title =
-        "Importando erros da área de transferência...";
-
-    importButton.setAttribute(
-        "aria-label",
-        "Importando erros da área de transferência",
-    );
 
     importButton.setAttribute(
         "aria-busy",
@@ -387,15 +374,6 @@ async function importExpeditionErrorsFromClipboard(
                 `Falha na importação: ${errorMessage}`,
         });
     } finally {
-        importButton.title =
-            originalTitle;
-
-        if (originalAriaLabel) {
-            importButton.setAttribute(
-                "aria-label",
-                originalAriaLabel,
-            );
-        }
 
         importButton.removeAttribute(
             "aria-busy",

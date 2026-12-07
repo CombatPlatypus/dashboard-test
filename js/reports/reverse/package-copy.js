@@ -71,14 +71,10 @@ function bindReversePackageCopyButton(
                 return;
             }
 
-            const originalTitle =
-                button.title;
-
             button.dataset
                 .reversePackageCopyBusy =
                 "true";
             button.disabled = true;
-            button.title = "Copiando BRs e TOs...";
             button.setAttribute(
                 "aria-busy",
                 "true",
@@ -126,9 +122,6 @@ function bindReversePackageCopyButton(
                     getReversePackagePairs(
                         body,
                     ).length === 0;
-
-                button.title =
-                    originalTitle;
 
                 button.removeAttribute(
                     "aria-busy",

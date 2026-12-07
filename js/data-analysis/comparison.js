@@ -425,11 +425,6 @@ function renderComparisonTableHeader() {
                 "statistics-sort-button",
             );
 
-            sortButton.setAttribute(
-                "aria-label",
-                `Ordenar por ${label}`,
-            );
-
             indicator.classList.add(
                 "statistics-sort-indicator",
             );

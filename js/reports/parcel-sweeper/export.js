@@ -115,9 +115,6 @@ async function runParcelExport({
     const isCopy =
         mode === "copy";
 
-    const originalTitle =
-        copyButton.title;
-
     parcelExportBusy = true;
 
     renderParcelExportStatus(
@@ -125,11 +122,6 @@ async function runParcelExport({
         clearButton,
         state,
     );
-
-    copyButton.title =
-        isCopy
-            ? "Copiando relatório..."
-            : "Gerando relatório...";
 
     copyButton.setAttribute(
         "aria-busy",
@@ -194,8 +186,6 @@ async function runParcelExport({
         );
     } finally {
         parcelExportBusy = false;
-        copyButton.title =
-            originalTitle;
         copyButton.removeAttribute(
             "aria-busy",
         );

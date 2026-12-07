@@ -118,7 +118,6 @@ class Button extends Element {
         super("button");
         this.disabled = false;
         this.listeners = [];
-        this.title = "Copiar BRs e TOs";
     }
 
     addEventListener(

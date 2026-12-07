@@ -13,6 +13,10 @@ A página [settings.html](../../settings.html) personaliza o dashboard para o an
 
 [load-spreadsheets.js](../../js/spreadsheets/load-spreadsheets.js) normaliza, valida, mantém e aplica as preferências. [page.js](../../js/settings/page.js) conecta os botões do editor. **Salvar configurações** valida os campos, inicia o download de `configurações-dashboard.js` e grava as preferências em `dashboard-settings-session-v1`. O nome do analista pode aparecer no nome do arquivo. **Salvar e Voltar** executa a mesma gravação e navega para o dashboard na aba do editor quando a gravação na aba é bem-sucedida.
 
+Ao renderizar o perfil, `renderDashboardProfile()` carrega a imagem escolhida no cabeçalho e na seção **Analista** do editor. [Renderização do perfil](../../js/spreadsheets/load-spreadsheets.js)
+
+Os campos de endereço sinalizam um valor inválido com `aria-invalid`. [Validação de endereços](../../js/spreadsheets/load-spreadsheets.js)
+
 [settings-file.js](../../js/settings/settings-file.js) serializa e lê o formato `dashboard-settings` versão 1. **Importar configurações** no editor preenche os campos a partir de um arquivo de preferências ou da seção de preferências de um arquivo de sessão e grava as preferências importadas na aba. **Salvar configurações** confirma as edições feitas nos campos do editor.
 
 ## Efeito entre abas

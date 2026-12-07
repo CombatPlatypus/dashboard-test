@@ -64,7 +64,6 @@ function readDamageAndLossesComposition(prefix) {
         center: chart.options.plugins.consolidatedCenterText.text,
         indicators: categories.map(element => element.textContent),
         legendColors: categories.map(element => getComputedStyle(element.closest(".type").firstElementChild).backgroundColor),
-        accessibleName: chart.canvas.getAttribute("aria-label"),
     };
 }
 
@@ -227,7 +226,7 @@ try {
     const errorTable = () => Promise.all(errorFields.map(field => cardText(`Expedition${field}`)));
     assert.deepEqual(await errorTable(), errorFields.map(() => "—"));
     await page.locator("#overallAnalysisIndicators").screenshot({ path: path.join(output, "cards-importacao-dashboard.png") });
-    const completeness = await page.evaluate(async data => {
+    const downloadDisabled = await page.evaluate(async data => {
         const [context, receipt, expedition, damage, losses, rate, parcel, reverse] = await Promise.all([
             import("/js/reports/core/report-context.js"), import("/js/reports/receipt/state.js"),
             import("/js/reports/expedition/state.js"), import("/js/reports/damage-and-losses/state.js"),
@@ -259,10 +258,9 @@ try {
             { trackingNumber: "BR4", countType: "Mis-sorted", expected: "N" },
         ]);
         reverse.restoreReverseState({ transfers: [{ to: "TOTEST", quantities: data.reverse.quantities }] });
-        return { disabled: document.getElementById("overallAnalysisExportHtmlButton").disabled,
-            title: document.getElementById("overallAnalysisExportHtmlButton").title };
+        return document.getElementById("overallAnalysisExportHtmlButton").disabled;
     }, createCompleteAnalysis());
-    assert.equal(completeness.disabled, false, completeness.title);
+    assert.equal(downloadDisabled, false);
     assert.deepEqual(await errorTable(), ["—", "—", "56", "0,51%", "—", "—", "—", "—"]);
     const initialHistory = await page.evaluate(readLossesRateHistory, "overallAnalysisLossesRate");
     assert.equal(initialHistory.pointRadii[9], 6);

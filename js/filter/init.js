@@ -914,24 +914,6 @@ function syncImportButton() {
     const purpose =
         getSelectedPurpose();
 
-    const importsClipboard =
-        purpose?.sourceType ===
-        "clipboard";
-
-    const title = purpose
-        ? importsClipboard
-            ? "Importar dados da área de transferência"
-            : "Importar base de dados"
-        : "Selecione uma finalidade";
-
-    elements.importButton.title =
-        title;
-
-    elements.importButton.setAttribute(
-        "aria-label",
-        title,
-    );
-
     elements.importButton.disabled =
         !purpose;
 
