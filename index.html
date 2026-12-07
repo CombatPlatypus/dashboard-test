@@ -274,6 +274,10 @@
                                         <img src="images/geral-icons/import-icon.svg">
                                     </button>
 
+                                    <button id="" data-open="receiptMistakes" type="button">
+                                        <img src="images/geral-icons/import-icon.svg">
+                                    </button>
+
                                     <input id="receiptFileInput" type="file" accept=".csv,.xlsx,.xls" hidden>
 
                                     <button id="receiptClearReportButton" type="button">
@@ -589,48 +593,6 @@
                                 <!-- CONTROLES DO RELATÓRIO -->
 
                                 <div class="report-controls" id="receipt-controls">
-                                    <div class="receipt-controls-panel" id="receipt-controls-1">
-                                        <div class="title">
-                                            <h4>Defina os Etiquetadores</h4>
-
-                                            <button id="receiptLabelerLookupButton" type="button">
-                                                <img src="images/geral-icons/user-add-icon.svg" aria-hidden="true">
-                                            </button>
-                                        </div>
-
-                                        <div class="padding">
-                                            <div class="input-group" id="receiptOperatorControls">
-
-                                                <div>
-                                                    <h4 data-receipt-operator-label>Etiquetador</h4>
-
-                                                    <div class="flex-box-start">
-                                                        <input type="text" data-receipt-operator-field="labelerOps" inputmode="numeric" pattern="[0-9]*" placeholder="[ops123]" autocomplete="off" disabled style="flex: 0 0 100px !important; text-align: center!important;">
-
-                                                        <input type="text" data-receipt-operator-field="labeler" placeholder="Nome" autocomplete="off" disabled>
-
-                                                        <select class="standard-select" data-receipt-operator-field="errorQuantity" autocomplete="off" disabled style="width: 86px;">
-                                                            <option value="">—</option>
-                                                        </select>
-
-                                                        <div class="checkbox">
-                                                            <input type="checkbox" data-receipt-operator-selection disabled>
-                                                            <label for=""></label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-
-                                            <label class="erro-checkbox" for="receiptErrorCalculationToggle">
-                                                <input id="receiptErrorCalculationToggle" type="checkbox" disabled>
-
-                                                <p>Calcular participação no total de erros.</p>
-                                            </label>
-                                        </div>
-
-                                    </div>
-
                                     <div class="receipt-controls-panel is-active" id="receipt-controls-2" hidden>
                                         <div class="title">
                                             <h4>Defina os LHs</h4>
@@ -667,6 +629,46 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="receipt-controls-panel" id="receipt-controls-1">
+                                        <div class="title">
+                                            <h4>Defina os Etiquetadores</h4>
+
+                                            <button id="receiptLabelerLookupButton" type="button">
+                                                <img src="images/geral-icons/user-add-icon.svg" aria-hidden="true">
+                                            </button>
+                                        </div>
+
+                                        <div class="padding">
+                                            <div class="input-group" id="receiptOperatorControls">
+
+                                                <div>
+                                                    <h4 data-receipt-operator-label>Etiquetador</h4>
+
+                                                    <div class="flex-box-start">
+                                                        <input type="text" data-receipt-operator-field="labelerOps" inputmode="numeric" pattern="[0-9]*" placeholder="[ops123]" autocomplete="off" disabled style="flex: 0 0 100px !important; text-align: center!important;">
+
+                                                        <input type="text" data-receipt-operator-field="labeler" placeholder="Nome" autocomplete="off" disabled>
+
+                                                        <select class="standard-select" data-receipt-operator-field="errorQuantity" autocomplete="off" disabled style="width: 86px;">
+                                                            <option value="">—</option>
+                                                        </select>
+
+                                                        <div class="checkbox">
+                                                            <input type="checkbox" data-receipt-operator-selection disabled>
+                                                            <label for=""></label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <label class="erro-checkbox" for="receiptErrorCalculationToggle">
+                                                <input id="receiptErrorCalculationToggle" type="checkbox" disabled>
+
+                                                <p>Calcular participação no total de erros.</p>
+                                            </label>
                                         </div>
                                     </div>
                                 </div>
@@ -4053,6 +4055,24 @@
                 </div>
             </div>
         </footer>
+
+        <!-- CONTAINER REVEAL - ERROS DO RECEBIMENTO -->
+
+        <div class="reveal tiny" id="receiptMistakes" data-reveal data-close-on-click="false" style="padding: 0;">
+            <div class="title">
+                <h4>Erros de Etiquetagem</h4>
+            </div>
+
+            <textarea id="" placeholder="Cole um BR por linha." autocomplete="off"></textarea>
+
+            <button class="button" id="">
+                Continuar Importação
+            </button>
+
+            <button class="close-button" data-close type="button">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
 
         <!-- CONTAINER REVEAL - REVERSA -->
 
