@@ -499,7 +499,7 @@
             column-gap: 10px;
             margin: 15px 0;
         }
-        .receipt-linehaul-controls .flex-box-between input:first-of-type{
+        .receipt-linehaul-controls .flex-box-between input {
             flex: 1 1 0;
         }
         .receipt-linehaul-controls div > div:last-of-type {

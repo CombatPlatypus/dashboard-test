@@ -106,17 +106,29 @@ try {
             packagesReceived: 321, errorQuantity: 2 }] });
         const linehaul = await import("/js/reports/receipt/linehaul-state.js");
         linehaul.restoreReceiptLinehaulState({ manualEntryEnabled: true, linehauls: [
-            { code: "LH-001", driver: "Ana", origin: "Campinas", loadedOrders: 1800, selected: true },
-            { code: "LH-002", driver: "João", origin: "Jundiaí", loadedOrders: 1300, selected: true },
+            { code: "LH-001", vehiclePlate: "UFP3B30", origin: "Campinas", loadedOrders: 1800, selected: true },
+            { code: "LH-002", vehiclePlate: "DPE2J40", origin: "Jundiaí", loadedOrders: 1300, selected: true },
         ] });
         const reverse = await import("/js/reports/reverse/state.js");
         reverse.restoreReverseState({ transfers: [{ to: "TESTE", quantities: { damaged: 3 } }] });
     });
+    await page.locator('#report-choice a[href="#receipt"]').click();
+    await page.locator('#receipt-view-tabs a[href="#linehaul"]').click();
+    const firstPlate = page.locator('#receiptLinehaulControls [data-receipt-linehaul-field="vehiclePlate"]').first();
+    const firstLinehaulPreview = page.locator("#receiptLinehaulPreviewBody tr").first();
+    assert.equal(await firstPlate.inputValue(), "UFP3B30");
+    assert.equal(await firstPlate.getAttribute("maxlength"), "17");
+    assert.equal(await page.locator("table:has(#receiptLinehaulPreviewBody) thead th").nth(1).textContent(), "Placa do Veículo");
+    await firstPlate.fill("fsh2h40,rba0g01");
+    assert.equal(await firstPlate.inputValue(), "FSH2H40,RBA0G01");
+    assert.deepEqual(await firstLinehaulPreview.locator("td").allTextContents(),
+        ["LH-001", "FSH2H40,RBA0G01", "Campinas", "1.800"]);
     const reportsBefore = await page.evaluate(async () =>
         (await import("/js/reports/core/report-manager.js")).reportManager.exportSession());
     await page.waitForFunction(key => JSON.parse(sessionStorage.getItem(key))?.context.plannedVolume === 3141,
         reportsSessionKey);
     const savedReports = await sessionReports(page);
+    assert.equal(savedReports.reports.receipt.linehaul.linehauls[0].vehiclePlate, "FSH2H40,RBA0G01");
     assert.deepEqual(Object.keys(savedReports.reports).sort(), ["receipt", "reverse"]);
     for (const [id, state] of Object.entries(savedReports.reports)) {
         assert.deepEqual(state, reportsBefore[id]);

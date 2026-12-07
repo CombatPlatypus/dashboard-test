@@ -227,7 +227,7 @@ function initializeOverallAnalysisController() {
         requestOverallAnalysisUpdate({ receipt });
     });
     subscribeReceiptLinehaulState((linehaul, change) => {
-        if (change.type === "linehaul-record-updated" && ["driver", "origin"].includes(change.field)) return;
+        if (change.type === "linehaul-record-updated" && ["vehiclePlate", "origin"].includes(change.field)) return;
         requestOverallAnalysisUpdate({ linehaul });
     });
     subscribeExpeditionState(onExpeditionChange);

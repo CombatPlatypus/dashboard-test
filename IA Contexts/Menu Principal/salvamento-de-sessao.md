@@ -16,6 +16,8 @@ O [Ranking Mensal de Colaboradores](../Painel%20Relat%C3%B3rios/ranking-de-colab
 
 As linhas do acumulado guardam `opsCode` quando ele está disponível. Uma sessão pode guardar linhas pendentes sem OPS. A restauração de sessões antigas recupera os acumulados e ignora a lista obsoleta em `operatorDirectory`.
 
+A parte `receipt` guarda a placa de cada LH em `linehaul.linehauls[].vehiclePlate`. Esse campo é usado tanto na restauração da aba quanto na importação do arquivo de sessão. [Estado de Descarregamento de LHs](../../js/reports/receipt/linehaul-state.js)
+
 ## Arquivo de sessão
 
 `createReportSessionPayload()` coleta o contexto da janela, as preferências, os sete relatórios operacionais e o acumulado importado do Ranking de Colaboradores. `downloadReportSession()` valida o objeto e inicia o download de `sessao-dashboard-AAAA-MM-DD_HH-MM-SS.js`. O arquivo contém JSON dentro de uma atribuição a `DASHBOARD_REPORT_SESSION`, com esquema `dashboard-report-session` e versão 1. O clique só inicia o download.

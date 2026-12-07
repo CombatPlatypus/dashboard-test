@@ -7,6 +7,7 @@ import {
 } from "../js/reports/planning/import.js";
 
 import {
+    mergeReceiptLinehaulComplementaryRecords,
     parseReceiptLinehaulSpXPlainText,
 } from "../js/reports/receipt/linehaul-import.js";
 
@@ -219,4 +220,50 @@ test("ambos os importadores leem STA/STD de células multilinha e da ordem das c
                 .map(({ selection }) => selection.records.map(lh => lh.code)), [["LT00000001"], []]);
         }
     }
+});
+
+test("Descarregamento lê as placas da coluna do veículo em português e inglês", () => {
+    for (const header of [
+        ["Número do LH", "Station", "Indicador de Pontualidade", "CPT", "Inbound", "Outbound",
+            "Placa do Veículo", "Motorista", "Segundo Motorista"],
+        ["LH Trip Number", "Station", "On Time Indicator", "CPT", "Inbound", "Outbound",
+            "Vehicle\nPlate\nNumber", "Driver", "Second Driver"],
+    ]) {
+        const rows = [
+            header,
+            ["LT00000001", "[1]FM Hub SP Origem", "On-Time Arrival", "AM", "0/0", "0",
+                "fsh2h40, rba0g01", "[123] Primeiro Motorista", "-"],
+            ["LT00000002", "[2]FM Hub SP Origem", "On-Time Arrival", "AM", "0/0", "0",
+                "—", "[456] Segundo Motorista", "-"],
+        ];
+        const tsv = rows.map(row => row.map(value => value.includes("\n") ? `"${value}"` : value).join("\t")).join("\n");
+        const linear = rows.map(row => row.join("\n")).join("\n");
+
+        for (const source of [tsv, linear]) {
+            const records = parseReceiptLinehaulSpXPlainText(source);
+            assert.deepEqual(records.map(record => record.vehiclePlate), ["FSH2H40,RBA0G01", ""]);
+            assert.ok(records.every(record => !Object.hasOwn(record, "driver")));
+        }
+    }
+});
+
+test("o conteúdo complementar da área de transferência recupera placas por código de LH", () => {
+    const html = [
+        { code: "LT00000001", vehiclePlate: "FSH2H40", loadedOrders: null },
+        { code: "LT00000002", vehiclePlate: "", loadedOrders: 52 },
+        { code: "LT00000003", vehiclePlate: "AAA1A11", loadedOrders: 61 },
+    ];
+    const plain = [
+        { code: "LT00000001", vehiclePlate: "FSH2H40,RBA0G01", loadedOrders: 100 },
+        { code: "LT00000002", vehiclePlate: "DPE2J40", loadedOrders: null },
+        { code: "LT00000003", vehiclePlate: "BBB2B22", loadedOrders: 61 },
+    ];
+
+    mergeReceiptLinehaulComplementaryRecords([html, plain]);
+
+    assert.deepEqual(html.map(record => [record.vehiclePlate, record.loadedOrders]), [
+        ["FSH2H40,RBA0G01", 100], ["DPE2J40", 52], ["AAA1A11", 61],
+    ]);
+    assert.equal(plain[1].loadedOrders, 52);
+    assert.equal(plain[2].vehiclePlate, "BBB2B22");
 });

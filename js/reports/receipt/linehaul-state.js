@@ -23,40 +23,6 @@ function normalizeReceiptLinehaulText(
         .trim();
 }
 
-function normalizeReceiptLinehaulDriver(
-    value,
-) {
-    const firstName =
-        normalizeReceiptLinehaulText(
-            value,
-        )
-            .replace(
-                /^\[[^\]]+\]\s*/,
-                "",
-            )
-            .split(
-                /\s+/,
-            )[0] || "";
-
-    if (!firstName) {
-        return "";
-    }
-
-    const normalizedName =
-        firstName.toLocaleLowerCase(
-            "pt-BR",
-        );
-
-    return (
-        normalizedName
-            .charAt(0)
-            .toLocaleUpperCase(
-                "pt-BR",
-            ) +
-        normalizedName.slice(1)
-    );
-}
-
 function normalizeReceiptLinehaulQuantity(
     value,
 ) {
@@ -114,11 +80,6 @@ function createReceiptLinehaulRecord(
         origin:
             normalizeReceiptLinehaulText(
                 values.origin,
-            ),
-
-        driver:
-            normalizeReceiptLinehaulDriver(
-                values.driver,
             ),
 
         cpt:
@@ -332,11 +293,11 @@ function updateReceiptLinehaulRecord(
             createReceiptLinehaulKey(
                 value,
             );
-    } else if (field === "driver") {
+    } else if (field === "vehiclePlate") {
         normalizedValue =
-            normalizeReceiptLinehaulDriver(
+            normalizeReceiptLinehaulText(
                 value,
-            );
+            ).toUpperCase();
     } else if (field === "origin") {
         normalizedValue =
             normalizeReceiptLinehaulText(

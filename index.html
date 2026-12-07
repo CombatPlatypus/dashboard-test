@@ -344,7 +344,7 @@
                                                     <thead>
                                                         <tr>
                                                             <th>Código do LH</th>
-                                                            <th>Motorista</th>
+                                                            <th>Placa do Veículo</th>
                                                             <th>Origem</th>
                                                             <th>Volume</th>
                                                         </tr>
@@ -652,7 +652,8 @@
                                                     <h4 data-receipt-linehaul-label>Primeiro LH</h4>
 
                                                     <div class="flex-box-between">
-                                                        <input type="text" data-receipt-linehaul-field="driver" placeholder="Motorista" maxlength="80" autocomplete="off" readonly disabled>
+                                                        <input type="text" data-receipt-linehaul-field="code" placeholder="Código" autocomplete="off" readonly disabled>
+                                                        <input type="text" data-receipt-linehaul-field="vehiclePlate" placeholder="Placa do Veículo" maxlength="17" autocomplete="off" readonly disabled>
 
                                                         <div class="checkbox">
                                                             <input type="checkbox" data-receipt-linehaul-selection disabled>
@@ -661,7 +662,6 @@
                                                     </div>
 
                                                     <div>
-                                                        <input type="text" data-receipt-linehaul-field="code" placeholder="Código" autocomplete="off" readonly disabled>
                                                         <input type="text" data-receipt-linehaul-field="origin" placeholder="Origem" maxlength="30" autocomplete="off" readonly disabled>
                                                         <input type="text" data-receipt-linehaul-field="loadedOrders" placeholder="Qtd" maxlength="8" autocomplete="off" inputmode="numeric" pattern="[0-9]*" readonly disabled>
                                                     </div>

@@ -19,7 +19,7 @@ O clique no botão com ícone de imagem gera um PNG da visualização do relató
 
 [export.js](../../js/reports/export.js) liga o clique à cópia e o pressionamento de 1,5 segundo ao download. A imagem é gerada com `html2canvas` e escrita na área de transferência como `image/png`.
 
-- [Processamento](../../js/reports/receipt/export.js) identifica a subaba ativa e usa a mesma validação para habilitar o botão e executar a exportação. Descarregamento de LHs usa os LHs cadastrados. Mesa de Recebimento e Ranking exigem recebedor selecionado, volume esperado e erros preenchidos.
+- [Processamento](../../js/reports/receipt/export.js) identifica a subaba ativa e usa a mesma validação para habilitar o botão e executar a exportação. A captura de Descarregamento de LHs usa a tabela da prévia com **Placa do Veículo**. Mesa de Recebimento e Ranking exigem recebedor selecionado, volume esperado e erros preenchidos.
 - [Expedição](../../js/reports/expedition/export.js) seleciona a área associada à subaba ativa. [Avarias e Perdas](../../js/reports/damage-and-losses/actions.js) seleciona a área de avarias, histórico ou perdas conforme a subaba aberta.
 - [Planejamento](../../js/reports/planning/view.js) captura `#planningReportExportArea`. O [Relatório Final](../../js/reports/overall-analysis/actions.js) captura `#overallAnalysisReportExportArea`.
 - O [Ranking Mensal de Colaboradores](../../js/reports/employee-ranking/controller.js) captura `#employeeRankingExportArea` expandindo a área de rolagem para a imagem.

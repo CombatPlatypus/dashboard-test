@@ -29,7 +29,7 @@ const RECEIPT_LINEHAUL_CODE_PATTERN =
     /\bLT[A-Z0-9]{8,24}\b/i;
 
 const RECEIPT_LINEHAUL_PLATE_PATTERN =
-    /\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\b/i;
+    /\b[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}\b/g;
 
 function normalizeReceiptLinehaulImportText(
     value,
@@ -143,75 +143,19 @@ function getReceiptLinehaulVehiclePlate(
     values,
     allowFallback = true,
 ) {
-    for (
-        const value of values.flatMap(
-            splitReceiptLinehaulImportValues,
-        )
-    ) {
-        const match =
-            value
-                .toUpperCase()
-                .match(
-                    RECEIPT_LINEHAUL_PLATE_PATTERN,
-                );
-
-        if (match) {
-            return match[0];
-        }
-    }
-
-    if (!allowFallback) {
-        return "";
-    }
-
-    return values
+    const cells = values
         .flatMap(
             splitReceiptLinehaulImportValues,
         )
-        .find(
-            function (value) {
-                return value !== "-";
-            },
-        )
-        ?.toUpperCase() || "";
-}
+        .map(value => value.toUpperCase());
+    const matches = cells.map(value => value.match(RECEIPT_LINEHAUL_PLATE_PATTERN)).filter(Boolean);
+    const plates = allowFallback ? matches.flat() : matches[0];
 
-function getReceiptLinehaulPlainDriver(
-    values,
-) {
-    return values
-        .flatMap(
-            splitReceiptLinehaulImportValues,
-        )
-        .find(
-            function (value) {
-                const normalizedValue =
-                    String(
-                        value ?? "",
-                    )
-                        .replace(
-                            /\s+/g,
-                            " ",
-                        )
-                        .trim();
+    if (plates?.length) {
+        return [...new Set(plates)].join(",");
+    }
 
-                const name =
-                    normalizedValue.replace(
-                        /^\[\d+\]\s*/,
-                        "",
-                    );
-
-                return (
-                    /^\[\d+\]\s*\p{L}/u.test(
-                        normalizedValue,
-                    ) &&
-                    !name.includes("_") &&
-                    !/^(?:soc|lm hub|fm hub|am hub|cd|warehouse)\b/i.test(
-                        name,
-                    )
-                );
-            },
-        ) || "";
+    return allowFallback ? cells.find(value => value !== "-" && value !== "—") ?? "" : "";
 }
 
 function getReceiptLinehaulElementText(
@@ -411,19 +355,6 @@ function getReceiptLinehaulColumns(
                 ],
             ),
 
-        driver:
-            findReceiptLinehaulColumnByAliasPriority(
-                normalizedRow,
-                [
-                    "nome do motorista",
-                    "nome motorista",
-                    "driver name",
-                    "driver full name",
-                    "motorista",
-                    "driver",
-                ],
-            ),
-
         cpt:
             findReceiptLinehaulColumn(
                 normalizedRow,
@@ -467,10 +398,11 @@ function getReceiptLinehaulColumns(
             ),
 
         vehiclePlate:
-            findReceiptLinehaulColumn(
+            findReceiptLinehaulColumnByAliasPriority(
                 normalizedRow,
                 [
                     "placa do veiculo",
+                    "vehicle plate number",
                     "vehicle plate",
                     "license plate",
                 ],
@@ -483,7 +415,6 @@ function getReceiptLinehaulColumns(
         .filter(
             function ([key]) {
                 return ![
-                    "driver",
                     "loadedOrders",
                     "tripName",
                     "vehiclePlate",
@@ -526,17 +457,6 @@ function createReceiptLinehaulRecord(
             ],
         );
 
-    const driver =
-        receivedRecord.driver
-            .flatMap(
-                splitReceiptLinehaulImportValues,
-            )
-            .find(
-                function (value) {
-                    return value !== "-";
-                },
-            ) || "";
-
     const punctualityValues =
         receivedRecord.punctuality
             .flatMap(
@@ -548,8 +468,6 @@ function createReceiptLinehaulRecord(
             receivedRecord.code,
 
         origin,
-
-        driver,
 
         cpt,
 
@@ -651,7 +569,6 @@ function parseReceiptLinehaulMatrix(
                     currentRecord = {
                         code,
                         origin: [],
-                        driver: [],
                         cpt: [],
                         schedule: [],
                         tripName: [],
@@ -667,12 +584,6 @@ function parseReceiptLinehaulMatrix(
 
                 currentRecord.origin.push(
                     row[columns.origin] ?? "",
-                );
-
-                currentRecord.driver.push(
-                    columns.driver >= 0
-                        ? row[columns.driver] ?? ""
-                        : "",
                 );
 
                 currentRecord.cpt.push(
@@ -885,11 +796,6 @@ function parseReceiptLinehaulSpXPlainText(
 
                     origin,
 
-                    driver:
-                        getReceiptLinehaulPlainDriver(
-                            values,
-                        ),
-
                     cpt,
 
                     window: cpt,
@@ -930,8 +836,10 @@ function mergeReceiptLinehaulComplementaryRecords(
     const loadedOrdersByCode =
         new Map();
 
-    const driversByCode =
+    const vehiclePlatesByCode =
         new Map();
+    const completesPlate = (current, candidate) => candidate &&
+        (!current || candidate.startsWith(`${current},`));
 
     recordGroups
         .flat()
@@ -957,19 +865,9 @@ function mergeReceiptLinehaulComplementaryRecords(
                     );
                 }
 
-                const driver =
-                    String(
-                        record.driver ?? "",
-                    ).trim();
-
-                if (
-                    code &&
-                    driver
-                ) {
-                    driversByCode.set(
-                        code,
-                        driver,
-                    );
+                const vehiclePlate = String(record.vehiclePlate ?? "").trim();
+                if (code && completesPlate(vehiclePlatesByCode.get(code), vehiclePlate)) {
+                    vehiclePlatesByCode.set(code, vehiclePlate);
                 }
             },
         );
@@ -983,20 +881,9 @@ function mergeReceiptLinehaulComplementaryRecords(
                             record.code,
                         );
 
-                    if (
-                        !String(
-                            record.driver ?? "",
-                        ).trim()
-                    ) {
-                        const driver =
-                            driversByCode.get(
-                                code,
-                            );
-
-                        if (driver) {
-                            record.driver =
-                                driver;
-                        }
+                    const vehiclePlate = vehiclePlatesByCode.get(code);
+                    if (completesPlate(String(record.vehiclePlate ?? "").trim(), vehiclePlate)) {
+                        record.vehiclePlate = vehiclePlate;
                     }
 
                     if (
@@ -1442,7 +1329,7 @@ async function handleReceiptLinehaulClipboardImport(
 
         if (importCandidates.length === 0) {
             throw new Error(
-                "Não encontrei uma tabela com Número do LH, Station, Indicador de Pontualidade, CPT e Placa do Veículo.",
+                "Não encontrei uma tabela com Número do LH, Station, Indicador de Pontualidade e CPT.",
             );
         }
 

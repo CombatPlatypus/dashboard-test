@@ -461,7 +461,7 @@ function initializeReportSummaryCopy(root = document) {
             }),
             render => subscribeReceiptLinehaulState((_, change) => {
                 if (change.type === "linehaul-selection-updated" ||
-                    (change.type === "linehaul-record-updated" && ["driver", "origin"].includes(change.field))) return;
+                    (change.type === "linehaul-record-updated" && ["vehiclePlate", "origin"].includes(change.field))) return;
                 render();
             }),
         ],

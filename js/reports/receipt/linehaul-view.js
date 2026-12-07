@@ -168,9 +168,9 @@ function getReceiptLinehaulControlInputs(
                 '[data-receipt-linehaul-field="code"]',
             ),
 
-        driver:
+        vehiclePlate:
             row.querySelector(
-                '[data-receipt-linehaul-field="driver"]',
+                '[data-receipt-linehaul-field="vehiclePlate"]',
             ),
 
         origin:
@@ -265,12 +265,12 @@ function createReceiptLinehaulControl(
         );
 
     setReceiptLinehaulInputValue(
-        inputs.driver,
-        linehaul.driver,
+        inputs.vehiclePlate,
+        linehaul.vehiclePlate,
     );
 
-    inputs.driver.disabled = false;
-    inputs.driver.readOnly =
+    inputs.vehiclePlate.disabled = false;
+    inputs.vehiclePlate.readOnly =
         !manualEntryEnabled;
 
     setReceiptLinehaulInputValue(
@@ -342,8 +342,8 @@ function createEmptyReceiptLinehaulControl(
             position,
         );
 
-    inputs.driver.value = "";
-    inputs.driver.disabled = true;
+    inputs.vehiclePlate.value = "";
+    inputs.vehiclePlate.disabled = true;
 
     inputs.code.value = "";
     inputs.code.disabled = true;
@@ -409,8 +409,8 @@ function synchronizeReceiptLinehaulControls(
                 );
 
             setReceiptLinehaulInputValue(
-                inputs.driver,
-                linehaul.driver,
+                inputs.vehiclePlate,
+                linehaul.vehiclePlate,
             );
 
             setReceiptLinehaulInputValue(
@@ -431,7 +431,7 @@ function synchronizeReceiptLinehaulControls(
             inputs.code.readOnly =
                 !manualEntryEnabled;
 
-            inputs.driver.readOnly =
+            inputs.vehiclePlate.readOnly =
                 !manualEntryEnabled;
 
             inputs.origin.readOnly =
@@ -544,7 +544,7 @@ function createReceiptLinehaulPreviewRow(
         ),
 
         createReceiptLinehaulPreviewCell(
-            linehaul?.driver,
+            linehaul?.vehiclePlate,
         ),
 
         createReceiptLinehaulPreviewCell(
@@ -762,7 +762,7 @@ function updateReceiptLinehaulField(state, { linehaulId, field }) {
 
     const selectedLinehauls = summary?.selectedLinehauls ?? state.linehauls.filter(item => item.selected === true);
     const row = elements.previewBody.rows[selectedLinehauls.findIndex(item => item.id === linehaulId)];
-    const column = ["code", "driver", "origin", "loadedOrders"].indexOf(field);
+    const column = ["code", "vehiclePlate", "origin", "loadedOrders"].indexOf(field);
     const text = field === "loadedOrders" ? formatReceiptLinehaulQuantity(linehaul[field]) : linehaul[field];
     row.cells[column].textContent = text || "—";
 }
@@ -896,7 +896,7 @@ function handleAddReceiptLinehaul() {
             `[data-receipt-linehaul-id="${linehaul.id}"]`,
         )
         ?.querySelector(
-            '[data-receipt-linehaul-field="driver"]',
+            '[data-receipt-linehaul-field="code"]',
         )
         ?.focus();
 }
@@ -985,7 +985,7 @@ function initializeReceiptLinehaulView(
             HTMLInputElement
         ) ||
         !(
-            templateInputs.driver instanceof
+            templateInputs.vehiclePlate instanceof
             HTMLInputElement
         ) ||
         !(
