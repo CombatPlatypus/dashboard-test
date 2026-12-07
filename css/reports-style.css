@@ -544,6 +544,19 @@
             cursor: not-allowed;
         }
 
+        #receiptMistakes {
+            width: 400px;
+            padding: 0;
+        }
+        #receiptMistakes .padding > div:first-of-type {
+            border-bottom: 2px solid var(--color-border);
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+        }
+        #receiptMistakes .padding > div:first-of-type > textarea {
+            min-height: 300px;
+        }
+
     /* EXPEDIÇÃO */
 
         /* TABELAS */

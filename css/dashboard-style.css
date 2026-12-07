@@ -609,14 +609,14 @@
         /* BOTÕES */
 
             .button-support {
-                height: 55px;
+                height: 50px;
                 overflow: hidden;
             }
             .button-support .button{
                 width: 100%;
             }
             .button {
-                min-height: 40px;
+                min-height: 50px;
                 font-size: 14px;
                 padding: 10px 15px;
                 border-radius: 5px;
