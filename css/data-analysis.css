@@ -296,7 +296,7 @@
     text-align: center;
 }
 #analysis #comparison-module .analysis-empty {
-    min-height: 646px;
+    min-height: 662px;
 }
 #analysis .analysis-empty[hidden] {
     display: none;
@@ -506,7 +506,7 @@
     min-height: 40px;
 }
 #analysis .analysis-comparison-table-container {
-    max-height: 482px;
+    max-height: 489px;
 }
 #analysis .analysis-comparison-table {
     width: max-content;
