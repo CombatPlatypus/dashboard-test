@@ -407,13 +407,13 @@ function isExpeditionValidatedRoute(
     );
 }
 
-function isExpeditionNotValidatedRoute(
+function isExpeditionFloorRoute(
     route,
 ) {
     return (
         normalizeExpeditionStatus(
             route?.status,
-        ) === "not validated"
+        ) !== "validated"
     );
 }
 
@@ -2002,7 +2002,7 @@ function setExpeditionRoutes(
     expeditionState.floorVolume =
         expeditionState.routes
             .filter(
-                isExpeditionNotValidatedRoute,
+                isExpeditionFloorRoute,
             )
             .reduce(
                 function (

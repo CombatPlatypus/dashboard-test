@@ -179,6 +179,8 @@ test("volume expedido e taxa de erros usam os totais final e inicial das rotas v
     assert.equal(getExpeditionSummary().totalInitialOrders, 300);
     assert.equal(getExpeditionErrorAnalysis().errorRate, 50 / 300);
     assert.equal(getAnalysis().flow.expedited, 230);
+    assert.equal(getAnalysis().expedition.floorVolume, 1200);
+    assert.equal(getAnalysis().flow.floor, 7770);
     const ranking = getExpeditionOperatorRanking();
     assert.equal(ranking.find(operator => operator.operator === "Ana").volumeChecked, 70);
     assert.equal(ranking.find(operator => operator.operator === "Bruno").volumeChecked, 160);
