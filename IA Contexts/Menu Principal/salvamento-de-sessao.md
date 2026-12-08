@@ -18,6 +18,8 @@ As linhas do acumulado guardam `opsCode` quando ele está disponível. Uma sess�
 
 A parte `receipt` guarda a placa de cada LH em `linehaul.linehauls[].vehiclePlate`. Esse campo é usado tanto na restauração da aba quanto na importação do arquivo de sessão. [Estado de Descarregamento de LHs](../../js/reports/receipt/linehaul-state.js)
 
+Em `receipt.operators`, a sessão guarda a quantidade de erros de cada recebedor, inclusive zero. A lista de BRs do Reveal é usada no cruzamento durante a importação do recebimento e fica fora dos dados salvos. [Importação de Processamento](../Painel%20Relat%C3%B3rios/README.md#processamento) · [Estado de Recebimento](../../js/reports/receipt/state.js)
+
 ## Arquivo de sessão
 
 `createReportSessionPayload()` coleta o contexto da janela, as preferências, os sete relatórios operacionais e o acumulado importado do Ranking de Colaboradores. `downloadReportSession()` valida o objeto e inicia o download de `sessao-dashboard-AAAA-MM-DD_HH-MM-SS.js`. O arquivo contém JSON dentro de uma atribuição a `DASHBOARD_REPORT_SESSION`, com esquema `dashboard-report-session` e versão 1. O clique só inicia o download.

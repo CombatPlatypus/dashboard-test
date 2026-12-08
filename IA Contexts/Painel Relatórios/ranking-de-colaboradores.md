@@ -16,7 +16,7 @@ Identificações no formato `nome@shopee.com` representam contas de analistas ou
 
 Importe o arquivo de recebimento do SPX em **Processamento > Mesa de Recebimento**. O [importador](../../js/reports/receipt/import.js) conta os pacotes únicos por recebedor. O ranking reúne os recebedores identificados e ordena do maior para o menor volume.
 
-Na mesma subaba, preencha **Erros** e informe o nome do etiquetador em **Defina os Etiquetadores**. Digite o OPS ou preencha pelo botão de Processamento a partir da lista copiada. A quantidade fica com o OPS do etiquetador quando há um código válido. Sem esse código, o ranking atribui os erros ao OPS do recebedor. O ranking ordena do menor para o maior total de erros. Uma quantidade informada como zero entra na contagem. [Controles de Processamento](README.md#processamento)
+Na importação, a lista de BRs preenche **Erros** por recebedor. Na mesma subaba, ajuste as quantidades se necessário e informe o nome do etiquetador em **Defina os Etiquetadores**. Digite o OPS ou preencha pelo botão de Processamento a partir da lista copiada. A quantidade fica com o OPS do etiquetador quando há um código válido. Sem esse código, o ranking atribui os erros ao OPS do recebedor. O ranking ordena do menor para o maior total de erros e inclui quantidades iguais a zero. [Controles de Processamento](README.md#processamento)
 
 O ranking considera todos os turnos e mantém os recebedores identificados independentemente da seleção na prévia de Processamento. O nome abreviado aparece na tabela e desempata as quantidades iguais.
 

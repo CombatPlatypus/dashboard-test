@@ -274,10 +274,6 @@
                                         <img src="images/geral-icons/import-icon.svg">
                                     </button>
 
-                                    <button id="" data-open="receiptMistakes" type="button">
-                                        <img src="images/geral-icons/import-icon.svg">
-                                    </button>
-
                                     <input id="receiptFileInput" type="file" accept=".csv,.xlsx,.xls" hidden>
 
                                     <button id="receiptClearReportButton" type="button">
@@ -4058,18 +4054,18 @@
 
         <!-- CONTAINER REVEAL - ERROS DO RECEBIMENTO -->
 
-        <div class="reveal tiny" id="receiptMistakes" data-reveal data-close-on-click="false" style="padding: 0;">
+        <div class="reveal tiny" id="receiptMistakes" data-reveal data-close-on-click="false" aria-labelledby="receiptMistakesTitle">
             <div class="title">
-                <h4>Erros de Etiquetagem</h4>
+                <h4 id="receiptMistakesTitle">Erros de Etiquetagem</h4>
             </div>
 
             <div class="padding">
                 <div>
-                    <textarea id="" placeholder="Cole um BR por linha." autocomplete="off"></textarea>
+                    <textarea id="receiptMistakesTrackings" aria-labelledby="receiptMistakesTitle" placeholder="Cole um BR por linha." autocomplete="off" spellcheck="false"></textarea>
                 </div>
 
                 <div class="button-support"> 
-                    <button class="button" id="">
+                    <button class="button" id="receiptMistakesContinue" type="button">
                         Continuar Importação
                     </button>
                 </div>

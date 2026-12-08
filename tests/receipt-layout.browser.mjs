@@ -174,6 +174,72 @@ try {
         await assertPageEndsAtFooter(`aba ${panel}`);
     }
 
+    const receiptImportButton = page.locator("#receiptImportActionButton");
+    const mistakesModal = page.locator("#receiptMistakes");
+    const mistakeTrackings = mistakesModal.locator("textarea");
+    const continueImport = mistakesModal.getByRole("button", { name: "Continuar Importação" });
+    const readErrorQuantities = () => controls.locator("select").evaluateAll(fields => fields.map(field => field.value));
+    const receiptFile = {
+        name: "recebimento-com-erros.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from([
+            "SPX Tracking Number,Order Status,Task ID,Operator",
+            "BRA01,,,Ana",
+            "BR002,,,Ana",
+            "BR003,,,Bruno",
+            "BRA01,,,Bruno",
+            "BR004,,,Carla",
+        ].join("\n")),
+    };
+    const chooseReceiptFile = async (file, notificationType) => {
+        const chooser = page.waitForEvent("filechooser");
+        await continueImport.click();
+        await (await chooser).setFiles(file);
+        await mistakesModal.waitFor({ state: "hidden" });
+        await page.waitForFunction(type => document.querySelector("#receiptNotification").dataset.notificationType === type
+            && !document.querySelector("#receiptImportActionButton").disabled, notificationType);
+    };
+
+    const linehaulBeforeReceiptImport = await page.evaluate(async () => {
+        const { getReceiptLinehaulState, replaceReceiptLinehauls } = await import("/js/reports/receipt/linehaul-state.js");
+        replaceReceiptLinehauls([{ code: "LH-TESTE", loadedOrders: 7, selected: true }]);
+        return getReceiptLinehaulState();
+    });
+
+    await receiptImportButton.click();
+    await mistakesModal.waitFor({ state: "visible" });
+    assert.equal(await mistakeTrackings.evaluate(field => field === document.activeElement), true);
+    await mistakeTrackings.fill(" bra01 \nBRA01\n\nBR003\nBR404");
+    await chooseReceiptFile(receiptFile, "warning");
+    assert.deepEqual(await readErrorQuantities(), ["1", "1", "0"]);
+    assert.equal(await page.locator("#receiptPreviewReceived").textContent(), "4");
+    assert.equal(await page.locator("#receiptPreviewErrors").textContent(), "2");
+    assert.match(await receiptNotification.textContent(), /2 erros identificados\. 1 BR sem correspondência\./);
+    const exportedReceipt = await page.evaluate(async () => {
+        const { createReportSessionPayload, serializeReportSession, parseReportSession } = await import("/js/reports/session.js");
+        return parseReportSession(serializeReportSession(createReportSessionPayload())).reports.receipt;
+    });
+    assert.deepEqual(exportedReceipt.operators.map(operator => operator.errorQuantity), [1, 1, 0]);
+    assert.deepEqual(exportedReceipt.linehaul, linehaulBeforeReceiptImport);
+    assert.doesNotMatch(JSON.stringify(exportedReceipt), /BRA01|BR003|BR404/);
+
+    await page.reload();
+    await page.locator('a[href="#reports"]').click();
+    await page.locator('a[href="#receipt-tables"]').click();
+    assert.deepEqual(await readErrorQuantities(), ["1", "1", "0"]);
+
+    await receiptImportButton.click();
+    assert.equal(await mistakeTrackings.inputValue(), "");
+    await mistakeTrackings.fill("BR002");
+    await chooseReceiptFile({ name: "recebimento-invalido.csv", mimeType: "text/csv", buffer: Buffer.from("Invalido") }, "error");
+    assert.deepEqual(await readErrorQuantities(), ["1", "1", "0"]);
+    await receiptImportButton.click();
+    assert.equal(await mistakeTrackings.inputValue(), "BR002");
+    await mistakeTrackings.clear();
+    await chooseReceiptFile(receiptFile, "success");
+    assert.deepEqual(await readErrorQuantities(), ["0", "0", "0"]);
+    assert.equal(await page.locator("#receiptPreviewErrors").textContent(), "0");
+
     // Reimport after scrolling, then reset through the same button as the user.
     await importReceipt(createReceiptFile(5, "csv"), 5);
     page.once("dialog", dialog => dialog.accept());
