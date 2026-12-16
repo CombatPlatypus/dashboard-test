@@ -80,6 +80,10 @@ Organiza a lista de LHs, as TOs a segregar, o backlog e os indicadores de Collec
 
 A prévia atualiza cada tabela de acordo com as mudanças em LHs e TOs. Quantidades do backlog, capacidade e veículos só atualizam os indicadores que as usam. A lista de códigos do backlog é reaproveitada enquanto o texto de origem permanece igual. [Prévia](../../js/reports/planning/view.js) · [Cálculos](../../js/reports/planning/calculations.js)
 
+O botão de planilha do Planejamento fica disponível assim que o Parcel Sweeper tem uma base importada ou restaurada. Ele baixa `add-collection-pool.xlsx` com uma coluna `SPX TN`. A exportação lê a base completa no clique e inclui, na ordem da importação, os BRs com `Final Status = LMHub_Received`, independentemente do operador e do `Count Type`. Uma exportação sem BRs contém apenas o cabeçalho. [Exportador](../../js/reports/planning/collection-pool-export.js) · [Teste do XLSX](../../tests/parcel-sweeper-export.test.mjs)
+
+Na aba **Remover da Collection Pool**, cole os BRs em **Avarias e Análise** ou **Comercial Segregado**. A presença do BR em qualquer lista exclui todas as ocorrências daquele código no arquivo, sem considerar maiúsculas e minúsculas. A edição afeta o próximo download e a sessão do Planejamento. Limpar o Planejamento esvazia as listas. [Estado](../../js/reports/planning/state.js) · [Salvamento](../Menu%20Principal/salvamento-de-sessao.md#salvamento-automático-na-aba)
+
 A cópia formatada usa o título mesclado `C2:L3` da aba **Modelo** e monta o título com o turno, a data e a hora da cópia. [Cópia de Planejamento](copia-de-dados-para-planilha.md#planejamento)
 
 Verifique a origem do backlog e sua presença nos resumos em [planning-backlog.test.mjs](../../tests/planning-backlog.test.mjs) e [report-summary-copy.test.mjs](../../tests/report-summary-copy.test.mjs).
@@ -122,7 +126,7 @@ As tabelas **Pacotes Comuns** e **Pacotes Volumosos** exigem `Final Status = LMH
 
 O título de cada tabela mostra, entre parênteses, o total de BRs da própria tabela no filtro ativo. O valor vem das linhas filtradas e acompanha a reclassificação de operadores. As listas vazias exibem `(0)`. [Prévia das tabelas](../../js/reports/parcel-sweeper/view.js) · [Teste dos contadores](../../tests/parcel-sweeper-coverage.test.mjs)
 
-O primeiro botão da barra de ações baixa `smart_routing_batch_add_order_template.xlsx` com uma coluna e o cabeçalho exato `SPX TN`. No clique, o download usa a base atual e inclui os BRs na ordem da importação. Cada registro precisa ter `Count Type` Backlog ou Exception, `Final Status = LMHub_Received` e operador no formato `[Ops123]` ou identificado por e-mail `@shopee.com`. O botão fica disponível com dados importados ou restaurados. Quando nenhum registro atende à regra, o arquivo contém apenas o cabeçalho. [Exportador](../../js/reports/parcel-sweeper/export.js) · [Teste do XLSX](../../tests/parcel-sweeper-export.test.mjs)
+A base importada ou restaurada fornece os BRs para o download da Collection Pool no [Planejamento](#planejamento). A disponibilidade do botão acompanha a presença de dados no Parcel Sweeper. [Estado compartilhado](../../js/reports/parcel-sweeper/state.js) · [Exportador](../../js/reports/planning/collection-pool-export.js)
 
 A cópia para **Base de Dados** monta os indicadores e a distribuição por operador a partir do resumo compartilhado no momento do clique. O bloco `C185:J199` inclui até 10 operadores e independe dos filtros de pacotes e dos ajustes de classificação. [Cópia do Parcel Sweeper](copia-de-dados-para-planilha.md#parcel-sweeper)
 

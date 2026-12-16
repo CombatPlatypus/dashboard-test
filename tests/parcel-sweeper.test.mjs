@@ -669,7 +669,6 @@ test("o HTML e a inicialização ligam todos os pontos do relatório", () => {
         "parcelOperatorDistributionBody",
         "parcelCommonPackagesBody",
         "parcelBulkyPackagesBody",
-        "parcelDownloadReceivedPackagesButton",
     ].forEach(
         function (id) {
             assert.equal(
@@ -690,6 +689,8 @@ test("o HTML e a inicialização ligam todos os pontos do relatório", () => {
         html,
         /accept="\.csv,\.xlsx,\.xls"/,
     );
+
+    assert.doesNotMatch(html, /id="parcelDownloadReceivedPackagesButton"/);
 
     assert.match(
         init,

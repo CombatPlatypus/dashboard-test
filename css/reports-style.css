@@ -826,6 +826,7 @@
 
         /* BACKLOG */
 
+        #collection-clean textarea,
         #planning-backlog textarea {
             min-height: 358px;
         }

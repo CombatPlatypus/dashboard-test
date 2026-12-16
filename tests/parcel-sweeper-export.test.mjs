@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import { initializeParcelExport } from "../js/reports/parcel-sweeper/export.js";
+import { initializePlanningCollectionPoolExport } from "../js/reports/planning/collection-pool-export.js";
+import { getPlanningState, resetPlanningReport, restorePlanningState } from "../js/reports/planning/state.js";
 import { readParcelFile } from "../js/reports/parcel-sweeper/import.js";
 import {
     replaceParcelRows, resetParcelReport, restoreParcelState, toggleParcelOperatorBulky, updateParcelFilter,
@@ -9,12 +10,25 @@ import {
 
 const XLSX = createRequire(import.meta.url)("../js/libraries/xlsx.full.min.js");
 
-test("botão baixa Backlog e Exception recebidos com operador Ops ou Shopee", async t => {
+test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas de exclusão", async t => {
     class Element extends EventTarget {
         dataset = {};
     }
     class Button extends Element {
         click() { this.dispatchEvent(new Event("click")); }
+    }
+    class Textarea extends Element {
+        value = "";
+
+        constructor(field) {
+            super();
+            this.dataset.planningCollectionPoolExclusion = field;
+        }
+
+        fill(value) {
+            this.value = value;
+            this.dispatchEvent(new Event("input"));
+        }
     }
 
     const downloads = [];
@@ -37,23 +51,28 @@ test("botão baixa Backlog e Exception recebidos com operador Ops ou Shopee", as
     }
 
     const button = new Button();
-    const elements = {
-        "#parcelCopyReportButton": new Button(),
-        "#parcelClearReportButton": new Button(),
-        "#parcelDownloadReceivedPackagesButton": button,
-        "#parcelPreview": new Element(),
+    const damageAndAnalysis = new Textarea("damageAndAnalysis");
+    const segregatedCommercial = new Textarea("segregatedCommercial");
+    const panel = {
+        querySelector(selector) {
+            assert.equal(selector, "#planningDownloadCollectionPoolButton");
+            return button;
+        },
+        querySelectorAll(selector) {
+            assert.equal(selector, "[data-planning-collection-pool-exclusion]");
+            return [damageAndAnalysis, segregatedCommercial];
+        },
     };
-    const panel = { querySelector: selector => elements[selector] };
     const checkWorkbook = (index, expected) => {
         const { name, workbook } = downloads[index];
-        assert.equal(name, "smart_routing_batch_add_order_template.xlsx");
+        assert.equal(name, "add-collection-pool.xlsx");
         assert.deepEqual(workbook.SheetNames, ["Parcel Sweeper"]);
         const sheet = workbook.Sheets["Parcel Sweeper"];
         assert.deepEqual(XLSX.utils.decode_range(sheet["!ref"]).e, { c: 0, r: expected.length - 1 });
         assert.deepEqual(XLSX.utils.sheet_to_json(sheet, { header: 1 }), expected);
     };
 
-    assert.equal(initializeParcelExport(panel), true);
+    assert.equal(initializePlanningCollectionPoolExport(panel), true);
     assert.equal(button.disabled, true);
     button.click();
     assert.equal(downloads.length, 0);
@@ -73,6 +92,7 @@ test("botão baixa Backlog e Exception recebidos com operador Ops ou Shopee", as
         "BR111,LMHub_Received,-,Backlog,operador@empresa.com,,",
         "BR112,LMHub_Received,-,Exception,operador@shopee.com.exemplo.net,,",
         "BR101,LMHub_Received,-,Backlog,[Ops1] ANA,,",
+        "BR101,SOC_Received,-,Backlog,[Ops2] BRUNO,,",
     ].join("\n");
     const imported = await readParcelFile(new File([csv], "parcel.csv"));
     replaceParcelRows(imported.rows, "parcel.csv", { normalized: true });
@@ -80,20 +100,46 @@ test("botão baixa Backlog e Exception recebidos com operador Ops ou Shopee", as
     toggleParcelOperatorBulky("[Ops1] ANA");
     assert.equal(button.disabled, false);
     button.click();
-    const expected = [["SPX TN"], ["BR101"], ["BR102"], ["BR108"], ["BR101"]];
-    checkWorkbook(0, expected);
+    checkWorkbook(0, [["SPX TN"], ["BR103"], ["BR101"], ["BR102"], ["BR106"], ["BR107"],
+        ["BR108"], ["BR109"], ["BR110"], ["BR111"], ["BR112"], ["BR101"]]);
+
+    damageAndAnalysis.fill(" br101 \r\nBR104; BR109");
+    segregatedCommercial.fill("BR102, br101\nBR108\nBR105");
+    button.click();
+    const expected = [["SPX TN"], ["BR103"], ["BR106"], ["BR107"], ["BR110"], ["BR111"], ["BR112"]];
+    checkWorkbook(1, expected);
+
+    const savedPlanning = JSON.parse(JSON.stringify(getPlanningState()));
+    assert.deepEqual(savedPlanning.collectionPoolExclusions, {
+        damageAndAnalysis: damageAndAnalysis.value,
+        segregatedCommercial: segregatedCommercial.value,
+    });
 
     replaceParcelRows([{ trackingNumber: "BR109", finalStatus: "LMHub_Received", countType: "Backlog" }]);
     button.click();
-    checkWorkbook(1, [["SPX TN"]]);
+    checkWorkbook(2, [["SPX TN"]]);
+
+    resetPlanningReport();
+    assert.equal(button.disabled, false);
+    assert.equal(damageAndAnalysis.value, "");
+    assert.equal(segregatedCommercial.value, "");
 
     resetParcelReport();
     assert.equal(button.disabled, true);
     button.click();
-    assert.equal(downloads.length, 2);
+    assert.equal(downloads.length, 3);
 
+    assert.equal(restorePlanningState(savedPlanning), true);
+    assert.equal(damageAndAnalysis.value, savedPlanning.collectionPoolExclusions.damageAndAnalysis);
+    assert.equal(segregatedCommercial.value, savedPlanning.collectionPoolExclusions.segregatedCommercial);
+    assert.equal(button.disabled, true);
     assert.equal(restoreParcelState({ rows: imported.rows, activeFilter: "backlog" }), true);
     assert.equal(button.disabled, false);
     button.click();
-    checkWorkbook(2, expected);
+    checkWorkbook(3, expected);
+
+    delete savedPlanning.collectionPoolExclusions;
+    assert.equal(restorePlanningState(savedPlanning), true);
+    assert.equal(damageAndAnalysis.value, "");
+    assert.equal(segregatedCommercial.value, "");
 });

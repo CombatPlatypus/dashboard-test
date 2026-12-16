@@ -8,7 +8,7 @@ O clique no botão com ícone de imagem gera um PNG da visualização do relató
 | --- | --- |
 | Processamento | Descarregamento de LHs, Mesa de Recebimento ou Ranking de Recebedores, conforme a subaba aberta. |
 | Expedição | Resumo de Expedição, Ranking de Conferentes, Análise de Erros ou Análise de Ruas, conforme a subaba aberta. |
-| Planejamento | Prévia de Planejamento. Lista de LHs, TOs a Segregar, Backlog e Collection Pool e Indicadores alternam os controles de edição. |
+| Planejamento | Prévia de Planejamento. Lista de LHs, TOs a Segregar, Backlog do Planejamento, Collection Pool e Indicadores e Remover da Collection Pool alternam os controles de edição. |
 | Avarias e Perdas | Avarias do Mês, Histórico Consolidado ou Perdas do Mês, conforme a subaba aberta. |
 | Taxa de Perdas | Prévia atualizada com o mês selecionado e o gráfico de histórico anual. |
 | Parcel Sweeper | Prévia com as tabelas atualizadas pelo filtro de pacotes ativo. |

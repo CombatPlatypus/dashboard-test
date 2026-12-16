@@ -3,7 +3,7 @@ import { resolveObjectURL } from "node:buffer";
 import { test } from "node:test";
 import { reportManager } from "../js/reports/core/report-manager.js";
 import { getReportContext, updateReportContextField } from "../js/reports/core/report-context.js";
-import { addPlanningLh, getPlanningState, resetPlanningReport } from "../js/reports/planning/state.js";
+import { addPlanningLh, getPlanningState, resetPlanningReport, updatePlanningCollectionPoolExclusion } from "../js/reports/planning/state.js";
 import { getReceiptLinehaulState, replaceReceiptLinehauls } from "../js/reports/receipt/linehaul-state.js";
 import { replaceReceiptOperators } from "../js/reports/receipt/state.js";
 import { replaceExpeditionRoutes } from "../js/reports/expedition/state.js";
@@ -42,6 +42,7 @@ test("restaura, salva alterações automaticamente e usa o botão apenas para ba
     updateReportContextField("plannedVolume", 2500);
     const legacySnapshot = createReportSessionPayload();
     delete legacySnapshot.reports["overall-analysis"];
+    delete legacySnapshot.reports.planning.collectionPoolExclusions;
     resetPlanningReport();
 
     const items = new Map([
@@ -121,8 +122,21 @@ test("restaura, salva alterações automaticamente e usa o botão apenas para ba
     assert.equal(savedContext.context.plannedVolume, 5678);
     assert.equal(savedContext.context.analyst, "Analista local");
 
+    reportExports.length = 0;
+    writes.length = 0;
+    updatePlanningCollectionPoolExclusion("damageAndAnalysis", "BR01\nBR02");
+    updatePlanningCollectionPoolExclusion("segregatedCommercial", "BR03");
+    await Promise.resolve();
+    assert.deepEqual(reportExports, ["planning"]);
+    assert.deepEqual(writes, [partKey("planning", saved.parts.planning)]);
+    assert.deepEqual(readPart("planning").collectionPoolExclusions, {
+        damageAndAnalysis: "BR01\nBR02",
+        segregatedCommercial: "BR03",
+    });
+
+    writes.length = 0;
     save.listeners.get("click")();
-    assert.deepEqual(writes, [contextKey]);
+    assert.deepEqual(writes, []);
     assert.equal(downloads.length, 1);
     const file = parseReportSession(await downloads[0].text());
     assert.deepEqual(file.context, savedContext.context);
@@ -145,6 +159,7 @@ test("restaura, salva alterações automaticamente e usa o botão apenas para ba
     await fileInput.listeners.get("change")();
     assert.equal(writes.filter(key => key === reportsKey).length, 1);
     assert.equal(getPlanningState().lhs.some(lh => lh.code === "LH-PLANO"), true);
+    assert.deepEqual(getPlanningState().collectionPoolExclusions, file.reports.planning.collectionPoolExclusions);
     assert.equal(getReceiptLinehaulState().linehauls.some(lh => lh.code === "LH-RECEB"), true);
     const imported = readIndex();
     assert.equal(imported.context.plannedVolume, 5678);

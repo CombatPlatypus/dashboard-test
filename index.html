@@ -1144,8 +1144,9 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="" type="button" disabled>
+                                    <button id="planningDownloadCollectionPoolButton" type="button" aria-labelledby="planningDownloadCollectionPoolLabel" disabled>
                                         <img src="images/geral-icons/file-xlsx-icon.svg" aria-hidden="true">
+                                        <span id="planningDownloadCollectionPoolLabel" hidden>Baixar planilha da Collection Pool</span>
                                     </button>
 
                                     <button id="planningCopySummaryButton" type="button" disabled>
@@ -1451,19 +1452,19 @@
 
                                         <div class="tabs-panel" id="collection-clean">
                                             <div class="title">
-                                                <h4>Excluir da Colletion Pool</h4>
+                                                <h4>Remover da Collection Pool</h4>
                                             </div>
 
                                             <div class="padding">
                                                 <div class="input-group">
                                                     <div>
-                                                        <h4>Avarias e Análise</h4>
-                                                        <textarea id=""  placeholder="Cole um BR por linha." autocomplete="off"></textarea>
+                                                        <h4 id="planningCollectionPoolDamageAndAnalysisLabel">Avarias e Análise</h4>
+                                                        <textarea data-planning-collection-pool-exclusion="damageAndAnalysis" aria-labelledby="planningCollectionPoolDamageAndAnalysisLabel" placeholder="Cole um BR por linha." autocomplete="off" spellcheck="false"></textarea>
                                                     </div>
 
                                                     <div>
-                                                        <h4>Comercial Segregado</h4>
-                                                        <textarea id="" placeholder="Cole um BR por linha." autocomplete="off"></textarea>
+                                                        <h4 id="planningCollectionPoolSegregatedCommercialLabel">Comercial Segregado</h4>
+                                                        <textarea data-planning-collection-pool-exclusion="segregatedCommercial" aria-labelledby="planningCollectionPoolSegregatedCommercialLabel" placeholder="Cole um BR por linha." autocomplete="off" spellcheck="false"></textarea>
                                                     </div>
                                                 </div>
                                             </div>
@@ -2342,10 +2343,6 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="parcelDownloadReceivedPackagesButton" type="button" disabled>
-                                        <img src="images/geral-icons/file-xlsx-icon.svg" aria-hidden="true">
-                                    </button>
-
                                     <button id="parcelCopySummaryButton" type="button" disabled>
                                         <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>

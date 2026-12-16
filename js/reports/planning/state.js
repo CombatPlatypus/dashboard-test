@@ -6,6 +6,11 @@ const DEFAULT_PLANNING_AVERAGE_SPR =
 const DEFAULT_PLANNING_DAILY_CAPACITY =
     20000;
 
+const EMPTY_COLLECTION_POOL_EXCLUSIONS = Object.freeze({
+    damageAndAnalysis: "",
+    segregatedCommercial: "",
+});
+
 const planningState = {
     averageSpr:
         DEFAULT_PLANNING_AVERAGE_SPR,
@@ -31,6 +36,8 @@ const planningState = {
         packages: "",
         bulky: "",
     },
+
+    collectionPoolExclusions: { ...EMPTY_COLLECTION_POOL_EXCLUSIONS },
 
     lhs: [],
 };
@@ -275,6 +282,8 @@ function getPlanningState() {
         backlog: {
             ...planningState.backlog,
         },
+
+        collectionPoolExclusions: { ...planningState.collectionPoolExclusions },
                     
         lhs:
             planningState.lhs.map(
@@ -814,6 +823,19 @@ function updatePlanningBacklogField(
     return true;
 }
 
+function updatePlanningCollectionPoolExclusion(field, value) {
+    const exclusions = planningState.collectionPoolExclusions;
+    if (!Object.hasOwn(exclusions, field)) return false;
+
+    const text = normalizeTextValue(value);
+    if (exclusions[field] !== text) {
+        exclusions[field] = text;
+        notifyPlanningState({ type: "collection-pool-exclusion-updated", field });
+    }
+
+    return true;
+}
+
 /* REINICIA A LISTA DE LHS */
 
 function resetPlanningLhs() {
@@ -862,6 +884,8 @@ function resetPlanningReport() {
                 "";
         },
     );
+
+    planningState.collectionPoolExclusions = { ...EMPTY_COLLECTION_POOL_EXCLUSIONS };
 
     planningState.lhs = [];
 
@@ -1011,6 +1035,11 @@ function restorePlanningState(
         },
     );
 
+    for (const field of Object.keys(EMPTY_COLLECTION_POOL_EXCLUSIONS)) {
+        planningState.collectionPoolExclusions[field] =
+            normalizeTextValue(sessionState.collectionPoolExclusions?.[field]);
+    }
+
     nextPlanningLhId = 1;
     nextPlanningToId = 1;
 
@@ -1053,6 +1082,7 @@ export {
     replacePlanningLhs,
     restorePlanningState,
     subscribePlanningState,
+    updatePlanningCollectionPoolExclusion,
     updatePlanningCollectionPoolField,
     updatePlanningBacklogField,
     updatePlanningGeneralField,

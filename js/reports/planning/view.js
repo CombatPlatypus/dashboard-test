@@ -1691,6 +1691,8 @@ function initializePlanningView(
 
     subscribePlanningState((state, change) => {
         const { type, field } = change;
+        if (type === "collection-pool-exclusion-updated") return;
+
         const renderStatus = !planningReportHasActivity || hasPlanningExportInputChanged(change);
         planningReportHasActivity = true;
         const listChanged = hasPlanningLhListChanged(change);

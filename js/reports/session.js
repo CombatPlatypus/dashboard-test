@@ -211,9 +211,13 @@ const validRankingCounts = rows => isSessionObjectList(rows) && rows.every(row =
     Number.isSafeInteger(row.quantity) && row.quantity >= 0);
 
 const sessionReportValidators = {
-    planning: ["do Planejamento", state =>
-        isSessionObjectList(state.lhs) && state.lhs.every(linehaul => isSessionObjectList(linehaul.tos)) &&
-        isSessionObject(state.vehicleCounts) && isSessionObject(state.collectionPool)],
+    planning: ["do Planejamento", state => {
+        const exclusions = state.collectionPoolExclusions;
+        return isSessionObjectList(state.lhs) && state.lhs.every(linehaul => isSessionObjectList(linehaul.tos)) &&
+            isSessionObject(state.vehicleCounts) && isSessionObject(state.collectionPool) &&
+            (exclusions === undefined || (isSessionObject(exclusions) &&
+                Object.values(exclusions).every(text => typeof text === "string")));
+    }],
     receipt: ["do Processamento", state =>
         isSessionObjectList(state.operators) && isSessionObject(state.linehaul) && isSessionObjectList(state.linehaul.linehauls)],
     expedition: ["da Expedição", state =>

@@ -12,6 +12,8 @@ Ao recarregar a aba, o dashboard restaura os dados gravados e o Relatório Final
 
 As bases importadas em [Análises](../Painel%20An%C3%A1lises/README.md) e [Filtragem](../Painel%20Filtragem/README.md) também são guardadas na aba em chaves próprias.
 
+O texto das listas **Avarias e Análise** e **Comercial Segregado** fica em `planning.collectionPoolExclusions`. A edição grava a parte de Planejamento. Sessões anteriores carregam os campos vazios. O download usa também as linhas restauradas da parte `parcel`. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Teste de sessão](../../tests/report-session-autosave.test.mjs)
+
 O [Ranking Mensal de Colaboradores](../Painel%20Relat%C3%B3rios/ranking-de-colaboradores.md) grava o acumulado de Recebimento, Erros de Etiquetagem e Rotas Conferidas na parte `overall-analysis` quando ele muda ou é descartado. A Expedição guarda a quantidade acumulada em `employeeRanking`, e o acumulado de Processamento fica em `processingRanking`. Sessões anteriores com campos de duração continuam legíveis e o ranking usa somente `routesChecked`. A prévia recupera os dados atuais das partes de Processamento e Expedição e os recortes mensais da parte de Avarias e Perdas.
 
 As linhas do acumulado guardam `opsCode` quando ele está disponível. Uma sessão pode guardar linhas pendentes sem OPS. A restauração de sessões antigas recupera os acumulados e ignora a lista obsoleta em `operatorDirectory`.

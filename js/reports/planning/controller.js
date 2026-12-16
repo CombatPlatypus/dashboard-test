@@ -15,6 +15,10 @@ import {
     initializePlanningImport,
 } from "./import.js";
 
+import {
+    initializePlanningCollectionPoolExport,
+} from "./collection-pool-export.js";
+
 let planningControllerInitialized =
     false;
 
@@ -49,6 +53,10 @@ function initializePlanningController() {
         );
 
     if (viewInitialized === false) {
+        return false;
+    }
+
+    if (initializePlanningCollectionPoolExport(rootElement) === false) {
         return false;
     }
 
