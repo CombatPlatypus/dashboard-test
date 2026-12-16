@@ -1122,6 +1122,12 @@
                                         <h4>Collection Pool e Indicadores</h4>
                                     </a>
                                 </li> 
+
+                                <li class="tabs-title">
+                                    <a href="#collection-clean">
+                                        <h4>Remover da Collection Pool</h4>
+                                    </a>
+                                </li> 
                             </ul> 
 
                             <!-- BARRA DE NOTIFICAÇÕES E BOTÕES DE AÇÃO -->
@@ -1138,6 +1144,10 @@
                                 </div>
 
                                 <div class="report-actions">
+                                    <button id="" type="button" disabled>
+                                        <img src="images/geral-icons/file-xlsx-icon.svg" aria-hidden="true">
+                                    </button>
+
                                     <button id="planningCopySummaryButton" type="button" disabled>
                                         <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
@@ -1436,6 +1446,26 @@
 
                                                 <p>Os valores da frota afetarão o cálculo do indicador SPR médio. O preenchimento da composição da frota é opcional, qualquer mudança nos valores da frota recalcula o SPR médio.</p>
 
+                                            </div>
+                                        </div>
+
+                                        <div class="tabs-panel" id="collection-clean">
+                                            <div class="title">
+                                                <h4>Excluir da Colletion Pool</h4>
+                                            </div>
+
+                                            <div class="padding">
+                                                <div class="input-group">
+                                                    <div>
+                                                        <h4>Avarias e Análise</h4>
+                                                        <textarea id=""  placeholder="Cole um BR por linha." autocomplete="off"></textarea>
+                                                    </div>
+
+                                                    <div>
+                                                        <h4>Pacotes Comercias</h4>
+                                                        <textarea id="" placeholder="Cole um BR por linha." autocomplete="off"></textarea>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
 
