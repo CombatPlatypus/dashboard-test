@@ -16,6 +16,7 @@ import {
 
 import {
     readParcelFile,
+    readParcelFiles,
 } from "../js/reports/parcel-sweeper/import.js";
 
 function formatTimestamp(
@@ -697,4 +698,28 @@ test("o HTML e a inicialização ligam todos os pontos do relatório", () => {
         /reportManager\.register\(\s*parcelReport/,
     );
 
+});
+
+test("junta partes do Parcel, ignora cabeçalhos e identifica a parte inválida", async (t) => {
+    const previous = globalThis.window;
+    const XLSX = createRequire(import.meta.url)("../js/libraries/xlsx.full.min.js");
+    globalThis.window = { XLSX };
+    t.after(() => {
+        if (previous === undefined) delete globalThis.window;
+        else globalThis.window = previous;
+    });
+
+    const header = ["Tracking Number", "Scanned Status", "Count Type", "Operator", "Aging Time", "Scanned Time"];
+    const row = ["BR1", "Scanned", "Backlog", "Ana", "5h", ""];
+    const csv = new File([[header, row, header, row].join("\r\n")], "parte1.csv");
+    const book = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([
+        [...header].reverse(),
+        ["BR2", ...row.slice(1)].reverse(),
+    ]);
+    XLSX.utils.book_append_sheet(book, sheet, "Parcel");
+    const excel = new File([XLSX.write(book, { type: "buffer", bookType: "xlsx" })], "parte2.xlsx");
+    const rows = await readParcelFiles([csv, excel]);
+    assert.deepEqual(rows.map(item => item.trackingNumber), ["BR1", "BR1", "BR2"]);
+    await assert.rejects(readParcelFiles([csv, new File(["x"], "erro.csv")]), /erro\.csv/);
 });

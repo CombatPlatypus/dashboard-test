@@ -224,6 +224,14 @@ function createParcelRows(
             continue;
         }
 
+        if (
+            parcelColumnAliases.trackingNumber.includes(
+                normalizeParcelColumnName(trackingNumber),
+            ) && findParcelColumns(sourceRow)
+        ) {
+            continue;
+        }
+
         rows.push(
             createParcelRow({
                 trackingNumber,
@@ -365,8 +373,28 @@ async function readParcelFile(
     };
 }
 
-async function importParcelFile(
-    file,
+async function readParcelFiles(files) {
+    const rows = [];
+
+    for (const file of files) {
+        try {
+            const result = await readParcelFile(file);
+            for (const row of result.rows) {
+                rows.push(row);
+            }
+        } catch (error) {
+            const reason = error instanceof Error
+                ? error.message
+                : "Não foi possível importar o arquivo.";
+            throw new Error(`${file.name}: ${reason}`, { cause: error });
+        }
+    }
+
+    return rows;
+}
+
+async function importParcelFiles(
+    files,
     importButton,
 ) {
 
@@ -377,14 +405,12 @@ async function importParcelFile(
     );
 
     try {
-        const result =
-            await readParcelFile(
-                file,
-            );
+        const rows = await readParcelFiles(files);
+        const fileNames = files.map(file => file.name).join(", ");
 
         replaceParcelRows(
-            result.rows,
-            file.name,
+            rows,
+            fileNames,
             { normalized: true },
         );
 
@@ -392,7 +418,7 @@ async function importParcelFile(
             reportId: "parcel",
             type: "success",
             message:
-                `${result.rows.length.toLocaleString("pt-BR")} pacotes importados de ${file.name}.`,
+                `${rows.length.toLocaleString("pt-BR")} pacotes importados de ${fileNames}.`,
         });
     } catch (error) {
         const message =
@@ -472,16 +498,15 @@ function initializeParcelImport(
     fileInput.addEventListener(
         "change",
         async function () {
-            const file =
-                fileInput.files?.[0];
+            const files = Array.from(fileInput.files ?? []);
 
-            if (!file) {
+            if (!files.length) {
                 return;
             }
 
             try {
-                await importParcelFile(
-                    file,
+                await importParcelFiles(
+                    files,
                     importButton,
                 );
             } finally {
@@ -499,4 +524,5 @@ export {
     findParcelSource,
     initializeParcelImport,
     readParcelFile,
+    readParcelFiles,
 };

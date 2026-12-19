@@ -116,9 +116,9 @@ Verifique a leitura do formato em [losses-rate-workbook.test.mjs](../../tests/lo
 
 ## Parcel Sweeper
 
-Acompanha a cobertura da varredura e apresenta recortes de pacotes por operador, aging, status e próxima ação. O [importador](../../js/reports/parcel-sweeper/import.js) normaliza os registros do arquivo. O [modelo](../../js/reports/parcel-sweeper/model.js) usa `Count Type` para a cobertura dos pacotes esperados e aplica as regras de classificação por operador. O [estado](../../js/reports/parcel-sweeper/state.js) guarda os registros e os ajustes manuais de classificação.
+Acompanha a cobertura da varredura e apresenta recortes de pacotes por operador, aging, status e próxima ação. O [importador](../../js/reports/parcel-sweeper/import.js) lê um ou mais arquivos CSV, XLSX ou XLS (até 10 MB cada), identifica as colunas de cada parte e ignora cabeçalhos repetidos. Só substitui a base uma vez, após validar todas as partes, preservando a ordem e os BRs repetidos. O [modelo](../../js/reports/parcel-sweeper/model.js) usa `Count Type` para a cobertura dos pacotes esperados e aplica as regras de classificação por operador. O [estado](../../js/reports/parcel-sweeper/state.js) guarda os registros e os ajustes manuais de classificação.
 
-A barra de notificações orienta a exportar um arquivo em **SPX > Parcel Sweeper > Parcel Sweeper View** e clicar em importar no dashboard. A mesma orientação aparece na abertura e após limpar o relatório. [Mensagem padrão](../../js/reports/report-notifications.js) · [Teste da mensagem](../../tests/parcel-sweeper-copy.test.mjs)
+A barra de notificações orienta a exportar o relatório em **SPX > Parcel Sweeper > Parcel Sweeper View** e selecionar todas as partes juntas. A mesma orientação aparece na abertura e após limpar o relatório. [Mensagem padrão](../../js/reports/report-notifications.js) · [Teste da mensagem](../../tests/parcel-sweeper-copy.test.mjs)
 
 Prévia e gráficos reaproveitam o resumo até a troca das linhas. O filtro atualiza as duas tabelas de pacotes, a ordem muda só a tabela acionada, e a classificação manual atualiza o operador e a divisão entre comuns e volumosos. O Final usa apenas os totais de pacotes e cobertura. [Resumo compartilhado](../../js/reports/parcel-sweeper/state.js) · [Prévia](../../js/reports/parcel-sweeper/view.js)
 
