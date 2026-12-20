@@ -157,7 +157,7 @@ test("impede cliques duplicados e libera o botão conforme a tabela após a cóp
 
 test("HTML conecta os botões e exibe a mesma orientação ao abrir e limpar", t => {
     const { text } = setup(t);
-    const message = "No SPX, acesse Parcel Sweeper / Parcel Sweeper View, exporte o relatório e clique em importar aqui. Se o SPX dividir o relatório, selecione todas as partes de uma vez.";
+    const message = "No SPX, acesse Parcel Sweeper / Parcel Sweeper View, exporte o relatório e clique em importar aqui.";
     resetReportNotification("parcel");
     assert.equal(text.textContent, message);
     const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");

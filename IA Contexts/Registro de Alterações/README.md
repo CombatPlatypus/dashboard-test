@@ -7,3 +7,7 @@ Uma entrada pode usar um nome como `AAAA-MM-DD-descricao.md` e incluir a data, a
 ## 2026-12-19 — Importação de várias partes do Parcel Sweeper
 
 O seletor aceita vários arquivos e o importador reúne as partes antes de atualizar o relatório. Cabeçalhos repetidos são ignorados e falhas identificam o arquivo. Atualizados a orientação na tela e o [contexto do Parcel](../Painel%20Relatórios/README.md#parcel-sweeper). Testes do Parcel incluem CSV e XLSX juntos, colunas reordenadas e arquivo inválido.
+
+## 2026-12-20 · Notificação padrão do Parcel Sweeper
+
+A mensagem inicial e a mensagem após limpar o relatório voltaram a orientar a exportação pelo SPX e o clique em importar. A suíte Node passou e o teste do Parcel confirmou o mesmo texto na abertura e na restauração da notificação padrão. [Contexto do Parcel Sweeper](../Painel%20Relatórios/README.md#parcel-sweeper)

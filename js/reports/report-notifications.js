@@ -61,7 +61,7 @@ const PARCEL_IMPORT_NOTIFICATION =
         type: "idle",
 
         message:
-            "No SPX, acesse Parcel Sweeper / Parcel Sweeper View, exporte o relatório e clique em importar aqui. Se o SPX dividir o relatório, selecione todas as partes de uma vez.",
+            "No SPX, acesse Parcel Sweeper / Parcel Sweeper View, exporte o relatório e clique em importar aqui.",
     });
 
 const REVERSE_IMPORT_NOTIFICATION =
