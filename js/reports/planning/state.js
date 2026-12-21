@@ -307,8 +307,12 @@ function getPlanningState() {
     };
 }
 
+function getPlanningManualBacklog() {
+    return { ...planningState.backlog };
+}
+
 function getPlanningSessionState() {
-    return { ...getPlanningState(), backlog: { ...planningState.backlog } };
+    return { ...getPlanningState(), backlog: getPlanningManualBacklog() };
 }
 
 /* NOTIFICA UMA ALTERAÇÃO NO ESTADO */
@@ -1127,6 +1131,7 @@ export {
     ensureMinimumPlanningLhs,
     addPlanningLh,
     addPlanningTo,
+    getPlanningManualBacklog,
     getPlanningSessionState,
     getPlanningState,
     removePlanningLh,

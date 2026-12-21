@@ -23,3 +23,9 @@ Os 312 testes Node passaram. O teste das tabelas cobre a edição dos dois campo
 As tabelas **Pacotes Comuns** e **Pacotes Volumosos** alimentam os campos **Pacotes** e **Volumosos** do Backlog do Planejamento. A prévia e a cópia para planilha usam os campos preenchidos. O texto manual fica na sessão do Planejamento e o preenchimento automático é refeito ao restaurar o Parcel. [Painel Relatórios](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento) · [Salvamento de sessão](../Menu%20Principal/salvamento-de-sessao.md#salvamento-automático-na-aba)
 
 Os 313 testes Node passaram. No Edge, os campos e os indicadores acompanharam a classificação, o filtro, as exclusões e o recarregamento. [Teste da integração](../../tests/parcel-sweeper-coverage.test.mjs)
+
+## 2026-12-21 · Download da Collection Pool com BRs manuais
+
+Inserir um BR em **Pacotes** ou **Volumosos** no Backlog do Planejamento habilita o download de `add-collection-pool.xlsx`. A coluna `SPX TN` inclui os BRs manuais elegíveis e os recebidos do Parcel Sweeper. As exclusões da Collection Pool se aplicam às duas fontes. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Salvamento de sessão](../Menu%20Principal/salvamento-de-sessao.md#salvamento-automático-na-aba)
+
+Os 314 testes Node passaram. O teste do XLSX verificou a geração com BRs manuais, a combinação com o Parcel e a reativação após restaurar a sessão. [Teste do XLSX](../../tests/parcel-sweeper-export.test.mjs)

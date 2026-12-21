@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { initializePlanningCollectionPoolExport } from "../js/reports/planning/collection-pool-export.js";
-import { getPlanningState, resetPlanningReport, restorePlanningState } from "../js/reports/planning/state.js";
+import {
+    getPlanningSessionState, getPlanningState, resetPlanningReport, restorePlanningState, updatePlanningBacklogField,
+} from "../js/reports/planning/state.js";
 import { readParcelFile } from "../js/reports/parcel-sweeper/import.js";
 import {
     replaceParcelRows, resetParcelReport, restoreParcelState, toggleParcelOperatorBulky, updateParcelFilter,
@@ -10,7 +12,9 @@ import {
 
 const XLSX = createRequire(import.meta.url)("../js/libraries/xlsx.full.min.js");
 
-test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas de exclusão", async t => {
+function setupCollectionPoolExport(t) {
+    resetPlanningReport();
+    resetParcelReport();
     class Element extends EventTarget {
         dataset = {};
     }
@@ -73,6 +77,11 @@ test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas d
     };
 
     assert.equal(initializePlanningCollectionPoolExport(panel), true);
+    return { button, damageAndAnalysis, segregatedCommercial, downloads, checkWorkbook };
+}
+
+test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas de exclusão", async t => {
+    const { button, damageAndAnalysis, segregatedCommercial, downloads, checkWorkbook } = setupCollectionPoolExport(t);
     assert.equal(button.disabled, true);
     button.click();
     assert.equal(downloads.length, 0);
@@ -142,4 +151,45 @@ test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas d
     assert.equal(restorePlanningState(savedPlanning), true);
     assert.equal(damageAndAnalysis.value, "");
     assert.equal(segregatedCommercial.value, "");
+});
+
+test("BRs manuais dos dois campos habilitam o XLSX e complementam os dados do Parcel", t => {
+    const { button, damageAndAnalysis, segregatedCommercial, downloads, checkWorkbook } = setupCollectionPoolExport(t);
+    const manualOnly = [["SPX TN"], ["BR222"], ["BR-444"], ["BR555"]];
+
+    updatePlanningBacklogField("packages", " \nBR, código");
+    assert.equal(button.disabled, true);
+    button.click();
+    assert.equal(downloads.length, 0);
+
+    updatePlanningBacklogField("bulky", " br222\nBR556 ");
+    assert.equal(button.disabled, false);
+    updatePlanningBacklogField("packages", "BR333, br222; br-444\nBR555");
+    damageAndAnalysis.fill(" br333 ");
+    segregatedCommercial.fill("br556");
+    button.click();
+    checkWorkbook(0, manualOnly);
+
+    const savedPlanning = getPlanningSessionState();
+    resetPlanningReport();
+    assert.equal(button.disabled, true);
+    assert.equal(restorePlanningState(savedPlanning), true);
+    assert.equal(button.disabled, false);
+    button.click();
+    checkWorkbook(1, manualOnly);
+
+    replaceParcelRows([
+        { trackingNumber: "BR222", finalStatus: "LMHub_Received" },
+        { trackingNumber: "BR222", finalStatus: "LMHub_Received" },
+        { trackingNumber: "BR555", finalStatus: "SOC_Received" },
+    ]);
+    button.click();
+    checkWorkbook(2, [["SPX TN"], ["BR222"], ["BR222"], ["BR-444"], ["BR555"]]);
+
+    resetParcelReport();
+    assert.equal(button.disabled, false);
+    updatePlanningBacklogField("bulky", "");
+    assert.equal(button.disabled, false);
+    updatePlanningBacklogField("packages", "");
+    assert.equal(button.disabled, true);
 });
