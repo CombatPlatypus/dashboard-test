@@ -816,6 +816,7 @@ function isParcelLMHubReceived(row) {
 function filterParcelPackageRows(
     rows,
     filter,
+    excludedCodes,
 ) {
     const normalizedFilter =
         normalizeParcelFilter(
@@ -824,7 +825,7 @@ function filterParcelPackageRows(
 
     return rows.filter(
         function (row) {
-            if (!isParcelLMHubReceived(row)) {
+            if (!isParcelLMHubReceived(row) || excludedCodes?.has(row.trackingNumber.toUpperCase())) {
                 return false;
             }
 

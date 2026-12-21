@@ -3,7 +3,10 @@ import { resolveObjectURL } from "node:buffer";
 import { test } from "node:test";
 import { reportManager } from "../js/reports/core/report-manager.js";
 import { getReportContext, updateReportContextField } from "../js/reports/core/report-context.js";
-import { addPlanningLh, getPlanningState, resetPlanningReport, updatePlanningCollectionPoolExclusion } from "../js/reports/planning/state.js";
+import {
+    addPlanningLh, getPlanningState, resetPlanningReport,
+    updatePlanningCollectionPoolExclusion, updatePlanningParcelBacklog,
+} from "../js/reports/planning/state.js";
 import { getReceiptLinehaulState, replaceReceiptLinehauls } from "../js/reports/receipt/linehaul-state.js";
 import { replaceReceiptOperators } from "../js/reports/receipt/state.js";
 import { replaceExpeditionRoutes } from "../js/reports/expedition/state.js";
@@ -133,6 +136,14 @@ test("restaura, salva alterações automaticamente e usa o botão apenas para ba
         damageAndAnalysis: "BR01\nBR02",
         segregatedCommercial: "BR03",
     });
+
+    reportExports.length = 0;
+    writes.length = 0;
+    updatePlanningParcelBacklog(["BR04"], ["BR05"]);
+    assert.deepEqual(getPlanningState().backlog, { packages: "BR04", bulky: "BR05" });
+    await Promise.resolve();
+    assert.deepEqual(reportExports, []);
+    assert.deepEqual(writes, []);
 
     writes.length = 0;
     save.listeners.get("click")();

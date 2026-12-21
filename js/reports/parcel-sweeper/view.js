@@ -19,6 +19,9 @@ import {
 } from "./table-sort.js";
 
 import { bindParcelPackageCopyButton } from "./package-copy.js";
+import { requestReportUpdate } from "../core/report-updates.js";
+import { getPlanningCollectionPoolExcludedCodes, hasPlanningCollectionPoolExclusionChange } from "../planning/calculations.js";
+import { getPlanningState, subscribePlanningState, updatePlanningParcelBacklog } from "../planning/state.js";
 
 const parcelIntegerFormatter =
     new Intl.NumberFormat(
@@ -49,7 +52,9 @@ const parcelCoveragePercentageFormatter =
     );
 
 let parcelViewElements = null;
+let excludedCollectionPoolCodes = new Set();
 const parcelPackageSorts = { common: null, bulky: null };
+const renderedParcelPackages = { common: null, bulky: null };
 
 const parcelMinimumOperatorRows = 8;
 
@@ -415,7 +420,42 @@ function renderParcelMetrics(summary) {
 function renderParcelPackages(kind, state = getParcelSnapshot(), summary = getParcelStateSummary(state)) {
     const body = kind === "common" ? parcelViewElements.commonPackagesBody : parcelViewElements.bulkyPackagesBody;
     const rows = kind === "common" ? summary.commonRows : summary.bulkyRows;
-    renderParcelPackageTable(body, filterParcelPackageRows(rows, state.activeFilter), parcelPackageSorts[kind]);
+    const visibleRows = filterParcelPackageRows(rows, state.activeFilter, excludedCollectionPoolCodes);
+    const sort = parcelPackageSorts[kind];
+    const previous = renderedParcelPackages[kind];
+    if (previous?.body === body && previous.sort === sort && previous.rows.length === visibleRows.length &&
+        visibleRows.every((row, index) => row === previous.rows[index])) {
+        return previous.rows;
+    }
+
+    renderParcelPackageTable(body, visibleRows, sort);
+    renderedParcelPackages[kind] = { body, rows: visibleRows, sort };
+    return visibleRows;
+}
+
+function renderParcelPackageLists({ state = getParcelSnapshot(), summary = getParcelStateSummary(state) }) {
+    if (!parcelViewElements) return false;
+
+    const previousCommon = renderedParcelPackages.common?.rows;
+    const previousBulky = renderedParcelPackages.bulky?.rows;
+    const common = renderParcelPackages("common", state, summary);
+    const bulky = renderParcelPackages("bulky", state, summary);
+    if (common !== previousCommon || bulky !== previousBulky) {
+        updatePlanningParcelBacklog(common.map(row => row.trackingNumber), bulky.map(row => row.trackingNumber));
+    }
+    return true;
+}
+
+function updateParcelCollectionPoolExclusions({ collectionPoolExclusions }, change) {
+    if (!hasPlanningCollectionPoolExclusionChange(change)) return;
+
+    const codes = getPlanningCollectionPoolExcludedCodes(collectionPoolExclusions);
+    if (codes.size === excludedCollectionPoolCodes.size && [...codes].every(code => excludedCollectionPoolCodes.has(code))) {
+        return;
+    }
+
+    excludedCollectionPoolCodes = codes;
+    requestReportUpdate(renderParcelPackageLists);
 }
 
 function renderParcelView(state = getParcelSnapshot(), event) {
@@ -443,9 +483,7 @@ function renderParcelView(state = getParcelSnapshot(), event) {
     if (event?.type !== "parcel-operator-kind-updated") {
         renderParcelFilter(parcelViewElements, state);
     }
-    renderParcelPackages("common", state, summary);
-    renderParcelPackages("bulky", state, summary);
-    return true;
+    return requestReportUpdate(renderParcelPackageLists, { state, summary });
 }
 
 function initializeParcelView(
@@ -512,6 +550,8 @@ function initializeParcelView(
     subscribeParcelState(
         renderParcelView,
     );
+    excludedCollectionPoolCodes = getPlanningCollectionPoolExcludedCodes(getPlanningState().collectionPoolExclusions);
+    subscribePlanningState(updateParcelCollectionPoolExclusions);
 
     parcelViewElements.operatorBody.addEventListener("click", event => {
         const button = event.target instanceof Element

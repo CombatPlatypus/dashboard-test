@@ -1,4 +1,5 @@
 import {
+    getPlanningSessionState,
     getPlanningState,
     replacePlanningLhs,
     resetPlanningReport,
@@ -100,7 +101,7 @@ function importPlanningData(
 }
 
 function exportPlanningSession() {
-    return getPlanningState();
+    return getPlanningSessionState();
 }
 
 function importPlanningSession(

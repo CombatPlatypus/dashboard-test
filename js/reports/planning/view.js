@@ -1018,9 +1018,8 @@ function synchronizePlanningBacklogControls(
                     textarea.dataset
                         .planningBacklogField;
 
-                textarea.value =
-                    state.backlog?.[field] ??
-                    "";
+                const text = state.backlog?.[field] ?? "";
+                if (textarea.value !== text) textarea.value = text;
             },
         );
 }
@@ -1709,7 +1708,7 @@ function initializePlanningView(
         if (reset || ["collection-pool-updated", "backlog-updated"].includes(type)) {
             synchronizePlanningPoolControls(state);
         }
-        if (reset) {
+        if (reset || (type === "backlog-updated" && change.source === "parcel")) {
             synchronizePlanningBacklogControls(state);
         }
         renderPlanningPreview(state, change);

@@ -1183,8 +1183,10 @@ function initializeReportSession() {
     }
 
     subscribeReportContext(() => scheduleReportSessionSave({ contextChanged: true }));
+    subscribePlanningState((_, change) => {
+        if (change.sessionChanged !== false) scheduleReportSessionSave({ reportId: "planning" });
+    });
     for (const [reportId, subscribe] of [
-        ["planning", subscribePlanningState],
         ["receipt", subscribeReceiptState],
         ["receipt", subscribeReceiptLinehaulState],
         ["expedition", subscribeExpeditionState],

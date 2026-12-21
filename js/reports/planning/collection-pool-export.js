@@ -1,4 +1,4 @@
-import { parsePlanningBacklogCodes } from "./calculations.js";
+import { getPlanningCollectionPoolExcludedCodes, hasPlanningCollectionPoolExclusionChange } from "./calculations.js";
 import { getPlanningState, subscribePlanningState, updatePlanningCollectionPoolExclusion } from "./state.js";
 import { isParcelLMHubReceived } from "../parcel-sweeper/model.js";
 import { getParcelSnapshot, hasParcelRowsChanged, subscribeParcelState } from "../parcel-sweeper/state.js";
@@ -10,9 +10,7 @@ function downloadPlanningCollectionPool() {
 
     try {
         const { collectionPoolExclusions } = getPlanningState();
-        const excludedCodes = new Set(Object.values(collectionPoolExclusions)
-            .flatMap(parsePlanningBacklogCodes)
-            .map(code => code.toUpperCase()));
+        const excludedCodes = getPlanningCollectionPoolExcludedCodes(collectionPoolExclusions);
 
         const workbookRows = [["SPX TN"]];
         for (const row of rows) {
@@ -70,8 +68,8 @@ function initializePlanningCollectionPoolExport(rootElement) {
     button.dataset.collectionPoolExportInitialized = "true";
     button.addEventListener("click", downloadPlanningCollectionPool);
 
-    subscribePlanningState((state, { type }) => {
-        if (["collection-pool-exclusion-updated", "planning-reset", "planning-session-imported"].includes(type)) {
+    subscribePlanningState((state, change) => {
+        if (hasPlanningCollectionPoolExclusionChange(change)) {
             renderExclusions(state);
         }
     });

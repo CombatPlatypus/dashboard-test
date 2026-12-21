@@ -11,3 +11,15 @@ O seletor aceita vários arquivos e o importador reúne as partes antes de atual
 ## 2026-12-20 · Notificação padrão do Parcel Sweeper
 
 A mensagem inicial e a mensagem após limpar o relatório voltaram a orientar a exportação pelo SPX e o clique em importar. A suíte Node passou e o teste do Parcel confirmou o mesmo texto na abertura e na restauração da notificação padrão. [Contexto do Parcel Sweeper](../Painel%20Relatórios/README.md#parcel-sweeper)
+
+## 2026-12-20 · Exclusões da Collection Pool nas tabelas do Parcel
+
+As listas **Avarias e Análise** e **Comercial Segregado** do Planejamento passam a excluir os mesmos BRs do download da Collection Pool e das tabelas **Pacotes Comuns** e **Pacotes Volumosos**. As tabelas acompanham as edições, a limpeza e a restauração da sessão. Os contadores e a cópia usam as linhas exibidas. [Planejamento e Parcel Sweeper](../Painel%20Relatórios/README.md#planejamento) · [Salvamento de sessão](../Menu%20Principal/salvamento-de-sessao.md#salvamento-automático-na-aba)
+
+Os 312 testes Node passaram. O teste das tabelas cobre a edição dos dois campos, BRs repetidos, filtros, cópia e restauração conjunta. [Teste das exclusões](../../tests/parcel-sweeper-coverage.test.mjs)
+
+## 2026-12-20 · Preenchimento do backlog a partir do Parcel Sweeper
+
+As tabelas **Pacotes Comuns** e **Pacotes Volumosos** alimentam os campos **Pacotes** e **Volumosos** do Backlog do Planejamento. A prévia e a cópia para planilha usam os campos preenchidos. O texto manual fica na sessão do Planejamento e o preenchimento automático é refeito ao restaurar o Parcel. [Painel Relatórios](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento) · [Salvamento de sessão](../Menu%20Principal/salvamento-de-sessao.md#salvamento-automático-na-aba)
+
+Os 313 testes Node passaram. No Edge, os campos e os indicadores acompanharam a classificação, o filtro, as exclusões e o recarregamento. [Teste da integração](../../tests/parcel-sweeper-coverage.test.mjs)

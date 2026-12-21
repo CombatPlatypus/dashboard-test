@@ -1,5 +1,7 @@
 /* ESTADO DO PLANEJAMENTO */
 
+import { parsePlanningBacklogCodes } from "./backlog.js";
+
 const DEFAULT_PLANNING_AVERAGE_SPR =
     95;
 
@@ -10,6 +12,7 @@ const EMPTY_COLLECTION_POOL_EXCLUSIONS = Object.freeze({
     damageAndAnalysis: "",
     segregatedCommercial: "",
 });
+const EMPTY_BACKLOG = Object.freeze({ packages: "", bulky: "" });
 
 const planningState = {
     averageSpr:
@@ -32,15 +35,16 @@ const planningState = {
         removed: null,
     },
 
-    backlog: {
-        packages: "",
-        bulky: "",
-    },
+    backlog: { ...EMPTY_BACKLOG },
 
     collectionPoolExclusions: { ...EMPTY_COLLECTION_POOL_EXCLUSIONS },
 
     lhs: [],
 };
+
+let parcelBacklog = EMPTY_BACKLOG;
+let parcelBacklogKeys = new Set();
+const visibleBacklog = { ...EMPTY_BACKLOG };
 
 /* CONTROLE INTERNO DOS LHS E DAS TOS */
 
@@ -279,9 +283,7 @@ function getPlanningState() {
             ...planningState.collectionPool,
         },
 
-        backlog: {
-            ...planningState.backlog,
-        },
+        backlog: { ...visibleBacklog },
 
         collectionPoolExclusions: { ...planningState.collectionPoolExclusions },
                     
@@ -303,6 +305,10 @@ function getPlanningState() {
                 },
             ),
     };
+}
+
+function getPlanningSessionState() {
+    return { ...getPlanningState(), backlog: { ...planningState.backlog } };
 }
 
 /* NOTIFICA UMA ALTERAÇÃO NO ESTADO */
@@ -788,6 +794,37 @@ function updatePlanningCollectionPoolField(
 
 /* ATUALIZA UMA LISTA DE BRS DO BACKLOG */
 
+function isParcelBacklogCode(code) {
+    return parcelBacklogKeys.has(code.toUpperCase());
+}
+
+function refreshPlanningBacklog() {
+    for (const field of planningBacklogFields) {
+        const text = planningState.backlog[field];
+        const manualCodes = parsePlanningBacklogCodes(text);
+        const remainingCodes = manualCodes.filter(code => !isParcelBacklogCode(code));
+        const manualText = remainingCodes.length === manualCodes.length ? text : remainingCodes.join("\n");
+        visibleBacklog[field] = [parcelBacklog[field], manualText].filter(Boolean).join("\n");
+    }
+}
+
+function updatePlanningParcelBacklog(commonCodes, bulkyCodes) {
+    const packages = parsePlanningBacklogCodes(commonCodes.join("\n"));
+    const commonKeys = new Set(packages.map(code => code.toUpperCase()));
+    const bulky = parsePlanningBacklogCodes(bulkyCodes.join("\n"))
+        .filter(code => !commonKeys.has(code.toUpperCase()));
+    const next = { packages: packages.join("\n"), bulky: bulky.join("\n") };
+    if (next.packages === parcelBacklog.packages && next.bulky === parcelBacklog.bulky) return;
+
+    const previous = { ...visibleBacklog };
+    parcelBacklog = next;
+    parcelBacklogKeys = new Set([...commonKeys, ...bulky.map(code => code.toUpperCase())]);
+    refreshPlanningBacklog();
+    if (previous.packages !== visibleBacklog.packages || previous.bulky !== visibleBacklog.bulky) {
+        notifyPlanningState({ type: "backlog-updated", source: "parcel", sessionChanged: false });
+    }
+}
+
 function updatePlanningBacklogField(
     field,
     value,
@@ -806,18 +843,30 @@ function updatePlanningBacklogField(
         );
 
     if (
-        planningState.backlog[field] ===
+        visibleBacklog[field] ===
         normalizedValue
     ) {
         return true;
     }
 
-    planningState.backlog[field] =
-        normalizedValue;
+    const previousManual = planningState.backlog[field];
+    let manualText = normalizedValue;
+    if (parcelBacklogKeys.size > 0) {
+        const previousManualCodes = parsePlanningBacklogCodes(previousManual);
+        const visibleManualCodes = previousManualCodes.filter(code => !isParcelBacklogCode(code));
+        const enteredManualCodes = parsePlanningBacklogCodes(normalizedValue).filter(code => !isParcelBacklogCode(code));
+        const hiddenManualCodes = previousManualCodes.filter(isParcelBacklogCode);
+        manualText = enteredManualCodes.join("\n") === visibleManualCodes.join("\n")
+            ? previousManual
+            : [...enteredManualCodes, ...hiddenManualCodes].join("\n");
+    }
+    planningState.backlog[field] = manualText;
+    visibleBacklog[field] = normalizedValue;
 
     notifyPlanningState({
         type: "backlog-updated",
         field,
+        sessionChanged: previousManual !== manualText,
     });
 
     return true;
@@ -886,6 +935,7 @@ function resetPlanningReport() {
     );
 
     planningState.collectionPoolExclusions = { ...EMPTY_COLLECTION_POOL_EXCLUSIONS };
+    refreshPlanningBacklog();
 
     planningState.lhs = [];
 
@@ -1039,6 +1089,7 @@ function restorePlanningState(
         planningState.collectionPoolExclusions[field] =
             normalizeTextValue(sessionState.collectionPoolExclusions?.[field]);
     }
+    refreshPlanningBacklog();
 
     nextPlanningLhId = 1;
     nextPlanningToId = 1;
@@ -1076,6 +1127,7 @@ export {
     ensureMinimumPlanningLhs,
     addPlanningLh,
     addPlanningTo,
+    getPlanningSessionState,
     getPlanningState,
     removePlanningLh,
     removePlanningTo,
@@ -1085,6 +1137,7 @@ export {
     updatePlanningCollectionPoolExclusion,
     updatePlanningCollectionPoolField,
     updatePlanningBacklogField,
+    updatePlanningParcelBacklog,
     updatePlanningGeneralField,
     updatePlanningLh,
     updatePlanningTo,

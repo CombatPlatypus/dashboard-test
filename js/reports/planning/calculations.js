@@ -2,6 +2,7 @@ import {
     DEFAULT_PLANNING_AVERAGE_SPR,
     MINIMUM_PLANNING_LHS,
 } from "./state.js";
+import { parsePlanningBacklogCodes } from "./backlog.js";
 
 function hasPlanningLhListChanged(change) {
     return !change || [
@@ -20,6 +21,10 @@ function hasPlanningExportInputChanged(change) {
     return hasPlanningVolumeChanged(change) || change.type === "vehicle-count-updated" ||
         change.type === "general-field-updated" ||
         (change.type === "lh-updated" && ["code", "origin"].includes(change.field));
+}
+
+function hasPlanningCollectionPoolExclusionChange({ type }) {
+    return ["collection-pool-exclusion-updated", "planning-reset", "planning-session-imported"].includes(type);
 }
 
 /* RETORNA OS LHS EXIBIDOS NA PRÉVIA */
@@ -147,48 +152,8 @@ function getPlanningPoolQuantity(
     return quantity;
 }
 
-/* NORMALIZA OS CÓDIGOS COLADOS NO BACKLOG */
-
-function parsePlanningBacklogCodes(value) {
-    const receivedCodes =
-        String(
-            value ?? "",
-        )
-        .split(/[\s,;]+/)
-        .map(
-            function (code) {
-                return code.trim();
-            },
-        )
-        .filter(Boolean);
-
-    const uniqueCodes = [];
-    const seenCodes = new Set();
-
-    receivedCodes.forEach(
-        function (code) {
-            const comparisonCode =
-                code.toUpperCase();
-
-            if (
-                seenCodes.has(
-                    comparisonCode,
-                )
-            ) {
-                return;
-            }
-
-            seenCodes.add(
-                comparisonCode,
-            );
-
-            uniqueCodes.push(
-                code,
-            );
-        },
-    );
-
-    return uniqueCodes;
+function getPlanningCollectionPoolExcludedCodes(exclusions) {
+    return new Set(Object.values(exclusions).flatMap(parsePlanningBacklogCodes).map(code => code.toUpperCase()));
 }
 
 /* RETORNA OS CÓDIGOS DE UM TIPO DE BACKLOG */
@@ -400,8 +365,10 @@ export {
     getPlanningLhSegregatedQuantity,
     getPlanningBacklogCodes,
     getPlanningBacklogTotal,
+    getPlanningCollectionPoolExcludedCodes,
     getPlanningPoolQuantity,
     getPlanningPreviewLhs,
+    hasPlanningCollectionPoolExclusionChange,
     hasPlanningExportInputChanged,
     hasPlanningLhListChanged,
     hasPlanningToInformation,

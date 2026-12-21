@@ -12,7 +12,9 @@ Ao recarregar a aba, o dashboard restaura os dados gravados e o Relatório Final
 
 As bases importadas em [Análises](../Painel%20An%C3%A1lises/README.md) e [Filtragem](../Painel%20Filtragem/README.md) também são guardadas na aba em chaves próprias.
 
-O texto das listas **Avarias e Análise** e **Comercial Segregado** fica em `planning.collectionPoolExclusions`. A edição grava a parte de Planejamento. Sessões anteriores carregam os campos vazios. O download usa também as linhas restauradas da parte `parcel`. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Teste de sessão](../../tests/report-session-autosave.test.mjs)
+O texto das listas **Avarias e Análise** e **Comercial Segregado** fica em `planning.collectionPoolExclusions`. A edição grava a parte de Planejamento. Sessões anteriores carregam os campos vazios. As tabelas de pacotes do Parcel Sweeper e o download da Collection Pool aplicam essas exclusões às linhas da parte `parcel`. Na restauração conjunta, as tabelas são atualizadas em lote com os dados dos dois relatórios. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Teste de sessão](../../tests/report-session-autosave.test.mjs)
+
+O texto manual do Backlog fica em `planning.backlog`. O preenchimento automático é reconstruído a partir das tabelas do Parcel Sweeper com o filtro e a classificação restaurados. [Backlog do Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento)
 
 O [Ranking Mensal de Colaboradores](../Painel%20Relat%C3%B3rios/ranking-de-colaboradores.md) grava o acumulado de Recebimento, Erros de Etiquetagem e Rotas Conferidas na parte `overall-analysis` quando ele muda ou é descartado. A Expedição guarda a quantidade acumulada em `employeeRanking`, e o acumulado de Processamento fica em `processingRanking`. Sessões anteriores com campos de duração continuam legíveis e o ranking usa somente `routesChecked`. A prévia recupera os dados atuais das partes de Processamento e Expedição e os recortes mensais da parte de Avarias e Perdas.
 
