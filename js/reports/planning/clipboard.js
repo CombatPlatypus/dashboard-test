@@ -28,8 +28,6 @@ const heading = { ...blank, background: "#262626", fontSize: 11, border: true };
 const segregationHeading = { ...heading, fontSize: 12 };
 const data = { ...blank, border: true };
 const stripedData = { ...data, background: "#1b1b1b" };
-const summaryLabel = { ...data, textAlign: "left" };
-const stripedSummaryLabel = { ...stripedData, textAlign: "left" };
 const estimatedVolume = { ...data, fontSize: 19 };
 const gap = { ...blank, borderColor: "#101010", borderSides: ["left", "right"] };
 const blankSummary = { ...blank, border: true, borderColor: "#101010" };
@@ -90,7 +88,16 @@ function formulaCell(value, style, textFormula, column, row, span = 1, rowSpan =
 }
 
 function dataStyle(row) {
-    return row % 2 === 0 ? stripedData : data;
+    const inSegregationBlock = row > scheduledEnd && row <= segregatedEnd;
+    const striped = inSegregationBlock ? row % 2 === 1 : row % 2 === 0;
+    return striped ? stripedData : data;
+}
+
+function backlogStyle(row) {
+    // O modelo usa fundos fixos nas últimas linhas do backlog.
+    if (row >= 5988 && row <= 5995) return data;
+    if (row === 5997) return stripedData;
+    return dataStyle(row);
 }
 
 function recordCells(record, row) {
@@ -100,7 +107,11 @@ function recordCells(record, row) {
             return value == null || value === "" ? "—" : value;
         })
         : ["", "", ""];
-    return cells(values, dataStyle(row));
+    const style = row >= 5979 ? stripedData : dataStyle(row);
+    if (row >= segregatedStart && row <= segregatedEnd) {
+        return [cell(values[0], data), ...cells(values.slice(1), style)];
+    }
+    return cells(values, style);
 }
 
 function createPlanningSummaryRows(lhs, segregatedLhs, packages, bulky) {
@@ -124,9 +135,10 @@ function createPlanningSummaryRows(lhs, segregatedLhs, packages, bulky) {
     ]);
     for (const [index, [name, value, formula]] of metrics.entries()) {
         const row = 6 + index;
+        const style = index % 2 === 0 ? data : stripedData;
         rows.set(row, [
-            cell(name, row % 2 === 0 ? summaryLabel : stripedSummaryLabel, 2),
-            formulaCell(value, dataStyle(row), formula, "L", row),
+            cell(name, { ...style, textAlign: "left" }, 2),
+            formulaCell(value, style, formula, "L", row),
         ]);
     }
     return rows;
@@ -178,7 +190,7 @@ function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bu
     ]);
     for (let row = 5; row <= lastUsedRow; row += 1) {
         const backlogIndex = row - backlogStart;
-        const backlog = backlogHeadings.get(row) ?? cells([packages[backlogIndex], bulky[backlogIndex]], dataStyle(row));
+        const backlog = backlogHeadings.get(row) ?? cells([packages[backlogIndex], bulky[backlogIndex]], backlogStyle(row));
         const leftSeparator = row === 5 ? cell("", separatorTop, 1, lastUsedRow - 4) : null;
         const separatorStyle = row === 5 ? separatorTop : row === lastDataRow ? separatorBottom : blank;
         const rightSeparator = cell("", separatorStyle);

@@ -41,3 +41,9 @@ Os 315 testes Node passaram. A comparação da cópia completa com a aba **Model
 A cópia do Planejamento leva as seis fórmulas de `L6:L10` e `J13` no HTML e no texto tabulado. A prévia inclui o volume segregado no Volume Estimado, conforme a soma de `L7:L10`. A última linha de dados passou a ser a 6000, com 5.960 TOs e 5.994 BRs por coluna de backlog. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento)
 
 A comparação da cópia completa com a nova aba **Modelo** confirmou as seis fórmulas e as 5.992 mesclagens em `C2:L6000`. No Edge, o teste do botão capturou o HTML e o texto tabulado e confirmou a atualização do volume e do SPR após editar uma TO e alterar a segregação de um LH. Os 316 testes Node passaram. [Testes da cópia](../../tests/report-summary-copy.test.mjs) · [Testes dos cálculos](../../tests/planning-backlog.test.mjs)
+
+## 2026-12-26 · Cores da cópia do Planejamento
+
+O HTML da cópia passou a usar o mesmo tom no rótulo e no valor de cada linha do resumo em `J6:L10`. As listas de segregação e de backlog seguem os fundos da aba **Modelo**, incluindo a parte final das listas. [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento)
+
+A comparação do HTML completo com a planilha de 2027 confirmou os fundos das 42.000 células emitidas, as seis fórmulas e as 5.992 mesclagens. Os 316 testes Node passaram. [Testes da cópia](../../tests/report-summary-copy.test.mjs)

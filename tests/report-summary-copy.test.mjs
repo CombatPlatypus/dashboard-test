@@ -17,6 +17,11 @@ import { resetReverseReport, restoreReverseState, upsertReverseTransfer } from "
 const require = createRequire(import.meta.url);
 const XLSX = require("../js/libraries/xlsx.full.min.js");
 const matrix = payload => payload.text.split("\n").map(row => row.split("\t"));
+function planningRowColors(html) {
+    return [...html.matchAll(/<tr [^>]*>(.*?)<\/tr>/g)].map(([, row]) =>
+        [...row.matchAll(/background-color:(#[0-9a-f]{6})/gi)].map(([, color]) => color));
+}
+
 const routes = [{
     code: "AT1", status: "Validated", initialOrders: 1250, finalOrders: 1000, missortedOrders: 50,
     validationOperator: "Ana", validationStartTime: "2026-10-23 08:00:00",
@@ -124,6 +129,15 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
     assert.equal(sheet.B6.v, "São Bernardo & Hub");
     assert.equal(sheet.C41.v, 0);
     assert.deepEqual(["J5", "J6", "J7", "J8", "J9", "H12"].map(key => sheet[key].v), [2, 3286, 520, 2, 1, 3809]);
+    const colors = planningRowColors(payload.html);
+    assert.deepEqual(colors.slice(4, 9).map(row => row.slice(-2)), [
+        ["#101010", "#101010"],
+        ["#1b1b1b", "#1b1b1b"],
+        ["#101010", "#101010"],
+        ["#1b1b1b", "#1b1b1b"],
+        ["#101010", "#101010"],
+    ]);
+    assert.deepEqual(colors[25 - 2].slice(0, 5), ["#101010", "#1b1b1b", "#1b1b1b", "#1b1b1b", "#1b1b1b"]);
     assert.deepEqual([...payload.html.matchAll(/data-sheets-formula="([^"]+)"/g)].map(([, formula]) => formula), [
         "=COUNTUNIQUE(R[1]C[-9]:R[15]C[-9])",
         "=SUM(RC[-7]:R[14]C[-7])",
@@ -204,6 +218,9 @@ test("planejamento preenche as últimas células permitidas e informa quando as 
     assert.equal(rows[21 - 2][0], "LH15");
     assert.equal(rows[38 - 2][0], "LH15");
     assert.deepEqual(rows.at(-1), ["TO5960", "LH1", "1", "", "BRN5994", "BRV5994", "", "", "", ""]);
+    const colors = planningRowColors(payload.html);
+    assert.deepEqual(colors[5988 - 2].slice(0, 5), ["#1b1b1b", "#1b1b1b", "#1b1b1b", "#101010", "#101010"]);
+    assert.deepEqual(colors[5997 - 2].slice(0, 5), Array(5).fill("#1b1b1b"));
 
     for (const [overflow, error] of [
         [{ ...state, lhs: [...state.lhs, state.lhs.at(-1)] }, /15 LHs programados/],

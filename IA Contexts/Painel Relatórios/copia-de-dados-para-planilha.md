@@ -84,3 +84,5 @@ O título **Volume Estimado** ocupa `J12:L12`. O volume segregado usa o total da
 A cópia usa o conteúdo atual dos campos de backlog, incluindo os BRs preenchidos a partir das tabelas do Parcel Sweeper. [Backlog do Planejamento](README.md#planejamento)
 
 O HTML reproduz as bordas da grade e dos títulos mesclados. A fonte Open Sans usa 20 pt no título, 19 pt no volume estimado, 12 pt nos títulos das seções e nos cabeçalhos de segregação, 11 pt nos demais cabeçalhos e 10 pt nos dados e rótulos do resumo. Os rótulos ficam à esquerda e os dados são centralizados verticalmente. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+No resumo, o rótulo em J:K e o valor em L usam o mesmo fundo por linha. As linhas 6, 8 e 10 usam `#101010` e as linhas 7 e 9 usam `#1B1B1B`. Na lista de LHs a segregar, a coluna C usa `#101010` e as colunas D:E alternam a partir da linha 24. O backlog acompanha a alternância do modelo nas linhas 22 a 38. O fim das listas usa os fundos definidos na planilha, com `#1B1B1B` em `C5979:E6000` e `#101010` em `G5988:H5995`. [Formatação da cópia](../../js/reports/planning/clipboard.js)
