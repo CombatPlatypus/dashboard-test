@@ -1,19 +1,18 @@
 import {
-    calculatePlanningAverageSpr,
-    calculatePlanningEstimatedVolume,
     canExportPlanningReport,
     getPlanningBacklogCodes,
     getPlanningLhQuantity,
     getPlanningLhSegregatedQuantity,
-    getPlanningPoolQuantity,
     hasPlanningToInformation,
 } from "./calculations.js";
 
-const modelLastRow = 6000;
+const lastDataRow = 6000;
 const backlogStart = 7;
 const scheduledStart = 7;
-const segregatedStart = 29;
-const tosStart = 51;
+const scheduledEnd = 21;
+const segregatedStart = 24;
+const segregatedEnd = 38;
+const tosStart = 41;
 const columnWidths = [252, 302, 101, 21, 181, 181, 21, 101, 101, 101];
 const dateFormat = new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo",
@@ -31,6 +30,7 @@ const data = { ...blank, border: true };
 const stripedData = { ...data, background: "#1b1b1b" };
 const summaryLabel = { ...data, textAlign: "left" };
 const stripedSummaryLabel = { ...stripedData, textAlign: "left" };
+const estimatedVolume = { ...data, fontSize: 19 };
 const gap = { ...blank, borderColor: "#101010", borderSides: ["left", "right"] };
 const blankSummary = { ...blank, border: true, borderColor: "#101010" };
 const separatorTop = { ...blank, borderColor: "#101010", borderSides: ["top"] };
@@ -56,11 +56,11 @@ function getPlanningClipboardData(state) {
     const packages = getPlanningBacklogCodes(state, "packages");
     const bulky = getPlanningBacklogCodes(state, "bulky");
     const overflow = [
-        [lhs, 20, "LHs programados"],
-        [segregated, 20, "LHs a segregar"],
-        [tos, modelLastRow - tosStart + 1, "TOs para segregar"],
-        [packages, modelLastRow - backlogStart + 1, "pacotes normais no backlog"],
-        [bulky, modelLastRow - backlogStart + 1, "pacotes volumosos no backlog"],
+        [lhs, scheduledEnd - scheduledStart + 1, "LHs programados"],
+        [segregated, segregatedEnd - segregatedStart + 1, "LHs a segregar"],
+        [tos, lastDataRow - tosStart + 1, "TOs para segregar"],
+        [packages, lastDataRow - backlogStart + 1, "pacotes normais no backlog"],
+        [bulky, lastDataRow - backlogStart + 1, "pacotes volumosos no backlog"],
     ].find(([records, limit]) => records.length > limit);
     if (overflow) {
         const [records, limit, label] = overflow;
@@ -77,53 +77,64 @@ function cells(values, style) {
     return values.map(value => cell(value, style));
 }
 
+// O HTML do Google Sheets usa referências relativas R1C1. O texto tabulado usa A1.
+function formulaCell(value, style, textFormula, column, row, span = 1, rowSpan = 1) {
+    const formula = textFormula.replace(/([A-Z])(\d+)/g, (_, letter, number) => {
+        const rowOffset = Number(number) - row;
+        const columnOffset = letter.charCodeAt(0) - column.charCodeAt(0);
+        const relativeRow = rowOffset ? `R[${rowOffset}]` : "R";
+        const relativeColumn = columnOffset ? `C[${columnOffset}]` : "C";
+        return relativeRow + relativeColumn;
+    });
+    return { ...cell(value, style, span, rowSpan), formula, textFormula };
+}
+
 function dataStyle(row) {
     return row % 2 === 0 ? stripedData : data;
 }
 
 function recordCells(record, row) {
     const values = record
-        ? record.map(value => value == null || value === "" ? "—" : value)
+        ? record.map((value, index) => {
+            if (index === 0 && row <= scheduledEnd && !value?.trim()) return "";
+            return value == null || value === "" ? "—" : value;
+        })
         : ["", "", ""];
     return cells(values, dataStyle(row));
 }
 
-function createPlanningSummaryRows(state, lhs) {
-    const sections = [
-        [5, "Resumo do Planejamento", [
-            ["Volume Estimado", calculatePlanningEstimatedVolume(state)],
-            ["SPR Médio", calculatePlanningAverageSpr(state)],
-            ["Cap do Dia", state.dailyCapacity],
-        ]],
-        [10, "Valores da Collection Pool", [
-            ["Qtd Backlog Pacotes", getPlanningPoolQuantity(state, "backlogPackages")],
-            ["Qtd Backlog Volumosos", getPlanningPoolQuantity(state, "backlogBulky")],
-            ["Qtd dentro dos LHs", getPlanningLhQuantity(lhs)],
-        ]],
-        [15, "Operações na Collection Pool", [
-            ["Qtd Pacotes Inseridos", getPlanningPoolQuantity(state, "added")],
-            ["Qtd Pacotes Retirados", getPlanningPoolQuantity(state, "removed")],
-            ["Qtd Pacotes com Erros", getPlanningPoolQuantity(state, "errors")],
-        ]],
+function createPlanningSummaryRows(lhs, segregatedLhs, packages, bulky) {
+    const lhCodes = new Set(lhs.map(lh => lh.code?.trim().toUpperCase()).filter(Boolean));
+    const segregatedVolume = getPlanningLhQuantity(segregatedLhs);
+    const metrics = [
+        ["Qtd de LHs", lhCodes.size, `=COUNTUNIQUE(C${scheduledStart}:C${scheduledEnd})`],
+        ["Volume nos LHs", getPlanningLhQuantity(lhs), `=SUM(E${scheduledStart}:E${scheduledEnd})`],
+        ["Volume Segregado", segregatedVolume, `=SUM(E${segregatedStart}:E${segregatedEnd})`],
+        ["Qtd Backlog Pacotes", packages.length, `=COUNTUNIQUE(G${backlogStart}:G${lastDataRow + 1})`],
+        ["Qtd Backlog Volumosos", bulky.length, `=COUNTUNIQUE(H${backlogStart}:H${lastDataRow + 1})`],
     ];
-    const rows = new Map();
-    for (const [start, label, metrics] of sections) {
-        rows.set(start, [cell(label, section, 3)]);
-        for (const [index, [name, value]] of metrics.entries()) {
-            const striped = index % 2 !== 0;
-            rows.set(start + index + 1, [
-                cell(name, striped ? stripedSummaryLabel : summaryLabel, 2),
-                cell(value, striped ? stripedData : data),
-            ]);
-        }
-        rows.set(start + metrics.length + 1, [cell("", gap, 3)]);
+    const estimated = metrics.slice(1).reduce((total, [, value]) => total + value, 0);
+    const rows = new Map([
+        [5, [cell("Resumo do Planejamento", section, 3)]],
+        [11, [cell("", gap, 3)]],
+        [12, [cell("Volume Estimado", section, 3)]],
+        [13, [formulaCell(estimated, estimatedVolume, "=SUM(L7:L10)", "J", 13, 3, 2)]],
+        [14, [null, null, null]],
+        [15, [cell("", gap, 3)]],
+    ]);
+    for (const [index, [name, value, formula]] of metrics.entries()) {
+        const row = 6 + index;
+        rows.set(row, [
+            cell(name, row % 2 === 0 ? summaryLabel : stripedSummaryLabel, 2),
+            formulaCell(value, dataStyle(row), formula, "L", row),
+        ]);
     }
     return rows;
 }
 
 function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bulky }, { shift, now }) {
     const lastUsedRow = Math.max(
-        18,
+        14,
         scheduledStart + lhs.length - 1,
         segregated.length > 0 ? segregatedStart + segregated.length - 1 : 0,
         tos.length > 0 ? tosStart + tos.length - 1 : 0,
@@ -132,15 +143,18 @@ function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bu
     const left = new Map([
         [5, [cell("LHs Programados", section, 3)]],
         [6, cells(["LHs Programados", "Origem", "QTD"], heading)],
-        [27, [cell("", gap, 3)]],
-        [28, cells(["LHs a Segregar", "Origem", "QTD"], segregationHeading)],
-        [49, [cell("", gap, 3)]],
-        [50, cells(["TOs para Segregar", "LH", "QTD"], segregationHeading)],
+        [22, [cell("", gap, 3)]],
+        [23, cells(["LHs a Segregar", "Origem", "QTD"], segregationHeading)],
+        [39, [cell("", gap, 3)]],
+        [40, cells(["TOs para Segregar", "LH", "QTD"], segregationHeading)],
     ]);
+    const segregatedLhs = segregated.map(lh => ({
+        code: lh.code, origin: lh.origin, quantity: getPlanningLhSegregatedQuantity(lh),
+    }));
     const recordSections = [
-        [scheduledStart, 26, lhs.map(lh => [lh.code, lh.origin, lh.quantity])],
-        [segregatedStart, 48, segregated.map(lh => [lh.code, lh.origin, getPlanningLhSegregatedQuantity(lh)])],
-        [tosStart, modelLastRow, tos],
+        [scheduledStart, scheduledEnd, lhs.map(lh => [lh.code, lh.origin, lh.quantity])],
+        [segregatedStart, segregatedEnd, segregatedLhs.map(lh => [lh.code, lh.origin, lh.quantity])],
+        [tosStart, lastDataRow, tos],
     ];
     for (const [start, end, records] of recordSections) {
         const lastSectionRow = Math.min(end, lastUsedRow);
@@ -155,8 +169,9 @@ function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bu
         Array(columnWidths.length).fill(null),
         [...cells(["", "", "", ""], blank), cell("", blank, 2), ...cells(["", "", "", ""], blank)],
     ];
-    const summary = createPlanningSummaryRows(state, lhs);
+    const summary = createPlanningSummaryRows(lhs, segregatedLhs, packages, bulky);
     const emptySummary = [cell("", blankSummary, 3)];
+    const unmergedSummary = cells(["", "", ""], blankSummary);
     const backlogHeadings = new Map([
         [5, [cell("Backlog Adicionado", section, 2)]],
         [6, cells(["Pacotes Normais", "Pacotes Volumosos"], heading)],
@@ -164,10 +179,11 @@ function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bu
     for (let row = 5; row <= lastUsedRow; row += 1) {
         const backlogIndex = row - backlogStart;
         const backlog = backlogHeadings.get(row) ?? cells([packages[backlogIndex], bulky[backlogIndex]], dataStyle(row));
-        // As faixas F e I são separadores vazios dentro das linhas copiadas.
-        const separatorStyle = row === 5 ? separatorTop : row === modelLastRow ? separatorBottom : blank;
-        const separator = cell("", separatorStyle);
-        rows.push([...left.get(row), separator, ...backlog, separator, ...(summary.get(row) ?? emptySummary)]);
+        const leftSeparator = row === 5 ? cell("", separatorTop, 1, lastUsedRow - 4) : null;
+        const separatorStyle = row === 5 ? separatorTop : row === lastDataRow ? separatorBottom : blank;
+        const rightSeparator = cell("", separatorStyle);
+        const summaryCells = row >= 5988 && row <= 5997 ? unmergedSummary : summary.get(row) ?? emptySummary;
+        rows.push([...left.get(row), leftSeparator, ...backlog, rightSeparator, ...summaryCells]);
     }
     return rows;
 }

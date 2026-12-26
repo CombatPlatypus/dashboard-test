@@ -29,3 +29,15 @@ Os 313 testes Node passaram. No Edge, os campos e os indicadores acompanharam a 
 Inserir um BR em **Pacotes** ou **Volumosos** no Backlog do Planejamento habilita o download de `add-collection-pool.xlsx`. A coluna `SPX TN` inclui os BRs manuais elegíveis e os recebidos do Parcel Sweeper. As exclusões da Collection Pool se aplicam às duas fontes. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Salvamento de sessão](../Menu%20Principal/salvamento-de-sessao.md#salvamento-automático-na-aba)
 
 Os 314 testes Node passaram. O teste do XLSX verificou a geração com BRs manuais, a combinação com o Parcel e a reativação após restaurar a sessão. [Teste do XLSX](../../tests/parcel-sweeper-export.test.mjs)
+
+## 2026-12-25 · Modelo de Planejamento de 2027
+
+A cópia de Planejamento passou a seguir a aba **Modelo** de 2027. As listas de LHs programados e a segregar comportam 15 linhas cada. As TOs começam na linha 41 e o backlog termina na linha 5990. O novo resumo reúne os volumes e as quantidades em `J5:L14`, com o volume estimado em `J13:L14`. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento)
+
+Os 315 testes Node passaram. A comparação da cópia completa com a aba **Modelo** confirmou as 5.992 mesclagens de `C2:L5990`. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+## 2026-12-26 · Fórmulas do Modelo de Planejamento de 2027
+
+A cópia do Planejamento leva as seis fórmulas de `L6:L10` e `J13` no HTML e no texto tabulado. A prévia inclui o volume segregado no Volume Estimado, conforme a soma de `L7:L10`. A última linha de dados passou a ser a 6000, com 5.960 TOs e 5.994 BRs por coluna de backlog. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento)
+
+A comparação da cópia completa com a nova aba **Modelo** confirmou as seis fórmulas e as 5.992 mesclagens em `C2:L6000`. No Edge, o teste do botão capturou o HTML e o texto tabulado e confirmou a atualização do volume e do SPR após editar uma TO e alterar a segregação de um LH. Os 316 testes Node passaram. [Testes da cópia](../../tests/report-summary-copy.test.mjs) · [Testes dos cálculos](../../tests/planning-backlog.test.mjs)

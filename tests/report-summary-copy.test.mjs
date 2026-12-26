@@ -91,52 +91,76 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
     assert.equal(payload.sheet, "Modelo");
     assert.equal(payload.hasData, true);
     const rows = matrix(payload);
-    assert.equal(rows.length, 51);
+    assert.equal(rows.length, 41);
     assert.ok(rows.every(row => row.length === 10));
     for (const [row, values] of [
         [2, ["PLANEJAMENTO LM HUB SP 63 - AM 19/11 23:07", "", "", "", "", "", "", "", "", ""]],
         [5, ["LHs Programados", "", "", "", "Backlog Adicionado", "", "", "Resumo do Planejamento", "", ""]],
-        [6, ["LHs Programados", "Origem", "QTD", "", "Pacotes Normais", "Pacotes Volumosos", "", "Volume Estimado", "", "3289"]],
-        [7, ["LtA", "São Bernardo & Hub", "2786", "", "br001", "BR003", "", "SPR Médio", "", "95"]],
-        [8, ["LtB", "Guarulhos", "500", "", "BR002", "", "", "Cap do Dia", "", "20000"]],
-        [10, ["", "", "", "", "", "", "", "Valores da Collection Pool", "", ""]],
-        [11, ["", "", "", "", "", "", "", "Qtd Backlog Pacotes", "", "2"]],
-        [12, ["", "", "", "", "", "", "", "Qtd Backlog Volumosos", "", "1"]],
-        [13, ["", "", "", "", "", "", "", "Qtd dentro dos LHs", "", "3286"]],
-        [15, ["", "", "", "", "", "", "", "Operações na Collection Pool", "", ""]],
-        [16, ["", "", "", "", "", "", "", "Qtd Pacotes Inseridos", "", "3"]],
-        [17, ["", "", "", "", "", "", "", "Qtd Pacotes Retirados", "", "2"]],
-        [18, ["", "", "", "", "", "", "", "Qtd Pacotes com Erros", "", "0"]],
-        [28, ["LHs a Segregar", "Origem", "QTD", "", "", "", "", "", "", ""]],
-        [29, ["LtA", "São Bernardo & Hub", "20", "", "", "", "", "", "", ""]],
-        [30, ["LtB", "Guarulhos", "500", "", "", "", "", "", "", ""]],
-        [50, ["TOs para Segregar", "LH", "QTD", "", "", "", "", "", "", ""]],
-        [51, ["To-A", "LtA", "20", "", "", "", "", "", "", ""]],
-        [52, ["To-B", "LtA", "0", "", "", "", "", "", "", ""]],
+        [6, ["LHs Programados", "Origem", "QTD", "", "Pacotes Normais", "Pacotes Volumosos", "", "Qtd de LHs", "", "=COUNTUNIQUE(C7:C21)"]],
+        [7, ["LtA", "São Bernardo & Hub", "2786", "", "br001", "BR003", "", "Volume nos LHs", "", "=SUM(E7:E21)"]],
+        [8, ["LtB", "Guarulhos", "500", "", "BR002", "", "", "Volume Segregado", "", "=SUM(E24:E38)"]],
+        [9, ["", "", "", "", "", "", "", "Qtd Backlog Pacotes", "", "=COUNTUNIQUE(G7:G6001)"]],
+        [10, ["", "", "", "", "", "", "", "Qtd Backlog Volumosos", "", "=COUNTUNIQUE(H7:H6001)"]],
+        [11, ["", "", "", "", "", "", "", "", "", ""]],
+        [12, ["", "", "", "", "", "", "", "Volume Estimado", "", ""]],
+        [13, ["", "", "", "", "", "", "", "=SUM(L7:L10)", "", ""]],
+        [14, ["", "", "", "", "", "", "", "", "", ""]],
+        [23, ["LHs a Segregar", "Origem", "QTD", "", "", "", "", "", "", ""]],
+        [24, ["LtA", "São Bernardo & Hub", "20", "", "", "", "", "", "", ""]],
+        [25, ["LtB", "Guarulhos", "500", "", "", "", "", "", "", ""]],
+        [40, ["TOs para Segregar", "LH", "QTD", "", "", "", "", "", "", ""]],
+        [41, ["To-A", "LtA", "20", "", "", "", "", "", "", ""]],
+        [42, ["To-B", "LtA", "0", "", "", "", "", "", "", ""]],
     ]) assert.deepEqual(rows[row - 2], values, `Linha ${row}`);
 
     const sheet = XLSX.read(payload.html, { type: "string" }).Sheets.Sheet1;
     const merges = sheet["!merges"].map(XLSX.utils.encode_range);
-    assert.deepEqual(merges.slice(0, 18), [
-        "A1:J2", "E3:F3", "A4:C4", "E4:F4", "H4:J4", "H5:I5", "H6:I6", "H7:I7", "H8:J8", "H9:J9",
-        "H10:I10", "H11:I11", "H12:I12", "H13:J13", "H14:J14", "H15:I15", "H16:I16", "H17:I17",
+    assert.deepEqual(merges.slice(0, 14), [
+        "A1:J2", "E3:F3", "A4:C4", "D4:D41", "E4:F4", "H4:J4", "H5:I5", "H6:I6", "H7:I7", "H8:I8",
+        "H9:I9", "H10:J10", "H11:J11", "H12:J13",
     ]);
-    assert.deepEqual(merges.filter(merge => merge.startsWith("A")), ["A1:J2", "A4:C4", "A26:C26", "A48:C48"]);
-    assert.equal(merges.at(-1), "H51:J51");
+    assert.deepEqual(merges.filter(merge => merge.startsWith("A")), ["A1:J2", "A4:C4", "A21:C21", "A38:C38"]);
+    assert.equal(merges.at(-1), "H41:J41");
     assert.equal(sheet.B6.v, "São Bernardo & Hub");
-    assert.equal(sheet.C51.v, 0);
+    assert.equal(sheet.C41.v, 0);
+    assert.deepEqual(["J5", "J6", "J7", "J8", "J9", "H12"].map(key => sheet[key].v), [2, 3286, 520, 2, 1, 3809]);
+    assert.deepEqual([...payload.html.matchAll(/data-sheets-formula="([^"]+)"/g)].map(([, formula]) => formula), [
+        "=COUNTUNIQUE(R[1]C[-9]:R[15]C[-9])",
+        "=SUM(RC[-7]:R[14]C[-7])",
+        "=SUM(R[16]C[-7]:R[30]C[-7])",
+        "=COUNTUNIQUE(R[-2]C[-5]:R[5992]C[-5])",
+        "=COUNTUNIQUE(R[-3]C[-4]:R[5991]C[-4])",
+        "=SUM(R[-6]C[2]:R[-3]C[2])",
+    ]);
+    assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>3809<\/td>/);
     assert.match(payload.html, /<td rowspan="2" colspan="10" [^>]+font-size:20pt;font-weight:bold;[^>]+border:1px solid #626262[^>]+>PLANEJAMENTO LM HUB SP 63 - AM 19\/11 23:07<\/td>/);
     assert.match(payload.html, /<td rowspan="1" colspan="3" [^>]+font-size:12pt;[^>]+border:1px solid #626262[^>]+>Resumo do Planejamento<\/td>/);
     assert.match(payload.html, /<td[^>]+background-color:#262626;[^>]+font-size:11pt;[^>]+border:1px solid #626262[^>]+>Origem<\/td>/);
     assert.match(payload.html, /<td[^>]+background-color:#262626;[^>]+font-size:12pt;[^>]+border:1px solid #626262[^>]+>TOs para Segregar<\/td>/);
-    assert.match(payload.html, /<td rowspan="1" colspan="2" [^>]+font-size:10pt;[^>]+text-align:left;vertical-align:middle;[^>]+border:1px solid #626262[^>]+>Cap do Dia<\/td>/);
+    assert.match(payload.html, /<td rowspan="1" colspan="2" [^>]+font-size:10pt;[^>]+text-align:left;vertical-align:middle;[^>]+border:1px solid #626262[^>]+>Qtd de LHs<\/td>/);
     assert.match(payload.html, /<td[^>]+background-color:#1b1b1b;color:#e4e6eb;[^>]+font-size:10pt;[^>]+vertical-align:middle;[^>]+border:1px solid #626262[^>]+>To-B<\/td>/);
     assert.deepEqual([...payload.html.matchAll(/<col width="(\d+)"/g)].map(([, width]) => Number(width)),
         [252, 302, 101, 21, 181, 181, 21, 101, 101, 101]);
     assert.deepEqual([...payload.html.matchAll(/<tr style="height:(\d+)px"/g)].slice(0, 5).map(([, height]) => height),
         ["30", "30", "20", "30", "30"]);
-    assert.match(payload.html, /data-sheets-value="\{&quot;1&quot;:3,&quot;3&quot;:20000\}">20000<\/td>/);
+    assert.match(payload.html, /data-sheets-value="\{&quot;1&quot;:3,&quot;3&quot;:3809\}" data-sheets-formula="[^"]+">3809<\/td>/);
     assert.match(payload.html, /data-sheets-value="\{&quot;1&quot;:2,&quot;2&quot;:&quot;br001&quot;\}">br001<\/td>/);
+});
+
+test("o resumo conta LHs únicos e soma apenas quantidades numéricas de segregação", () => {
+    const state = createPlanningState();
+    state.lhs.splice(1, 0, { code: "", origin: "", quantity: null, tos: [] });
+    state.lhs.push({ code: "LtA", origin: "Teste", quantity: 0, tos: [] });
+    state.lhs[0].tos = [{ code: "To-A", quantity: null }];
+    const payload = createReportSummaryClipboard("planning", { planning: state });
+    const rows = matrix(payload);
+    const sheet = XLSX.read(payload.html, { type: "string" }).Sheets.Sheet1;
+    assert.equal(rows[8 - 2][0], "");
+    assert.equal(sheet.J5.v, 2);
+    assert.equal(sheet.J7.v, 500);
+    assert.equal(rows[24 - 2][2], "?");
+    assert.equal(rows[25 - 2][2], "500");
+    assert.equal(sheet.H12.v, 3789);
 });
 
 test("a cópia de planejamento termina na última linha usada por LHs, segregação ou backlog", () => {
@@ -149,13 +173,14 @@ test("a cópia de planejamento termina na última linha usada por LHs, segregaç
     const copy = () => createReportSummaryClipboard("planning", { planning: state });
 
     const scheduled = copy();
-    assert.equal(matrix(scheduled).length, 17);
-    assert.deepEqual(matrix(scheduled).at(-1), ["", "", "", "", "", "", "", "Qtd Pacotes com Erros", "", "0"]);
-    assert.equal((scheduled.html.match(/<tr\b/g) ?? []).length, 17);
+    assert.equal(matrix(scheduled).length, 13);
+    assert.deepEqual(matrix(scheduled).at(-1), Array(10).fill(""));
+    assert.equal(XLSX.read(scheduled.html, { type: "string" }).Sheets.Sheet1.J7.v, 0);
+    assert.equal((scheduled.html.match(/<tr\b/g) ?? []).length, 13);
 
     state.lhs[1].segregate = true;
     const segregated = matrix(copy());
-    assert.equal(segregated.length, 28);
+    assert.equal(segregated.length, 23);
     assert.deepEqual(segregated.at(-1), ["LtB", "Guarulhos", "500", "", "", "", "", "", "", ""]);
 
     state.backlog.bulky = Array.from({ length: 61 }, (_, index) => `BRV${index + 1}`).join("\n");
@@ -166,22 +191,23 @@ test("a cópia de planejamento termina na última linha usada por LHs, segregaç
 
 test("planejamento preenche as últimas células permitidas e informa quando as listas excedem o modelo", () => {
     const state = createPlanningState();
-    state.lhs = Array.from({ length: 20 }, (_, index) => ({
+    state.lhs = Array.from({ length: 15 }, (_, index) => ({
         ...state.lhs[0], code: `LH${index + 1}`, quantity: 6000, tos: [],
     }));
-    state.lhs[0].tos = Array.from({ length: 5950 }, (_, index) => ({ code: `TO${index + 1}`, quantity: 1 }));
+    state.lhs[0].tos = Array.from({ length: 5960 }, (_, index) => ({ code: `TO${index + 1}`, quantity: 1 }));
     state.backlog.packages = Array.from({ length: 5994 }, (_, index) => `BRN${index + 1}`).join("\n");
     state.backlog.bulky = Array.from({ length: 5994 }, (_, index) => `BRV${index + 1}`).join("\n");
     const payload = createReportSummaryClipboard("planning", { planning: state });
     const rows = matrix(payload);
     assert.equal(payload.copyError, "");
-    assert.equal(rows[26 - 2][0], "LH20");
-    assert.equal(rows[48 - 2][0], "LH20");
-    assert.deepEqual(rows.at(-1), ["TO5950", "LH1", "1", "", "BRN5994", "BRV5994", "", "", "", ""]);
+    assert.equal(rows.length, 5999);
+    assert.equal(rows[21 - 2][0], "LH15");
+    assert.equal(rows[38 - 2][0], "LH15");
+    assert.deepEqual(rows.at(-1), ["TO5960", "LH1", "1", "", "BRN5994", "BRV5994", "", "", "", ""]);
 
     for (const [overflow, error] of [
-        [{ ...state, lhs: [...state.lhs, state.lhs.at(-1)] }, /20 LHs programados/],
-        [{ ...state, lhs: [{ ...state.lhs[0], tos: [...state.lhs[0].tos, { code: "TO5951", quantity: 1 }] }] }, /5950 TOs/],
+        [{ ...state, lhs: [...state.lhs, state.lhs.at(-1)] }, /15 LHs programados/],
+        [{ ...state, lhs: [{ ...state.lhs[0], tos: [...state.lhs[0].tos, { code: "TO5961", quantity: 1 }] }] }, /5960 TOs/],
         [{ ...state, backlog: { ...state.backlog, packages: `${state.backlog.packages}\nBRN5995` } }, /5994 pacotes normais/],
         [{ ...state, backlog: { ...state.backlog, bulky: `${state.backlog.bulky}\nBRV5995` } }, /5994 pacotes volumosos/],
     ]) {

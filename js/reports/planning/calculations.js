@@ -11,14 +11,19 @@ function hasPlanningLhListChanged(change) {
     ].includes(change.type);
 }
 
-function hasPlanningVolumeChanged(change) {
+function hasPlanningVolumeChanged(change, state) {
+    if (change?.type === "to-added" || change?.type === "to-removed" ||
+        (change?.type === "to-updated" && change.field === "quantity")) {
+        const lh = state?.lhs.find(item => item.id === change.lhId);
+        return Boolean(lh?.segregate && lh.segregateTos);
+    }
     return hasPlanningLhListChanged(change) || change.type === "backlog-updated" ||
-        (change.type === "lh-updated" && change.field === "quantity") ||
+        (change.type === "lh-updated" && ["quantity", "segregate", "segregateTos"].includes(change.field)) ||
         (change.type === "collection-pool-updated" && ["backlogPackages", "backlogBulky"].includes(change.field));
 }
 
-function hasPlanningExportInputChanged(change) {
-    return hasPlanningVolumeChanged(change) || change.type === "vehicle-count-updated" ||
+function hasPlanningExportInputChanged(change, state) {
+    return hasPlanningVolumeChanged(change, state) || change.type === "vehicle-count-updated" ||
         change.type === "general-field-updated" ||
         (change.type === "lh-updated" && ["code", "origin"].includes(change.field));
 }
@@ -221,6 +226,12 @@ function calculatePlanningEstimatedVolume(
             state.lhs,
         );
 
+    const segregatedVolume = state.lhs.reduce((total, lh) => {
+        if (!lh.segregate) return total;
+        const quantity = getPlanningLhSegregatedQuantity(lh);
+        return total + (Number.isFinite(quantity) ? quantity : 0);
+    }, 0);
+
     const backlogPackages =
         getPlanningPoolQuantity(
             state,
@@ -235,6 +246,7 @@ function calculatePlanningEstimatedVolume(
 
     return (
         lhQuantity +
+        segregatedVolume +
         backlogPackages +
         backlogBulky
     );

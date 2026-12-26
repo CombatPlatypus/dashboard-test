@@ -66,8 +66,21 @@ O botão ao lado do título de **Return / Missorted**, **Liquidate** ou **Confis
 
 Selecione o título mesclado `C2:L3` da aba **Modelo** na planilha de Planejamento e cole com `Ctrl+V`. O título usa o turno selecionado e a data e hora da cópia no horário de São Paulo, como `PLANEJAMENTO LM HUB SP 63 - AM 19/11 23:07`. [Montagem do bloco](../../js/reports/planning/clipboard.js)
 
-LHs programados, LHs a segregar e TOs ocupam C:E e começam nas linhas 7, 29 e 51. O backlog começa na linha 7 em G:H. Os resumos e os valores da Collection Pool ficam em J:L até a linha 18, com os rótulos mesclados em J:K e os valores em L. A cópia termina na última linha necessária para incluir esses resumos e as listas preenchidas. F e I funcionam como separadores dentro desse recorte.
+No modelo de 2027, os LHs programados ocupam `C7:E21` e os LHs a segregar ocupam `C24:E38`, com até 15 linhas em cada lista. As TOs para segregar ocupam `C41:E6000`, com até 5.960 registros. Os pacotes normais e volumosos ocupam `G7:H6000`, com até 5.994 BRs por coluna. A linha 6001 fecha o modelo. A cópia termina na última linha necessária para o resumo ou para as listas preenchidas. A coluna F fica mesclada da linha 5 até o fim do recorte e a coluna I separa o backlog do resumo. As células de `J5988:L5997` são individuais.
+
+O **Resumo do Planejamento** fica em `J5:L14`. Os rótulos ocupam J:K e as fórmulas de cada indicador ficam em L. A cópia inclui as fórmulas no atributo `data-sheets-formula` do HTML em referências relativas R1C1 e no texto tabulado em referências A1. O HTML também inclui os valores calculados no momento da cópia.
+
+| Célula | Indicador | Fórmula |
+| --- | --- | --- |
+| `L6` | Qtd de LHs | `=COUNTUNIQUE(C7:C21)` |
+| `L7` | Volume nos LHs | `=SUM(E7:E21)` |
+| `L8` | Volume Segregado | `=SUM(E24:E38)` |
+| `L9` | Qtd Backlog Pacotes | `=COUNTUNIQUE(G7:G6001)` |
+| `L10` | Qtd Backlog Volumosos | `=COUNTUNIQUE(H7:H6001)` |
+| `J13:L14` | Volume Estimado | `=SUM(L7:L10)` |
+
+O título **Volume Estimado** ocupa `J12:L12`. O volume segregado usa o total das TOs de cada LH com segregação parcial e a quantidade do LH na segregação integral. A soma considera as quantidades numéricas. A prévia inclui o volume segregado na estimativa e usa esse total para calcular o SPR quando há veículos informados. [Cálculos](../../js/reports/planning/calculations.js)
 
 A cópia usa o conteúdo atual dos campos de backlog, incluindo os BRs preenchidos a partir das tabelas do Parcel Sweeper. [Backlog do Planejamento](README.md#planejamento)
 
-O HTML reproduz as bordas da grade e dos títulos mesclados, aplica Open Sans de 20 pt no título, 12 pt nos títulos das seções e nos cabeçalhos de segregação, 11 pt nos demais cabeçalhos e 10 pt nos dados e rótulos dos resumos. Os rótulos dos resumos ficam à esquerda e os dados são centralizados verticalmente. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+O HTML reproduz as bordas da grade e dos títulos mesclados. A fonte Open Sans usa 20 pt no título, 19 pt no volume estimado, 12 pt nos títulos das seções e nos cabeçalhos de segregação, 11 pt nos demais cabeçalhos e 10 pt nos dados e rótulos do resumo. Os rótulos ficam à esquerda e os dados são centralizados verticalmente. [Testes da cópia](../../tests/report-summary-copy.test.mjs)

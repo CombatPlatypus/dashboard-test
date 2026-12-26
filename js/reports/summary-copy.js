@@ -107,7 +107,7 @@ function createClipboardTable(rows, { columnWidth = 150, columnWidths, palette, 
     const text = rows.map(row => row.flatMap(cell => {
         if (!cell) return [""];
         const { value, span, style } = cell;
-        const content = String(cell.textValue ?? value ?? "");
+        const content = String(cell.textFormula ?? cell.textValue ?? value ?? "");
         const field = style && /[\t\r\n"]/.test(content) ? `"${content.replaceAll('"', '""')}"` : content;
         return [field, ...Array(span - 1).fill("")];
     }).join("\t")).join("\n");
@@ -475,8 +475,8 @@ function initializeReportSummaryCopy(root = document) {
     });
     const planningBound = bindReportSummaryCopyButton(planningButton, {
         reportId: "planning", kind: "planning",
-        subscribe: [render => subscribePlanningState((_, change) => {
-            if (hasPlanningExportInputChanged(change) || change.type === "lh-updated" || change.type.startsWith("to-")) render();
+        subscribe: [render => subscribePlanningState((state, change) => {
+            if (hasPlanningExportInputChanged(change, state) || change.type === "lh-updated" || change.type.startsWith("to-")) render();
         })],
     });
     const parcelBound = bindReportSummaryCopyButton(parcelButton, {

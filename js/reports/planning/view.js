@@ -658,7 +658,7 @@ function renderPlanningSegregatedTosPreview(lhs) {
 function renderPlanningPreview(state, change) {
     const { type, field } = change ?? {};
     const listChanged = hasPlanningLhListChanged(change);
-    const volumeChanged = hasPlanningVolumeChanged(change);
+    const volumeChanged = hasPlanningVolumeChanged(change, state);
     const lhChanged = type === "lh-updated";
     const toChanged = ["to-added", "to-updated", "to-removed"].includes(type);
     const affectedLh = lhChanged || toChanged ? state.lhs.find(lh => lh.id === (change.id ?? change.lhId)) : null;
@@ -941,7 +941,7 @@ function handlePlanningBacklogInput(event) {
 function synchronizePlanningIndicatorControls(state, change) {
     const { type, field } = change ?? {};
     const reset = !change || ["planning-reset", "planning-session-imported"].includes(type);
-    if (hasPlanningVolumeChanged(change) || type === "vehicle-count-updated" || field === "averageSpr") {
+    if (hasPlanningVolumeChanged(change, state) || type === "vehicle-count-updated" || field === "averageSpr") {
         const input = planningPanel.querySelector('[data-planning-field="averageSpr"]');
         input.value = calculatePlanningAverageSpr(state);
     }
@@ -1692,7 +1692,7 @@ function initializePlanningView(
         const { type, field } = change;
         if (type === "collection-pool-exclusion-updated") return;
 
-        const renderStatus = !planningReportHasActivity || hasPlanningExportInputChanged(change);
+        const renderStatus = !planningReportHasActivity || hasPlanningExportInputChanged(change, state);
         planningReportHasActivity = true;
         const listChanged = hasPlanningLhListChanged(change);
         const reset = ["planning-reset", "planning-session-imported"].includes(type);

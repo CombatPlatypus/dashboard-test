@@ -7,9 +7,12 @@ import {
 } from "node:test";
 
 import {
+    calculatePlanningAverageSpr,
+    calculatePlanningEstimatedVolume,
     getPlanningBacklogCodes,
     getPlanningBacklogTotal,
     getPlanningPoolQuantity,
+    hasPlanningVolumeChanged,
     parsePlanningBacklogCodes,
 } from "../js/reports/planning/calculations.js";
 
@@ -36,6 +39,27 @@ function createState({
         },
     };
 }
+
+test("a estimativa e o SPR acompanham o volume segregado do Modelo", () => {
+    const state = {
+        ...createState({ packages: "BR1", bulky: "BR2" }),
+        vehicleCounts: { cars: 2 },
+        lhs: [
+            { id: 1, quantity: 100, segregate: true, segregateTos: true, tos: [{ quantity: 20 }] },
+            { id: 2, quantity: 50, segregate: true, segregateTos: false, tos: [] },
+        ],
+    };
+    assert.equal(calculatePlanningEstimatedVolume(state), 222);
+    assert.equal(calculatePlanningAverageSpr(state), 111);
+    assert.equal(hasPlanningVolumeChanged({ type: "to-updated", lhId: 1, field: "quantity" }, state), true);
+    assert.equal(hasPlanningVolumeChanged({ type: "to-updated", lhId: 1, field: "code" }, state), false);
+    assert.equal(hasPlanningVolumeChanged({ type: "to-updated", lhId: 2, field: "quantity" }, state), false);
+    state.lhs[0].tos[0].quantity = 30;
+    assert.equal(calculatePlanningEstimatedVolume(state), 232);
+    state.lhs[1].segregate = false;
+    assert.equal(hasPlanningVolumeChanged({ type: "lh-updated", field: "segregate" }, state), true);
+    assert.equal(calculatePlanningEstimatedVolume(state), 182);
+});
 
 test(
     "normaliza códigos do backlog e ignora duplicados",
