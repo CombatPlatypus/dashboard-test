@@ -250,7 +250,6 @@ function createReportSummaryClipboard(kind, {
     planning,
     parcel,
     reverse,
-    now = new Date(),
 } = {}) {
     const cell = (value, span = 2, fontSize = 10, fontFamily = "Roboto") => ({ value, span, fontSize, fontFamily });
     const pair = (...values) => values.map(value => cell(value));
@@ -263,7 +262,7 @@ function createReportSummaryClipboard(kind, {
         const data = getPlanningClipboardData(state);
         const { status } = data;
         if (!status.hasData || status.copyError) return { ...status, text: "", html: "" };
-        const rows = createPlanningClipboardRows(state, data, { shift: context?.window ?? getReportContext().window, now });
+        const rows = createPlanningClipboardRows(state, data);
         return { ...status, ...createClipboardTable(rows, {
             columnWidths: planningColumnWidths, getRowHeight: index => index === 2 ? 20 : 30,
         }) };

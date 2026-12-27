@@ -65,3 +65,9 @@ No Edge, o botão de cópia com seis LHs e nenhum BR gerou 37 linhas em HTML e T
 As três colunas de LHs a segregar e de TOs para segregar alternam os fundos a partir da primeira linha de cada tabela. As duas colunas do backlog alternam a partir da linha 7, inclusive nas células vazias do recorte. A célula vazia `J23:L23` passou a sair sem borda superior para preservar a borda cinza de `J21:L22`. [Cópia para planilha](../Painel%20Relatórios/copia-de-dados-para-planilha.md#planejamento)
 
 No Edge, a cópia com listas vazias, com 14 TOs e com 48 BRs confirmou os fundos das tabelas e a borda inferior `#626262` dos três indicadores. A verificação da cópia completa conferiu a alternância até a linha 6000, as seis fórmulas e as 5.990 mesclagens. Os 316 testes Node passaram. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+## 2026-12-27 · Título fixo na cópia do Planejamento
+
+O título em `C2:L3` passou a conter apenas **PLANEJAMENTO LM HUB SP 63**. A montagem da cópia deixou de usar a janela, a data e a hora. [Planejamento](../Painel%20Relatórios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relatórios/copia-de-dados-para-planilha.md#planejamento)
+
+Os 316 testes Node passaram. O teste do botão confirmou o título no HTML e no texto tabulado nas janelas AM, PM1 e PM2. [Testes da cópia](../../tests/report-summary-copy.test.mjs)

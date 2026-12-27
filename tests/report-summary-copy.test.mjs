@@ -89,9 +89,7 @@ function createPlanningState() {
 }
 
 test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, bordas e valores tipados", () => {
-    const payload = createReportSummaryClipboard("planning", {
-        planning: createPlanningState(), context: { window: "AM" }, now: new Date("2026-11-20T02:07:00Z"),
-    });
+    const payload = createReportSummaryClipboard("planning", { planning: createPlanningState() });
     assert.equal(payload.target, "C2:L3");
     assert.equal(payload.sheet, "Modelo");
     assert.equal(payload.hasData, true);
@@ -99,7 +97,7 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
     assert.equal(rows.length, 41);
     assert.ok(rows.every(row => row.length === 10));
     for (const [row, values] of [
-        [2, ["PLANEJAMENTO LM HUB SP 63 - AM 19/11 23:07", "", "", "", "", "", "", "", "", ""]],
+        [2, ["PLANEJAMENTO LM HUB SP 63", "", "", "", "", "", "", "", "", ""]],
         [5, ["LHs Programados", "", "", "", "Backlog Adicionado", "", "", "Resumo do Planejamento", "", ""]],
         [6, ["LHs Programados", "Origem", "QTD", "", "Pacotes Normais", "Pacotes Volumosos", "", "Qtd de LHs", "", "=COUNTUNIQUE(C7:C21)"]],
         [7, ["LtA", "São Bernardo & Hub", "2786", "", "br001", "BR003", "", "Volume nos LHs", "", "=SUM(E7:E21)"]],
@@ -157,7 +155,7 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
     assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>3809<\/td>/);
     assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>95<\/td>/);
     assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+border:1px solid #626262[^>]*>20000<\/td>/);
-    assert.match(payload.html, /<td rowspan="2" colspan="10" [^>]+font-size:20pt;font-weight:bold;[^>]+border:1px solid #626262[^>]+>PLANEJAMENTO LM HUB SP 63 - AM 19\/11 23:07<\/td>/);
+    assert.match(payload.html, /<td rowspan="2" colspan="10" [^>]+font-size:20pt;font-weight:bold;[^>]+border:1px solid #626262[^>]+>PLANEJAMENTO LM HUB SP 63<\/td>/);
     assert.match(payload.html, /<td rowspan="1" colspan="3" [^>]+font-size:12pt;[^>]+border:1px solid #626262[^>]+>Resumo do Planejamento<\/td>/);
     assert.match(payload.html, /<td[^>]+background-color:#262626;[^>]+font-size:11pt;[^>]+border:1px solid #626262[^>]+>Origem<\/td>/);
     assert.match(payload.html, /<td[^>]+background-color:#262626;[^>]+font-size:12pt;[^>]+border:1px solid #626262[^>]+>TOs para Segregar<\/td>/);
@@ -892,11 +890,15 @@ test("botão de planejamento copia o relatório atual e indica C2:L3 da aba Mode
     assert.equal(planning.disabled, true);
     restorePlanningState(createPlanningState());
     assert.equal(planning.disabled, false);
-    updateReportContextField("window", "PM2");
-    await planning.fire();
-    assert.equal(nativeCopies.length, 1);
-    assert.match(nativeCopies[0]["text/plain"], /^PLANEJAMENTO LM HUB SP 63 - PM2 \d{2}\/\d{2} \d{2}:\d{2}\t/);
-    assert.match(nativeCopies[0]["text/html"], /google-sheets-html-origin/);
+    for (const window of ["AM", "PM1", "PM2"]) {
+        updateReportContextField("window", window);
+        await planning.fire();
+        const copy = nativeCopies.at(-1);
+        assert.match(copy["text/plain"], /^PLANEJAMENTO LM HUB SP 63\t/);
+        assert.match(copy["text/html"], /google-sheets-html-origin/);
+        assert.match(copy["text/html"], />PLANEJAMENTO LM HUB SP 63<\/td>/);
+    }
+    assert.equal(nativeCopies.length, 3);
     assert.equal(planningNotification.dataset.notificationType, "success");
     assert.match(planningText.textContent, /Cole em C2:L3 da aba Modelo/);
     resetPlanningReport();

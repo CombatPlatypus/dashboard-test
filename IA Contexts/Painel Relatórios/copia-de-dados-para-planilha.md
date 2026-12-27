@@ -64,7 +64,7 @@ O botão ao lado do título de **Return / Missorted**, **Liquidate** ou **Confis
 
 ## Planejamento
 
-Selecione o título mesclado `C2:L3` da aba **Modelo** na planilha de Planejamento e cole com `Ctrl+V`. O título usa o turno selecionado e a data e hora da cópia no horário de São Paulo, como `PLANEJAMENTO LM HUB SP 63 - AM 19/11 23:07`. [Montagem do bloco](../../js/reports/planning/clipboard.js)
+Selecione o título mesclado `C2:L3` da aba **Modelo** na planilha de Planejamento e cole com `Ctrl+V`. O HTML e o texto tabulado usam o título fixo **PLANEJAMENTO LM HUB SP 63**. [Montagem do bloco](../../js/reports/planning/clipboard.js)
 
 No modelo de 2027, os LHs programados ocupam `C7:E21` e os LHs a segregar ocupam `C24:E38`, com até 15 linhas em cada lista. As TOs para segregar ocupam `C41:E6000`, com até 5.960 registros. Os pacotes normais e volumosos ocupam `G7:H6000`, com até 5.994 BRs por coluna. A linha 6001 fecha o modelo. A cópia inclui as duas tabelas de LHs até a linha 38, mesmo vazias. Se houver TOs ou BRs abaixo dessa linha, a cópia vai até o último registro. A coluna F fica mesclada da linha 5 até o fim do recorte e a coluna I separa o backlog do resumo. As células de `J5988:L5997` são individuais.
 

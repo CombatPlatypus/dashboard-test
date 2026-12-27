@@ -15,12 +15,6 @@ const segregatedStart = 24;
 const segregatedEnd = 38;
 const tosStart = 41;
 const columnWidths = [252, 302, 101, 21, 181, 181, 21, 101, 101, 101];
-const dateFormat = new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo",
-});
-const timeFormat = new Intl.DateTimeFormat("pt-BR", {
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo",
-});
 
 const blank = { background: "#101010", fontSize: 10, inlineFormattingOnly: true };
 const section = { ...blank, background: "#333333", fontSize: 12, border: true };
@@ -142,7 +136,7 @@ function createPlanningSummaryRows(state, lhs, segregatedLhs, packages, bulky) {
     return rows;
 }
 
-function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bulky }, { shift, now }) {
+function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bulky }) {
     // Copie as duas tabelas de LHs completas para aplicar os fundos do backlog mesmo nas linhas vazias.
     const lastUsedRow = Math.max(
         segregatedEnd,
@@ -172,9 +166,8 @@ function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bu
         }
     }
 
-    const reportTitle = `PLANEJAMENTO LM HUB SP 63 - ${shift} ${dateFormat.format(now)} ${timeFormat.format(now)}`;
     const rows = [
-        [cell(reportTitle, title, columnWidths.length, 2)],
+        [cell("PLANEJAMENTO LM HUB SP 63", title, columnWidths.length, 2)],
         Array(columnWidths.length).fill(null),
         [...cells(["", "", "", ""], blank), cell("", blank, 2), ...cells(["", "", "", ""], blank)],
     ];
