@@ -68,7 +68,7 @@ Selecione o título mesclado `C2:L3` da aba **Modelo** na planilha de Planejamen
 
 No modelo de 2027, os LHs programados ocupam `C7:E21` e os LHs a segregar ocupam `C24:E38`, com até 15 linhas em cada lista. As TOs para segregar ocupam `C41:E6000`, com até 5.960 registros. Os pacotes normais e volumosos ocupam `G7:H6000`, com até 5.994 BRs por coluna. A linha 6001 fecha o modelo. A cópia termina na última linha necessária para o resumo ou para as listas preenchidas. A coluna F fica mesclada da linha 5 até o fim do recorte e a coluna I separa o backlog do resumo. As células de `J5988:L5997` são individuais.
 
-O **Resumo do Planejamento** fica em `J5:L14`. Os rótulos ocupam J:K e as fórmulas de cada indicador ficam em L. A cópia inclui as fórmulas no atributo `data-sheets-formula` do HTML em referências relativas R1C1 e no texto tabulado em referências A1. O HTML também inclui os valores calculados no momento da cópia.
+O **Resumo do Planejamento** ocupa `J5:L22`. Nas linhas 6 a 10, os rótulos ocupam J:K e as fórmulas ficam em L. A cópia inclui as fórmulas no atributo `data-sheets-formula` do HTML em referências relativas R1C1 e no texto tabulado em referências A1. O HTML também inclui os valores calculados no momento da cópia.
 
 | Célula | Indicador | Fórmula |
 | --- | --- | --- |
@@ -81,8 +81,10 @@ O **Resumo do Planejamento** fica em `J5:L14`. Os rótulos ocupam J:K e as fórm
 
 O título **Volume Estimado** ocupa `J12:L12`. O volume segregado usa o total das TOs de cada LH com segregação parcial e a quantidade do LH na segregação integral. A soma considera as quantidades numéricas. A prévia inclui o volume segregado na estimativa e usa esse total para calcular o SPR quando há veículos informados. [Cálculos](../../js/reports/planning/calculations.js)
 
+O título **SPR Médio** ocupa `J16:L16` e o título **CAP do Dia** ocupa `J20:L20`. A cópia escreve os valores numéricos da prévia em `J17:L18` e `J21:L22`. O SPR vem de `calculatePlanningAverageSpr` e a capacidade vem de `state.dailyCapacity`. O recorte vai até pelo menos a linha 22 para incluir os dois indicadores, mesmo com listas curtas. [Montagem do resumo](../../js/reports/planning/clipboard.js)
+
 A cópia usa o conteúdo atual dos campos de backlog, incluindo os BRs preenchidos a partir das tabelas do Parcel Sweeper. [Backlog do Planejamento](README.md#planejamento)
 
-O HTML reproduz as bordas da grade e dos títulos mesclados. A fonte Open Sans usa 20 pt no título, 19 pt no volume estimado, 12 pt nos títulos das seções e nos cabeçalhos de segregação, 11 pt nos demais cabeçalhos e 10 pt nos dados e rótulos do resumo. Os rótulos ficam à esquerda e os dados são centralizados verticalmente. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+O HTML reproduz as bordas da grade e dos títulos mesclados. A fonte Open Sans usa 20 pt no título, 19 pt nos valores de Volume Estimado, SPR Médio e CAP do Dia, 12 pt nos títulos das seções e nos cabeçalhos de segregação, 11 pt nos demais cabeçalhos e 10 pt nos dados e rótulos do resumo. Os rótulos ficam à esquerda e os dados são centralizados verticalmente. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
 
 No resumo, o rótulo em J:K e o valor em L usam o mesmo fundo por linha. As linhas 6, 8 e 10 usam `#101010` e as linhas 7 e 9 usam `#1B1B1B`. Na lista de LHs a segregar, a coluna C usa `#101010` e as colunas D:E alternam a partir da linha 24. O backlog acompanha a alternância do modelo nas linhas 22 a 38. O fim das listas usa os fundos definidos na planilha, com `#1B1B1B` em `C5979:E6000` e `#101010` em `G5988:H5995`. [Formatação da cópia](../../js/reports/planning/clipboard.js)

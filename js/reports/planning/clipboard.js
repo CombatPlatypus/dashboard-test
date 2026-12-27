@@ -1,4 +1,5 @@
 import {
+    calculatePlanningAverageSpr,
     canExportPlanningReport,
     getPlanningBacklogCodes,
     getPlanningLhQuantity,
@@ -28,7 +29,7 @@ const heading = { ...blank, background: "#262626", fontSize: 11, border: true };
 const segregationHeading = { ...heading, fontSize: 12 };
 const data = { ...blank, border: true };
 const stripedData = { ...data, background: "#1b1b1b" };
-const estimatedVolume = { ...data, fontSize: 19 };
+const indicatorValue = { ...data, fontSize: 19 };
 const gap = { ...blank, borderColor: "#101010", borderSides: ["left", "right"] };
 const blankSummary = { ...blank, border: true, borderColor: "#101010" };
 const separatorTop = { ...blank, borderColor: "#101010", borderSides: ["top"] };
@@ -114,7 +115,7 @@ function recordCells(record, row) {
     return cells(values, style);
 }
 
-function createPlanningSummaryRows(lhs, segregatedLhs, packages, bulky) {
+function createPlanningSummaryRows(state, lhs, segregatedLhs, packages, bulky) {
     const lhCodes = new Set(lhs.map(lh => lh.code?.trim().toUpperCase()).filter(Boolean));
     const segregatedVolume = getPlanningLhQuantity(segregatedLhs);
     const metrics = [
@@ -129,9 +130,17 @@ function createPlanningSummaryRows(lhs, segregatedLhs, packages, bulky) {
         [5, [cell("Resumo do Planejamento", section, 3)]],
         [11, [cell("", gap, 3)]],
         [12, [cell("Volume Estimado", section, 3)]],
-        [13, [formulaCell(estimated, estimatedVolume, "=SUM(L7:L10)", "J", 13, 3, 2)]],
+        [13, [formulaCell(estimated, indicatorValue, "=SUM(L7:L10)", "J", 13, 3, 2)]],
         [14, [null, null, null]],
         [15, [cell("", gap, 3)]],
+        [16, [cell("SPR Médio", section, 3)]],
+        [17, [cell(calculatePlanningAverageSpr(state), indicatorValue, 3, 2)]],
+        [18, [null, null, null]],
+        [19, [cell("", gap, 3)]],
+        [20, [cell("CAP do Dia", section, 3)]],
+        [21, [cell(state.dailyCapacity, indicatorValue, 3, 2)]],
+        [22, [null, null, null]],
+        [23, [cell("", blankSummary, 3)]],
     ]);
     for (const [index, [name, value, formula]] of metrics.entries()) {
         const row = 6 + index;
@@ -146,7 +155,7 @@ function createPlanningSummaryRows(lhs, segregatedLhs, packages, bulky) {
 
 function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bulky }, { shift, now }) {
     const lastUsedRow = Math.max(
-        14,
+        22,
         scheduledStart + lhs.length - 1,
         segregated.length > 0 ? segregatedStart + segregated.length - 1 : 0,
         tos.length > 0 ? tosStart + tos.length - 1 : 0,
@@ -181,7 +190,7 @@ function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bu
         Array(columnWidths.length).fill(null),
         [...cells(["", "", "", ""], blank), cell("", blank, 2), ...cells(["", "", "", ""], blank)],
     ];
-    const summary = createPlanningSummaryRows(lhs, segregatedLhs, packages, bulky);
+    const summary = createPlanningSummaryRows(state, lhs, segregatedLhs, packages, bulky);
     const emptySummary = [cell("", blankSummary, 3)];
     const unmergedSummary = cells(["", "", ""], blankSummary);
     const backlogHeadings = new Map([

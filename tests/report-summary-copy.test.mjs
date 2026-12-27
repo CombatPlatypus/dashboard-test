@@ -110,6 +110,12 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
         [12, ["", "", "", "", "", "", "", "Volume Estimado", "", ""]],
         [13, ["", "", "", "", "", "", "", "=SUM(L7:L10)", "", ""]],
         [14, ["", "", "", "", "", "", "", "", "", ""]],
+        [16, ["", "", "", "", "", "", "", "SPR Médio", "", ""]],
+        [17, ["", "", "", "", "", "", "", "95", "", ""]],
+        [18, ["", "", "", "", "", "", "", "", "", ""]],
+        [20, ["", "", "", "", "", "", "", "CAP do Dia", "", ""]],
+        [21, ["", "", "", "", "", "", "", "20000", "", ""]],
+        [22, ["", "", "", "", "", "", "", "", "", ""]],
         [23, ["LHs a Segregar", "Origem", "QTD", "", "", "", "", "", "", ""]],
         [24, ["LtA", "São Bernardo & Hub", "20", "", "", "", "", "", "", ""]],
         [25, ["LtB", "Guarulhos", "500", "", "", "", "", "", "", ""]],
@@ -125,10 +131,12 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
         "H9:I9", "H10:J10", "H11:J11", "H12:J13",
     ]);
     assert.deepEqual(merges.filter(merge => merge.startsWith("A")), ["A1:J2", "A4:C4", "A21:C21", "A38:C38"]);
+    assert.deepEqual(merges.slice(14, 20), ["H14:J14", "H15:J15", "H16:J17", "H18:J18", "H19:J19", "H20:J21"]);
     assert.equal(merges.at(-1), "H41:J41");
     assert.equal(sheet.B6.v, "São Bernardo & Hub");
     assert.equal(sheet.C41.v, 0);
     assert.deepEqual(["J5", "J6", "J7", "J8", "J9", "H12"].map(key => sheet[key].v), [2, 3286, 520, 2, 1, 3809]);
+    assert.deepEqual([sheet.H16.v, sheet.H20.v], [95, 20000]);
     const colors = planningRowColors(payload.html);
     assert.deepEqual(colors.slice(4, 9).map(row => row.slice(-2)), [
         ["#101010", "#101010"],
@@ -147,6 +155,8 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
         "=SUM(R[-6]C[2]:R[-3]C[2])",
     ]);
     assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>3809<\/td>/);
+    assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>95<\/td>/);
+    assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>20000<\/td>/);
     assert.match(payload.html, /<td rowspan="2" colspan="10" [^>]+font-size:20pt;font-weight:bold;[^>]+border:1px solid #626262[^>]+>PLANEJAMENTO LM HUB SP 63 - AM 19\/11 23:07<\/td>/);
     assert.match(payload.html, /<td rowspan="1" colspan="3" [^>]+font-size:12pt;[^>]+border:1px solid #626262[^>]+>Resumo do Planejamento<\/td>/);
     assert.match(payload.html, /<td[^>]+background-color:#262626;[^>]+font-size:11pt;[^>]+border:1px solid #626262[^>]+>Origem<\/td>/);
@@ -187,10 +197,17 @@ test("a cópia de planejamento termina na última linha usada por LHs, segregaç
     const copy = () => createReportSummaryClipboard("planning", { planning: state });
 
     const scheduled = copy();
-    assert.equal(matrix(scheduled).length, 13);
+    assert.equal(matrix(scheduled).length, 21);
     assert.deepEqual(matrix(scheduled).at(-1), Array(10).fill(""));
     assert.equal(XLSX.read(scheduled.html, { type: "string" }).Sheets.Sheet1.J7.v, 0);
-    assert.equal((scheduled.html.match(/<tr\b/g) ?? []).length, 13);
+    assert.equal((scheduled.html.match(/<tr\b/g) ?? []).length, 21);
+    state.vehicleCounts = { cars: 10 };
+    state.dailyCapacity = 17500;
+    const updated = copy();
+    assert.equal(matrix(updated)[17 - 2][7], "329");
+    assert.equal(matrix(updated)[21 - 2][7], "17500");
+    const sheet = XLSX.read(updated.html, { type: "string" }).Sheets.Sheet1;
+    assert.deepEqual([sheet.H16.v, sheet.H20.v], [329, 17500]);
 
     state.lhs[1].segregate = true;
     const segregated = matrix(copy());

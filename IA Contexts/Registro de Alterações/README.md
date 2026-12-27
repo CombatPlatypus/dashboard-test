@@ -47,3 +47,9 @@ A comparação da cópia completa com a nova aba **Modelo** confirmou as seis f�
 O HTML da cópia passou a usar o mesmo tom no rótulo e no valor de cada linha do resumo em `J6:L10`. As listas de segregação e de backlog seguem os fundos da aba **Modelo**, incluindo a parte final das listas. [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento)
 
 A comparação do HTML completo com a planilha de 2027 confirmou os fundos das 42.000 células emitidas, as seis fórmulas e as 5.992 mesclagens. Os 316 testes Node passaram. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+## 2026-12-26 · SPR Médio e CAP do Dia na cópia do Planejamento
+
+O resumo passa a ocupar `J5:L22`. A cópia preenche `J17:L18` e `J21:L22` com os valores da prévia para **SPR Médio** e **CAP do Dia**. O HTML e o texto tabulado incluem os dois indicadores mesmo com listas curtas. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento)
+
+Os 316 testes Node passaram. A comparação da cópia completa com o modelo confirmou as seis fórmulas, as 5.990 mesclagens e os fundos das 41.998 células do HTML. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
