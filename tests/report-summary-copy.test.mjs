@@ -145,7 +145,7 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
         ["#1b1b1b", "#1b1b1b"],
         ["#101010", "#101010"],
     ]);
-    assert.deepEqual(colors[25 - 2].slice(0, 5), ["#101010", "#1b1b1b", "#1b1b1b", "#1b1b1b", "#1b1b1b"]);
+    assert.deepEqual(colors[25 - 2].slice(0, 5), ["#1b1b1b", "#1b1b1b", "#1b1b1b", "#101010", "#101010"]);
     assert.deepEqual([...payload.html.matchAll(/data-sheets-formula="([^"]+)"/g)].map(([, formula]) => formula), [
         "=COUNTUNIQUE(R[1]C[-9]:R[15]C[-9])",
         "=SUM(RC[-7]:R[14]C[-7])",
@@ -156,7 +156,7 @@ test("planejamento preenche o Modelo a partir de C2:L3, com mesclagens, fontes, 
     ]);
     assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>3809<\/td>/);
     assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>95<\/td>/);
-    assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+>20000<\/td>/);
+    assert.match(payload.html, /<td rowspan="2" colspan="3" [^>]+font-size:19pt;[^>]+border:1px solid #626262[^>]*>20000<\/td>/);
     assert.match(payload.html, /<td rowspan="2" colspan="10" [^>]+font-size:20pt;font-weight:bold;[^>]+border:1px solid #626262[^>]+>PLANEJAMENTO LM HUB SP 63 - AM 19\/11 23:07<\/td>/);
     assert.match(payload.html, /<td rowspan="1" colspan="3" [^>]+font-size:12pt;[^>]+border:1px solid #626262[^>]+>Resumo do Planejamento<\/td>/);
     assert.match(payload.html, /<td[^>]+background-color:#262626;[^>]+font-size:11pt;[^>]+border:1px solid #626262[^>]+>Origem<\/td>/);
@@ -187,7 +187,7 @@ test("o resumo conta LHs únicos e soma apenas quantidades numéricas de segrega
     assert.equal(sheet.H12.v, 3789);
 });
 
-test("a cópia de planejamento inclui os fundos do backlog até o fim dos LHs a segregar, mesmo sem BRs", () => {
+test("a cópia de planejamento alterna os fundos das tabelas, inclusive nas células vazias do recorte", () => {
     const state = createPlanningState();
     for (const lh of state.lhs) {
         lh.segregate = false;
@@ -204,11 +204,17 @@ test("a cópia de planejamento inclui os fundos do backlog até o fim dos LHs a 
     assert.equal(XLSX.read(scheduled.html, { type: "string" }).Sheets.Sheet1.J7.v, 0);
     const colors = planningRowColors(scheduled.html);
     assert.equal(colors.length, 37);
+    const htmlRows = [...scheduled.html.matchAll(/<tr [^>]*>(.*?)<\/tr>/g)];
+    assert.match(htmlRows[23 - 2][1], /<td rowspan="1" colspan="3" [^>]+border-top:none;[^>]+border-bottom:1px solid #101010[^>]*><\/td>$/);
     // Na linha 22, C:E estão mescladas. Nas demais linhas de dados, G e H vêm após três células.
-    assert.deepEqual(colors[22 - 2].slice(1, 3), ["#101010", "#101010"]);
-    for (let row = 23; row <= 38; row += 1) {
-        const background = row % 2 === 1 ? "#1b1b1b" : "#101010";
-        assert.deepEqual(colors[row - 2].slice(3, 5), [background, background], `G${row}:H${row}`);
+    assert.deepEqual(colors[22 - 2].slice(1, 3), ["#1b1b1b", "#1b1b1b"]);
+    assert.deepEqual(colors[23 - 2].slice(3, 5), ["#101010", "#101010"]);
+    for (let row = 24; row <= 38; row += 1) {
+        const lhBackground = row % 2 === 0 ? "#101010" : "#1b1b1b";
+        const backlogBackground = row % 2 === 0 ? "#1b1b1b" : "#101010";
+        assert.deepEqual(colors[row - 2].slice(0, 5), [
+            lhBackground, lhBackground, lhBackground, backlogBackground, backlogBackground,
+        ], `Linha ${row}`);
     }
     state.backlog = originalBacklog;
     state.vehicleCounts = { cars: 10 };
@@ -225,9 +231,14 @@ test("a cópia de planejamento inclui os fundos do backlog até o fim dos LHs a 
     assert.deepEqual(segregated[24 - 2], ["LtB", "Guarulhos", "500", "", "", "", "", "", "", ""]);
 
     state.backlog.bulky = Array.from({ length: 61 }, (_, index) => `BRV${index + 1}`).join("\n");
-    const backlog = matrix(copy());
+    const withBacklog = copy();
+    const backlog = matrix(withBacklog);
     assert.equal(backlog.length, 66);
     assert.deepEqual(backlog.at(-1), ["", "", "", "", "", "BRV61", "", "", "", ""]);
+    const backlogColors = planningRowColors(withBacklog.html);
+    assert.deepEqual(backlogColors[41 - 2].slice(0, 5), Array(5).fill("#101010"));
+    assert.deepEqual(backlogColors[42 - 2].slice(0, 5), Array(5).fill("#1b1b1b"));
+    assert.deepEqual(backlogColors.at(-1).slice(0, 5), Array(5).fill("#101010"));
 });
 
 test("planejamento preenche as últimas células permitidas e informa quando as listas excedem o modelo", () => {
@@ -246,8 +257,12 @@ test("planejamento preenche as últimas células permitidas e informa quando as 
     assert.equal(rows[38 - 2][0], "LH15");
     assert.deepEqual(rows.at(-1), ["TO5960", "LH1", "1", "", "BRN5994", "BRV5994", "", "", "", ""]);
     const colors = planningRowColors(payload.html);
-    assert.deepEqual(colors[5988 - 2].slice(0, 5), ["#1b1b1b", "#1b1b1b", "#1b1b1b", "#101010", "#101010"]);
-    assert.deepEqual(colors[5997 - 2].slice(0, 5), Array(5).fill("#1b1b1b"));
+    assert.deepEqual(colors[39 - 2].slice(1, 3), ["#101010", "#101010"]);
+    assert.deepEqual(colors[40 - 2].slice(3, 5), ["#1b1b1b", "#1b1b1b"]);
+    for (let row = 41; row <= 6000; row += 1) {
+        const background = row % 2 === 1 ? "#101010" : "#1b1b1b";
+        assert.deepEqual(colors[row - 2].slice(0, 5), Array(5).fill(background), `Linha ${row}`);
+    }
 
     for (const [overflow, error] of [
         [{ ...state, lhs: [...state.lhs, state.lhs.at(-1)] }, /15 LHs programados/],

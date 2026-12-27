@@ -32,6 +32,7 @@ const stripedData = { ...data, background: "#1b1b1b" };
 const indicatorValue = { ...data, fontSize: 19 };
 const gap = { ...blank, borderColor: "#101010", borderSides: ["left", "right"] };
 const blankSummary = { ...blank, border: true, borderColor: "#101010" };
+const belowCapacity = { ...blank, borderColor: "#101010", borderSides: ["left", "right", "bottom"] };
 const separatorTop = { ...blank, borderColor: "#101010", borderSides: ["top"] };
 const separatorBottom = { ...blank, borderColor: "#101010", borderSides: ["bottom"] };
 
@@ -88,31 +89,18 @@ function formulaCell(value, style, textFormula, column, row, span = 1, rowSpan =
     return { ...cell(value, style, span, rowSpan), formula, textFormula };
 }
 
-function dataStyle(row) {
-    const inSegregationBlock = row > scheduledEnd && row <= segregatedEnd;
-    const striped = inSegregationBlock ? row % 2 === 1 : row % 2 === 0;
-    return striped ? stripedData : data;
+function dataStyle(index) {
+    return index % 2 === 0 ? data : stripedData;
 }
 
-function backlogStyle(row) {
-    // O modelo usa fundos fixos nas últimas linhas do backlog.
-    if (row >= 5988 && row <= 5995) return data;
-    if (row === 5997) return stripedData;
-    return dataStyle(row);
-}
-
-function recordCells(record, row) {
+function recordCells(record, row, start) {
     const values = record
         ? record.map((value, index) => {
             if (index === 0 && row <= scheduledEnd && !value?.trim()) return "";
             return value == null || value === "" ? "—" : value;
         })
         : ["", "", ""];
-    const style = row >= 5979 ? stripedData : dataStyle(row);
-    if (row >= segregatedStart && row <= segregatedEnd) {
-        return [cell(values[0], data), ...cells(values.slice(1), style)];
-    }
-    return cells(values, style);
+    return cells(values, dataStyle(row - start));
 }
 
 function createPlanningSummaryRows(state, lhs, segregatedLhs, packages, bulky) {
@@ -140,11 +128,12 @@ function createPlanningSummaryRows(state, lhs, segregatedLhs, packages, bulky) {
         [20, [cell("CAP do Dia", section, 3)]],
         [21, [cell(state.dailyCapacity, indicatorValue, 3, 2)]],
         [22, [null, null, null]],
-        [23, [cell("", blankSummary, 3)]],
+        // A borda inferior de J21:L22 pertence ao CAP do Dia.
+        [23, [cell("", belowCapacity, 3)]],
     ]);
     for (const [index, [name, value, formula]] of metrics.entries()) {
         const row = 6 + index;
-        const style = index % 2 === 0 ? data : stripedData;
+        const style = dataStyle(index);
         rows.set(row, [
             cell(name, { ...style, textAlign: "left" }, 2),
             formulaCell(value, style, formula, "L", row),
@@ -179,7 +168,7 @@ function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bu
     for (const [start, end, records] of recordSections) {
         const lastSectionRow = Math.min(end, lastUsedRow);
         for (let row = start; row <= lastSectionRow; row += 1) {
-            left.set(row, recordCells(records[row - start], row));
+            left.set(row, recordCells(records[row - start], row, start));
         }
     }
 
@@ -198,7 +187,7 @@ function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bu
     ]);
     for (let row = 5; row <= lastUsedRow; row += 1) {
         const backlogIndex = row - backlogStart;
-        const backlog = backlogHeadings.get(row) ?? cells([packages[backlogIndex], bulky[backlogIndex]], backlogStyle(row));
+        const backlog = backlogHeadings.get(row) ?? cells([packages[backlogIndex], bulky[backlogIndex]], dataStyle(backlogIndex));
         const leftSeparator = row === 5 ? cell("", separatorTop, 1, lastUsedRow - 4) : null;
         const separatorStyle = row === 5 ? separatorTop : row === lastDataRow ? separatorBottom : blank;
         const rightSeparator = cell("", separatorStyle);
