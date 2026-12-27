@@ -53,3 +53,9 @@ A comparação do HTML completo com a planilha de 2027 confirmou os fundos das 4
 O resumo passa a ocupar `J5:L22`. A cópia preenche `J17:L18` e `J21:L22` com os valores da prévia para **SPR Médio** e **CAP do Dia**. O HTML e o texto tabulado incluem os dois indicadores mesmo com listas curtas. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relat%C3%B3rios/copia-de-dados-para-planilha.md#planejamento)
 
 Os 316 testes Node passaram. A comparação da cópia completa com o modelo confirmou as seis fórmulas, as 5.990 mesclagens e os fundos das 41.998 células do HTML. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+## 2026-12-26 · Cores do backlog na cópia do Planejamento
+
+A cópia inclui as duas tabelas de LHs até a linha 38 para aplicar as cores de `G7:H38` mesmo com o backlog vazio. O recorte se estende quando há TOs ou BRs abaixo da linha 38. [Cópia para planilha](../Painel%20Relatórios/copia-de-dados-para-planilha.md#planejamento)
+
+No Edge, o botão de cópia com seis LHs e nenhum BR gerou 37 linhas em HTML e TSV. Os 64 fundos do backlog coincidiram com o modelo. A cópia completa também coincidiu nas seis fórmulas, nas 5.990 mesclagens e nos fundos das 41.998 células do HTML. Os 316 testes Node passaram. [Testes da cópia](../../tests/report-summary-copy.test.mjs)

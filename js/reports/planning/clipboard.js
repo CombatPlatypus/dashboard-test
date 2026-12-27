@@ -154,10 +154,9 @@ function createPlanningSummaryRows(state, lhs, segregatedLhs, packages, bulky) {
 }
 
 function createPlanningClipboardRows(state, { lhs, segregated, tos, packages, bulky }, { shift, now }) {
+    // Copie as duas tabelas de LHs completas para aplicar os fundos do backlog mesmo nas linhas vazias.
     const lastUsedRow = Math.max(
-        22,
-        scheduledStart + lhs.length - 1,
-        segregated.length > 0 ? segregatedStart + segregated.length - 1 : 0,
+        segregatedEnd,
         tos.length > 0 ? tosStart + tos.length - 1 : 0,
         backlogStart + Math.max(packages.length, bulky.length) - 1,
     );

@@ -187,20 +187,30 @@ test("o resumo conta LHs únicos e soma apenas quantidades numéricas de segrega
     assert.equal(sheet.H12.v, 3789);
 });
 
-test("a cópia de planejamento termina na última linha usada por LHs, segregação ou backlog", () => {
+test("a cópia de planejamento inclui os fundos do backlog até o fim dos LHs a segregar, mesmo sem BRs", () => {
     const state = createPlanningState();
     for (const lh of state.lhs) {
         lh.segregate = false;
         lh.segregateTos = false;
     }
+    const originalBacklog = state.backlog;
+    state.backlog = { packages: "", bulky: "" };
     state.lhs.push({ code: "", origin: "", quantity: null, tos: [] });
     const copy = () => createReportSummaryClipboard("planning", { planning: state });
 
     const scheduled = copy();
-    assert.equal(matrix(scheduled).length, 21);
+    assert.equal(matrix(scheduled).length, 37);
     assert.deepEqual(matrix(scheduled).at(-1), Array(10).fill(""));
     assert.equal(XLSX.read(scheduled.html, { type: "string" }).Sheets.Sheet1.J7.v, 0);
-    assert.equal((scheduled.html.match(/<tr\b/g) ?? []).length, 21);
+    const colors = planningRowColors(scheduled.html);
+    assert.equal(colors.length, 37);
+    // Na linha 22, C:E estão mescladas. Nas demais linhas de dados, G e H vêm após três células.
+    assert.deepEqual(colors[22 - 2].slice(1, 3), ["#101010", "#101010"]);
+    for (let row = 23; row <= 38; row += 1) {
+        const background = row % 2 === 1 ? "#1b1b1b" : "#101010";
+        assert.deepEqual(colors[row - 2].slice(3, 5), [background, background], `G${row}:H${row}`);
+    }
+    state.backlog = originalBacklog;
     state.vehicleCounts = { cars: 10 };
     state.dailyCapacity = 17500;
     const updated = copy();
@@ -211,8 +221,8 @@ test("a cópia de planejamento termina na última linha usada por LHs, segregaç
 
     state.lhs[1].segregate = true;
     const segregated = matrix(copy());
-    assert.equal(segregated.length, 23);
-    assert.deepEqual(segregated.at(-1), ["LtB", "Guarulhos", "500", "", "", "", "", "", "", ""]);
+    assert.equal(segregated.length, 37);
+    assert.deepEqual(segregated[24 - 2], ["LtB", "Guarulhos", "500", "", "", "", "", "", "", ""]);
 
     state.backlog.bulky = Array.from({ length: 61 }, (_, index) => `BRV${index + 1}`).join("\n");
     const backlog = matrix(copy());
