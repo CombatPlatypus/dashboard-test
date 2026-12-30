@@ -71,3 +71,9 @@ No Edge, a cópia com listas vazias, com 14 TOs e com 48 BRs confirmou os fundos
 O título em `C2:L3` passou a conter apenas **PLANEJAMENTO LM HUB SP 63**. A montagem da cópia deixou de usar a janela, a data e a hora. [Planejamento](../Painel%20Relatórios/README.md#planejamento) · [Cópia para planilha](../Painel%20Relatórios/copia-de-dados-para-planilha.md#planejamento)
 
 Os 316 testes Node passaram. O teste do botão confirmou o título no HTML e no texto tabulado nas janelas AM, PM1 e PM2. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+## 2026-12-30 · Lista padrão do painel Planilhas
+
+A lista padrão passou de 16 para 13 atalhos. O painel carrega os nomes, endereços e ordem de **Lista Padrão de Links**, de **Checklist de Tarefas** a **Base AppSheet**, tanto pelo JSON quanto pela lista incorporada. [Ajustes Pendentes.txt](../../notes/Ajustes%20Pendentes.txt) · [Contexto do painel Planilhas](../Painel%20Planilhas/README.md#lista-de-planilhas)
+
+A comparação com o arquivo de ajustes confirmou os 13 pares de nome e endereço nas duas fontes. No Edge, o teste conferiu os nomes do menu, os destinos dos botões e dos iframes e a primeira posição livre no editor. Os 315 testes Node passaram. [Teste da lista padrão](../../tests/spreadsheet-default-config.test.mjs) · [Teste no navegador](../../tests/dashboard-settings.browser.mjs)

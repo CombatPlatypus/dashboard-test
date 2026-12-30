@@ -1,39 +1,43 @@
 {
     "spreadsheets": [
         {
-            "link": "https://docs.google.com/spreadsheets/d/1r8GntVQJVpipIiZyEMPnVTf53l7ypcNCSRe7FxBs5cc/",
-            "menuName": "Checklist Operacional"
+            "link": "https://docs.google.com/spreadsheets/d/15goeiy-QDNIVC6N1kFSG55rqECRwv58FMXwgoDyt25o/",
+            "menuName": "Checklist de Tarefas"
+        },
+        {
+            "link": "https://docs.google.com/spreadsheets/d/1ikhuvRYNdqlEmkBPuclqLqqeSO88ITvAtxZN0nhhzFs/",
+            "menuName": "Resumo da Operação"
         },
         {
             "link": "https://docs.google.com/spreadsheets/d/1QfZASG6mmQ55gqneFGPsQCyCgTGUrSVo/",
-            "menuName": "Avarias"
+            "menuName": "Avarias e Perdas"
         },
         {
-            "link": "https://docs.google.com/spreadsheets/d/1PbcN8GGb1iyBlYVNBZFeaj2LxCHzT_Wf/",
-            "menuName": "Pacotes em Análise"
+            "link": "https://docs.google.com/spreadsheets/d/1GfLIW5jpRWm7JnsvnJQvXhFQw2bF2b8tEnBb7CD-qNE/",
+            "menuName": "Problema de Endereços"
         },
         {
-            "link": "https://docs.google.com/spreadsheets/d/1sOzs3lgS6dO0WluGRQR2B8kmFTDUR5VC/",
-            "menuName": "Justificativas"
+            "link": "https://docs.google.com/spreadsheets/d/1MJoNKuIryeixRY-HwB_PCP9n3irJ4AZ75XFTPcI3_EY/",
+            "menuName": "Pacotes OFF"
         },
         {
-            "link": "https://docs.google.com/spreadsheets/d/1MJFZlrUrcZXve4WOYYLjCrKeUkD0QgSshCfZdWxNMZA/",
-            "menuName": "Erros de Etiquetagem"
+            "link": "https://docs.google.com/spreadsheets/d/10qRP4k-3VYNqvzQMrRjJ4rmsLK4ihh9I95GLPz8KCls/",
+            "menuName": "Erros de Processo"
         },
         {
-            "link": "https://docs.google.com/spreadsheets/d/14aIyfflsf5BKQEgwf6q-mUUdtPVjDTOadggJhqY_C2s/",
-            "menuName": "Controle de Endereços"
+            "link": "https://docs.google.com/spreadsheets/d/1dUr9qyzi164wltzsZRhlKFlde1NDC3w7/",
+            "menuName": "Insucesso"
         },
         {
-            "link": "https://docs.google.com/spreadsheets/d/1YV6PpyG-v0pPghadGRjYavw9dirDXt2Z5mkWupRYkKw/",
+            "link": "https://docs.google.com/spreadsheets/d/1PUheTCH7QeLo-4c3t3-GS8eQrtAHiZ8B4ICZFsUJ8hA/",
             "menuName": "Backlog"
         },
         {
-            "link": "https://docs.google.com/spreadsheets/d/1B7O34EvfNNT_nu5b6SCW_pltrmRc8RkM/",
-            "menuName": "Pacotes Retornados"
+            "link": "https://docs.google.com/spreadsheets/d/1vdJ7cgfN56hlKR1UnGDpctzfxZK2EkLSXfgxCIEMUNE/",
+            "menuName": "Planejamentos"
         },
         {
-            "link": "https://docs.google.com/spreadsheets/d/1wtALHYfXyFm9nfkV9TP1idnVV12oBwa-/",
+            "link": "https://docs.google.com/spreadsheets/d/1CIdBvPaCkLo9elCjyHuKzQ7rfLepiMv6xBXAeYxUL1Y/",
             "menuName": "Reversa"
         },
         {
@@ -45,24 +49,8 @@
             "menuName": "Stuck Orders"
         },
         {
-            "link": "https://docs.google.com/spreadsheets/d/1ajJ-SvYqpu2gek2P1I9qG70cz_2oRpnP_4SW2dSdIrE/",
-            "menuName": "Pacotes Full"
-        },
-        {
-            "link": "https://docs.google.com/spreadsheets/d/1dUr9qyzi164wltzsZRhlKFlde1NDC3w7/",
-            "menuName": "Insucesso"
-        },
-        {
-            "link": "https://docs.google.com/spreadsheets/d/1EDSg6R1qmHWpif4b-0J-qxUo78XUK-a8/",
-            "menuName": "Controle de Equipamentos"
-        },
-        {
-            "link": "https://docs.google.com/spreadsheets/d/1sx3ws5o-UfZxk1xXsashNwnhEDVbiRxM/",
-            "menuName": "Mapa de Calor"
-        },
-        {
             "link": "https://docs.google.com/spreadsheets/d/1SpChx2r8HHeqWQAYDELewvKzQM8eRLIgknT2EiMjPnU/",
-            "menuName": "Avarias AppSheet"
+            "menuName": "Base AppSheet"
         }
     ]
 }
