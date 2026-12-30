@@ -8,6 +8,8 @@ Na inicialização, [load-spreadsheets.js](../../js/spreadsheets/load-spreadshee
 
 [default-spreadsheets.js](../../js/spreadsheets/default-spreadsheets.js) carrega os nomes e endereços de [spreadsheets.json](../../config/spreadsheets.json). Se essa leitura falhar, o módulo usa os mesmos 13 atalhos da lista incorporada. [Lista incorporada](../../js/spreadsheets/spreadsheet-presets.js)
 
+O terceiro atalho da lista padrão abre a planilha de Avarias e Perdas na visualização integrada e pela seta de abertura em outra guia. [Avarias e Perdas](https://docs.google.com/spreadsheets/d/11jdHDwRBiDKTpP2G7s02v0wR2K27nJ5mG9G6aExwESQ/)
+
 A edição manual de cada posição fica na [Página de Configurações](../P%C3%A1gina%20de%20Configura%C3%A7%C3%B5es/README.md).
 
 ## Visualização integrada

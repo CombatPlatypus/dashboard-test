@@ -77,3 +77,7 @@ Os 316 testes Node passaram. O teste do botão confirmou o título no HTML e no 
 A lista padrão passou de 16 para 13 atalhos. O painel carrega os nomes, endereços e ordem de **Lista Padrão de Links**, de **Checklist de Tarefas** a **Base AppSheet**, tanto pelo JSON quanto pela lista incorporada. [Ajustes Pendentes.txt](../../notes/Ajustes%20Pendentes.txt) · [Contexto do painel Planilhas](../Painel%20Planilhas/README.md#lista-de-planilhas)
 
 A comparação com o arquivo de ajustes confirmou os 13 pares de nome e endereço nas duas fontes. No Edge, o teste conferiu os nomes do menu, os destinos dos botões e dos iframes e a primeira posição livre no editor. Os 315 testes Node passaram. [Teste da lista padrão](../../tests/spreadsheet-default-config.test.mjs) · [Teste no navegador](../../tests/dashboard-settings.browser.mjs)
+
+## 2026-12-30 · Link de Avarias e Perdas
+
+O terceiro atalho do painel Planilhas passou a usar o novo endereço de **Avarias e Perdas** no JSON e na lista incorporada. No dashboard local, o teste no Edge confirmou o destino da visualização integrada e da seta que abre outra guia nas duas formas de carregamento. Os 315 testes Node passaram. [Contexto do painel Planilhas](../Painel%20Planilhas/README.md#lista-de-planilhas) · [Teste da lista padrão](../../tests/spreadsheet-default-config.test.mjs)
