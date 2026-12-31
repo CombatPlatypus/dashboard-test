@@ -196,11 +196,14 @@ try {
     assert.equal(await page.locator("#settingsNotification").getAttribute("data-notification-type"), "success");
     assert.match(await page.locator("#settingsNotificationText").textContent(), /Configurações salvas em configurações-dashboard\.js/);
     assert.match(await page.locator("#settingsNotificationIcon").getAttribute("src"), /success-icon\.svg$/);
-    for (const [name, email, shift] of [
+    const analysts = [
+        ["Thamyris Dias", "thamyris.ribeiro@shopee.com", "PM2"],
+        ["Lucas Campos", "lucas.junqueira@shopee.com", "AM"],
         ["Caio Vinicius", "caio.vinicius@shopee.com", "AM"],
-        ["Fernando Ferrari", "fernando.ferrari@shopee.com", "PM2"],
-        ["Thamyris Dias", "thamyris.ribeiro@shopee.com", "PM1"],
-    ]) {
+    ];
+    assert.deepEqual(await page.locator('#settingsAnalystName option:enabled:not([value=""])').allTextContents(),
+        analysts.map(([name]) => name));
+    for (const [name, email, shift] of analysts) {
         await choose("settingsAnalystName", name);
         assert.equal(await page.locator("#settingsAnalystEmail").inputValue(), email);
         assert.equal(await page.locator("#settingsAnalystShift").inputValue(), shift);

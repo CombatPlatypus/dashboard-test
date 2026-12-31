@@ -10,7 +10,7 @@ Notificações da mesma operação são agrupadas. Se a operação altera vário
 
 Ao recarregar a aba, o dashboard restaura os dados gravados e o Relatório Final é recalculado a partir das fontes recuperadas. Ao fechar a aba, o navegador encerra a sessão. Na falta de espaço para uma gravação, a última cópia válida é preservada, o dashboard mostra um aviso e tenta guardar as alterações pendentes na próxima edição. **Salvar sessão** baixa os dados atuais.
 
-As bases importadas em [Análises](../Painel%20An%C3%A1lises/README.md) e [Filtragem](../Painel%20Filtragem/README.md) também são guardadas na aba em chaves próprias.
+As bases importadas em [Análises](../Painel%20An%C3%A1lises/README.md) e [Export SPX](../Painel%20Filtragem/README.md) também são guardadas na aba em chaves próprias.
 
 O texto das listas **Avarias e Análise** e **Comercial Segregado** fica em `planning.collectionPoolExclusions`. A edição grava a parte de Planejamento. Sessões anteriores carregam os campos vazios. As tabelas de pacotes do Parcel Sweeper e o download da Collection Pool aplicam essas exclusões às linhas da parte `parcel`. Na restauração conjunta, as tabelas são atualizadas em lote com os dados dos dois relatórios. [Planejamento](../Painel%20Relat%C3%B3rios/README.md#planejamento) · [Teste de sessão](../../tests/report-session-autosave.test.mjs)
 

@@ -13,6 +13,8 @@ A página [settings.html](../../settings.html) personaliza o dashboard para o an
 
 [load-spreadsheets.js](../../js/spreadsheets/load-spreadsheets.js) normaliza, valida, mantém e aplica as preferências. [page.js](../../js/settings/page.js) conecta os botões do editor. **Salvar configurações** valida os campos, inicia o download de `configurações-dashboard.js` e grava as preferências em `dashboard-settings-session-v1`. O nome do analista pode aparecer no nome do arquivo. **Salvar e Voltar** executa a mesma gravação e navega para o dashboard na aba do editor quando a gravação na aba é bem-sucedida.
 
+O seletor de analista oferece **Thamyris Dias** (PM2), **Lucas Campos** (AM) e **Caio Vinicius** (AM), nessa ordem. A escolha preenche o e-mail e o turno cadastrados na opção. Um nome antigo recuperado de uma sessão ou arquivo continua visível no perfil salvo até a troca de analista.
+
 Ao renderizar o perfil, `renderDashboardProfile()` carrega a imagem escolhida no cabeçalho e na seção **Analista** do editor. [Renderização do perfil](../../js/spreadsheets/load-spreadsheets.js)
 
 Os campos de endereço sinalizam um valor inválido com `aria-invalid`. [Validação de endereços](../../js/spreadsheets/load-spreadsheets.js)

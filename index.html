@@ -86,13 +86,13 @@
                         </a>
                     </li> 
 
-                    <!-- PAINEL FILTRAGEM -->
+                    <!-- PAINEL EXPORT SPX -->
 
                     <li class="tabs-title">
                         <a href="#filter">
                             <div class="flex-box-center">
                                 <img src="images/geral-icons/filter-icon.svg">
-                                <h4>Filtragem</h4>
+                                <h4>Export SPX</h4>
                             </div>
                         </a>
                     </li> 
@@ -3908,7 +3908,7 @@
                     </div>
                 </div>
 
-                <!-- PAINEL FILTRAGEM -->
+                <!-- PAINEL EXPORT SPX -->
 
                 <div class="tabs-panel" id="filter">
                     <div class="flex-box-start">
@@ -3916,7 +3916,7 @@
                             <div class="flex-box-start">
                                 <img id="filterNotificationIcon" src="images/geral-icons/bell-icon.svg" aria-hidden="true">
 
-                                <h4 id="filterNotificationText">Selecione a finalidade para definir como os dados serão importados.</h4>
+                                <h4 id="filterNotificationText">Importe a base de Rastreio de Pedidos do SPX e informe um código BR por linha.</h4>
                             </div>
                         </div>
 
@@ -3929,7 +3929,7 @@
                                 <img src="images/geral-icons/save-icon.svg" aria-hidden="true">
                             </button>
 
-                            <button id="filterImportButton" type="button" disabled>
+                            <button id="filterImportButton" type="button">
                                 <img src="images/geral-icons/import-icon.svg" aria-hidden="true">
                             </button>
 
@@ -3947,20 +3947,16 @@
 
                         <div class="filter-controls">
                             <div class="title">
-                                <h4>Filtragem de Dados</h4>
+                                <h4>Export SPX</h4>
                             </div>
 
                             <div class="padding">
                                 <label class="x" for="filterPurpose">Finalidade?</label>
 
                                 <select class="standard-select" id="filterPurpose" style="width: 100%;">
-                                    <option value="">Selecione uma finalidade</option>
-                                    <option value="export-analysis">Export Análises</option>
-                                    <option value="export-errors">Export Erros</option>
-                                    <option value="export-damage">Export Avaria (.CSV)</option>
-                                    <option value="export-damage-clipboard">Export Avaria (Área de Transferência)</option>
-                                    <option value="free-filter-file">Filtragem Livre (.CSV/XLSX)</option>
-                                    <option value="free-filter-clipboard">Filtragem Livre (Área de Transferência)</option>
+                                    <option value="export-damage">Base de Avarias (.CSV - Rastreio de Pedidos)</option>
+                                    <option value="export-damage-clipboard">Base de Avarias (Área de Transferência)</option>
+                                    <option value="export-analysis">Base de Análise (.CSV - Relatório Final)</option>
                                 </select>
 
                                 <div class="comparison-textarea-title flex-box-between">
@@ -3968,7 +3964,7 @@
                                     <span id="filterLineCount">0 linhas</span>
                                 </div>
 
-                                <textarea id="filterValues" rows="16" placeholder="Cole um valor por linha." aria-describedby="filterLineCount" disabled></textarea>
+                                <textarea id="filterValues" rows="16" placeholder="Cole um código BR por linha." aria-describedby="filterLineCount"></textarea>
 
                                 <div class="filter-submit">
                                     <button class="button" id="filterApplyButton" type="button" disabled>Filtrar Linhas</button>
@@ -4213,7 +4209,7 @@
 
         <script type="module" src="js/data-analysis/index.js"></script>
 
-        <!-- JS - PAINEL DE FILTRAGEM -->
+        <!-- JS - PAINEL EXPORT SPX -->
 
         <script type="module" src="js/filter/init.js"></script>
 

@@ -25,7 +25,7 @@ https://docs.google.com/spreadsheets/d/1dUr9qyzi164wltzsZRhlKFlde1NDC3w7/
  . Backlog
 https://docs.google.com/spreadsheets/d/1PUheTCH7QeLo-4c3t3-GS8eQrtAHiZ8B4ICZFsUJ8hA/
 
- . Planejamentos
+ . Planejamento
 https://docs.google.com/spreadsheets/d/1vdJ7cgfN56hlKR1UnGDpctzfxZK2EkLSXfgxCIEMUNE/
 
  . Reversa

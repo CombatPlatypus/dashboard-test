@@ -15,7 +15,7 @@ Para manutenção no código, siga o [fluxo do repositório](../AGENTS.md) e con
 | [Planilhas](Painel%20Planilhas/README.md) | Atalhos para planilhas operacionais e visualização integrada. |
 | [Relatórios](Painel%20Relat%C3%B3rios/README.md) | Importação de bases operacionais, indicadores, tabelas, gráficos e Relatório Final. |
 | [Análises](Painel%20An%C3%A1lises/README.md) | Prévia de uma base importada, análise por coluna e comparação de valores. |
-| [Filtragem](Painel%20Filtragem/README.md) | Busca de uma lista de valores com regras de entrada e saída por finalidade. |
+| [Export SPX](Painel%20Filtragem/README.md) | Busca de uma lista de valores com regras de entrada e saída por finalidade. |
 
 ## Áreas compartilhadas
 

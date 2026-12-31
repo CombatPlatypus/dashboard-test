@@ -9,7 +9,7 @@ O dashboard é uma aplicação web estática. A hospedagem entrega HTML, CSS e J
 | [Planilhas](Painel%20Planilhas/README.md) | Abre os links operacionais, com carregamento da planilha selecionada em um `iframe` sob demanda. O Google Planilhas controla o acesso e a edição. | [load-spreadsheets.js](../js/spreadsheets/load-spreadsheets.js) |
 | [Relatórios](Painel%20Relat%C3%B3rios/README.md) | Recebe arquivos, dados copiados ou campos preenchidos, conforme o relatório. Calcula os indicadores da operação e atualiza as prévias e o Relatório Final. | [init.js](../js/reports/init.js) |
 | [Análises](Painel%20An%C3%A1lises/README.md) | Importa uma base CSV, XLS ou XLSX. A prévia fornece as linhas filtradas e as colunas visíveis às abas de estatísticas e comparação. | [index.js](../js/data-analysis/index.js) |
-| [Filtragem](Painel%20Filtragem/README.md) | Procura uma lista de valores em um arquivo ou em dados copiados. A finalidade escolhida define as colunas de busca e o conteúdo da prévia, da cópia e do CSV. | [init.js](../js/filter/init.js) |
+| [Export SPX](Painel%20Filtragem/README.md) | Procura uma lista de valores em um arquivo ou em dados copiados. A finalidade escolhida define as colunas de busca e o conteúdo da prévia, da cópia e do CSV. | [init.js](../js/filter/init.js) |
 
 A página de Configurações edita preferências usadas pelo painel Planilhas, pelo menu e pelo rodapé. Nome e turno também podem preencher os campos operacionais de Relatórios. [Página de Configurações](P%C3%A1gina%20de%20Configura%C3%A7%C3%B5es/README.md)
 
@@ -49,6 +49,6 @@ O texto completo de cada mensagem exibida na barra de notificações deve ter no
 
 ## Sessão da aba e arquivos baixados
 
-- **Salvamento automático.** O `sessionStorage` guarda os dados para restaurar o trabalho ao recarregar a mesma aba. Relatórios, Análises, Filtragem e Configurações gravam em chaves próprias. [Salvamento e importação de sessão](Menu%20Principal/salvamento-de-sessao.md)
+- **Salvamento automático.** O `sessionStorage` guarda os dados para restaurar o trabalho ao recarregar a mesma aba. Relatórios, Análises, Export SPX e Configurações gravam em chaves próprias. [Salvamento e importação de sessão](Menu%20Principal/salvamento-de-sessao.md)
 - **Arquivo de sessão.** **Salvar sessão** baixa um `.js` com os estados dos relatórios, o contexto da janela e as preferências. Ao reimportá-lo, o dashboard restaura esses dados e recalcula o Relatório Final. O arquivo permite retomar o trabalho após fechar a aba ou em outro navegador. [Formato e restauração da sessão](Menu%20Principal/salvamento-de-sessao.md#arquivo-de-sess%C3%A3o)
 - **Exportação do Relatório Final.** Quando os critérios de completude são atendidos, o dashboard gera um HTML com uma cópia dos dados da janela e os recursos de renderização incorporados. O arquivo pode ser aberto offline. [Critérios de completude](../js/reports/overall-analysis/completeness.js) · [Exportador HTML](../js/reports/overall-analysis/standalone-export.js)

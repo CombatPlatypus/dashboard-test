@@ -1288,8 +1288,13 @@ function renderSettingsInputs() {
     });
     document.querySelectorAll("[data-dashboard-profile-field]").forEach(input => {
         const value = dashboardSettingsState.profile[input.dataset.dashboardProfileField];
+        if (input.dataset.dashboardProfileField === "name") {
+            input.querySelector("option:disabled")?.remove();
+        }
         if (input instanceof HTMLSelectElement && !Array.from(input.options).some(option => option.value === value)) {
-            input.add(new Option(value, value));
+            const option = new Option(value, value);
+            option.disabled = input.dataset.dashboardProfileField === "name";
+            input.add(option);
         }
         input.value = value;
         window.jQuery?.(input).trigger("change.select2");
@@ -1534,6 +1539,7 @@ function bindDashboardSettingsEvents() {
             dashboardSettingsState.profile[field] = input.value;
             if (field === "name") {
                 const selectedOption = input.selectedOptions[0];
+                input.querySelector("option:disabled:not(:checked)")?.remove();
                 const email = selectedOption?.dataset.email || "";
                 dashboardSettingsState.profile.email = email;
                 const emailInput = document.querySelector('[data-dashboard-profile-field="email"]');
