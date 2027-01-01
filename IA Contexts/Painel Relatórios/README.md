@@ -58,6 +58,8 @@ Na lista da **Mesa de Recebimento**, as colunas Recebedor e Etiquetador exibem o
 
 Acompanha rotas expedidas, ranking de conferentes, erros e ocorrências por rua. O [importador de expedição](../../js/reports/expedition/import.js) identifica as colunas e monta os registros por rota. A [importação de erros](../../js/reports/expedition/errors-import.js) alimenta as visões de erros e ruas. O [estado](../../js/reports/expedition/state.js) reúne rotas, volumes, erros e ajustes usados no resumo e no Relatório Final.
 
+Na Base de Dados do Resumo da Operação, o resumo da Expedição e a Análise de Erros ocupam blocos separados por janela. A subaba aberta determina qual bloco o botão copia. [Destinos e estrutura da cópia](copia-de-dados-para-planilha.md#resumo-da-operação)
+
 A prévia do **Resumo de Expedição** começa pela coluna Conferentes. A janela vem do controle **Janela do Turno**, no topo do painel. [Estrutura da prévia](../../index.html)
 
 Na importação do Gestão Audit, o **Volume no Piso** soma a coluna **Total Initial Orders Inside AT/TO** das rotas cujo **AT/TO Validation Status** é diferente de `Validated`. A comparação ignora maiúsculas, minúsculas e espaços nas pontas. Status como `Not Validated`, `In Validation`, `Validado` e vazio entram na soma. O campo **No Piso** permite ajustar o total após importar, e a sessão restaura o valor salvo. [Cálculo](../../js/reports/expedition/state.js) · [Teste](../../tests/expedition-progress.test.mjs)
@@ -67,6 +69,8 @@ A barra **Progresso da Conferência** usa o mesmo componente visual de Processam
 Na lista do **Resumo de Expedição**, a coluna Conferente usa o mesmo formato da Mesa de Recebimento e da cópia para planilha. [Renderização da lista](../../js/reports/expedition/view.js)
 
 A subaba **Análise de Erros** fornece ao Relatório Final os mesmos totais por tipo, revertidos, saldo final e taxas que aparecem na Expedição. A configuração do gráfico **Acompanhamento dos Erros** é compartilhada entre a Expedição, a prévia do Relatório Final e o HTML offline. [Cálculo dos erros](../../js/reports/expedition/state.js) · [Gráfico compartilhado](../../js/reports/expedition/error-balance-chart.js)
+
+A **Taxa de Erros** divide os **Missorted Orders** das rotas validadas dos conferentes selecionados pela soma de **Total Initial Orders Inside AT/TO** de todas as rotas importadas, inclusive as pendentes e em validação. Um volume inicial zero ou indisponível aparece como travessão na taxa. A **Taxa Final** usa o saldo de erros após reversões e o volume final das rotas validadas. [Teste do cálculo](../../tests/expedition-withdrawn.test.mjs)
 
 Os ouvintes usam o tipo da alteração para decidir se atualizam progresso, ranking, erros ou ruas. Guardião altera a identificação da rua e os dados do gráfico de ocorrências. Duplicados, exceções e retirados ficam nos indicadores locais. O piso atualiza o volume no piso da Expedição e do Final. [Dependências](../../js/reports/expedition/state.js) · [Prévia](../../js/reports/expedition/view.js)
 
@@ -132,7 +136,7 @@ Após aplicar o filtro e as exclusões, as duas listas alimentam os campos do **
 
 A base importada ou restaurada fornece os BRs recebidos para o download da Collection Pool no [Planejamento](#planejamento). Entradas manuais do Backlog também alimentam o download. [Estado compartilhado](../../js/reports/parcel-sweeper/state.js) · [Exportador](../../js/reports/planning/collection-pool-export.js)
 
-A cópia para **Base de Dados** monta os indicadores e a distribuição por operador a partir do resumo compartilhado no momento do clique. O bloco `C185:J199` inclui até 10 operadores e independe dos filtros de pacotes e dos ajustes de classificação. [Cópia do Parcel Sweeper](copia-de-dados-para-planilha.md#parcel-sweeper)
+A cópia do Parcel Sweeper para a Base de Dados do Resumo da Operação foi descontinuada. O relatório oferece a cópia em imagem e os botões de BRs das tabelas de pacotes.
 
 Verifique cobertura, filtros e classificação em [parcel-sweeper.test.mjs](../../tests/parcel-sweeper.test.mjs) e [parcel-sweeper-overrides.test.mjs](../../tests/parcel-sweeper-overrides.test.mjs). A [suíte de cópia dos BRs](../../tests/parcel-sweeper-copy.test.mjs) cobre os filtros nas duas tabelas.
 
@@ -142,7 +146,7 @@ Agrupa os pacotes por TO nas categorias **Return / Missorted**, **Liquidate** e 
 
 A prévia e sua cópia em imagem exibem o total geral, os três totais por categoria, a composição, a distribuição por TO e as listas de BRs. A rosca usa vermelho para **Return / Missorted**, azul para **Liquidate** e amarelo para **Confiscado**. O Relatório Final e sua exportação HTML exibem os três totais por categoria e a mesma composição. Quando só os códigos BR mudam, a prévia atualiza as tabelas correspondentes. O gráfico e o bloco do Final acompanham mudanças nos totais. [Modelo](../../js/reports/reverse/model.js) · [Prévia](../../js/reports/reverse/view.js) · [HTML exportado](../../final-report.html)
 
-O botão de cópia do resumo lê os totais e a lista atual no clique. O bloco `C201:J215` da **Base de Dados** inclui os indicadores e a distribuição de até 10 TOs. [Cópia do resumo da Reversa](copia-de-dados-para-planilha.md#resumo-da-reversa)
+O botão de cópia do resumo preenche **Reversa no Piso** em `C175:J178` da **Base de Dados**, com os totais das três categorias e o total geral. [Cópia do resumo da Reversa](copia-de-dados-para-planilha.md#resumo-da-reversa)
 
 Os botões de cópia nas tabelas de pacotes enviam o **Código BR** e a **Respectiva TO** em duas colunas, na ordem exibida em cada tabela. [Cópia das listas de pacotes](copia-de-dados-para-planilha.md#listas-de-pacotes-da-reversa)
 

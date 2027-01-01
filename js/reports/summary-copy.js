@@ -7,35 +7,25 @@ import { getExpeditionChangeScope, getExpeditionState, getExpeditionSummary, get
 import { getPlanningState, subscribePlanningState } from "./planning/state.js";
 import { hasPlanningExportInputChanged } from "./planning/calculations.js";
 import { columnWidths as planningColumnWidths, createPlanningClipboardRows, getPlanningClipboardData } from "./planning/clipboard.js";
-import { formatParcelOperatorName } from "./parcel-sweeper/model.js";
-import { getParcelSnapshot, getParcelStateSummary, hasParcelRowsChanged, subscribeParcelState } from "./parcel-sweeper/state.js";
-import {
-    REVERSE_TYPE_DEFINITIONS, REVERSE_TYPE_KEYS, getReverseDistribution, getReverseTotals, normalizeReverseTransfers,
-} from "./reverse/model.js";
+import { getReverseTotals, normalizeReverseTransfers } from "./reverse/model.js";
 import { getReverseSnapshot, getReverseStateTotals, subscribeReverseState } from "./reverse/state.js";
 import { setReportNotification } from "./report-notifications.js";
 
-const shiftRows = { AM: 7, PM1: 67, PM2: 127 };
+const shiftRows = { AM: 6, PM1: 61, PM2: 116 };
 const operationDataSheet = "Base de Dados";
-// Each window reserves rows 7:62, 67:122 or 127:182 for the two report blocks.
-const summaryRowCount = 56;
+const operatorCapacity = 41;
 const shiftClipboardReports = {
-    receipt: { column: "C", label: "Resumo de processamento", list: "recebedores", headerRows: 7 },
-    expedition: { column: "G", label: "Resumo de expedição e erros", list: "conferentes", headerRows: 16 },
+    receipt: { column: "C", label: "Resumo de processamento", list: "recebedores" },
+    expedition: { column: "G", label: "Resumo de expedição", list: "conferentes" },
 };
-const parcelClipboardDestination = {
-    target: "C185", sheet: operationDataSheet, label: "Relatório Parcel Sweeper", shift: null, copyError: "",
-};
-const parcelOperatorCapacity = 10;
 const reverseClipboardDestination = {
-    target: "C201", sheet: operationDataSheet, label: "Resumo de reversa", shift: null, copyError: "",
+    target: "C175", sheet: operationDataSheet, label: "Resumo de reversa", shift: null, copyError: "",
 };
-const reverseTransferCapacity = 10;
-const operationDataStyle = { background: "#101010", fontSize: 10, border: true };
-const operationStripedStyle = { ...operationDataStyle, background: "#1b1b1b" };
-const operationHeadingStyle = { ...operationDataStyle, background: "#262626", fontSize: 11 };
-const operationTitleStyle = { ...operationHeadingStyle, background: "#333333", fontSize: 12 };
 const shiftClipboardPalette = { background: "#101010", color: "#f8faf8", borderColor: "#626262" };
+const errorDataStyle = { ...shiftClipboardPalette, fontSize: 10, border: true };
+const errorHeaderStyle = { ...errorDataStyle, fontSize: 11 };
+const reverseValueStyle = { background: "#101010", fontSize: 20, border: true };
+const reverseHeaderStyle = { background: "#333333", fontSize: 11, border: true };
 const rateFormatter = new Intl.NumberFormat("pt-BR", {
     style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2,
 });
@@ -62,9 +52,8 @@ function sheetsColor(hex) {
 
 function createStyledCellAttributes({
     background, fontSize, bold, border, borderSides, borderColor = "#626262", bottom, inlineFormattingOnly,
-    textAlign = "center",
+    textAlign = "center", color = "#e4e6eb",
 }) {
-    const color = "#e4e6eb";
     const alignment = bottom ? "bottom" : "middle";
     const stroke = `1px solid ${borderColor}`;
     const borderCss = borderSides
@@ -143,20 +132,22 @@ function createClipboardTable(rows, { columnWidth = 150, columnWidths, palette, 
 }
 
 function getShiftClipboardStatus(kind, shift, hasData, operatorCount) {
-    const { column, label, list, headerRows } = shiftClipboardReports[kind];
-    const listCapacity = summaryRowCount - headerRows;
-    const copyError = operatorCount > listCapacity
-        ? `A lista de ${list} tem ${operatorCount} registros, mas a janela ${shift} comporta ${listCapacity}. Reduza a seleção antes de copiar.`
+    const { column, label, list } = shiftClipboardReports[kind];
+    const copyError = operatorCount > operatorCapacity
+        ? `A lista de ${list} tem ${operatorCount} registros, mas a janela ${shift} comporta ${operatorCapacity}. Reduza a seleção antes de copiar.`
         : "";
     return { target: `${column}${shiftRows[shift]}`, sheet: operationDataSheet, label, shift, hasData, copyError };
 }
 
 function getReportSummaryCopyStatus(kind) {
     if (kind === "planning") return getPlanningClipboardData(getPlanningState()).status;
-    if (kind === "parcel") return { ...parcelClipboardDestination, hasData: getParcelSnapshot().rows.length > 0 };
     if (kind === "reverse") return { ...reverseClipboardDestination, hasData: getReverseSnapshot().transfers.length > 0 };
 
     const { window: shift } = getReportContext();
+    if (kind === "expeditionErrors") {
+        const state = getExpeditionState();
+        return getErrorClipboardStatus(shift, state.routes.length > 0 || state.hasErrorData);
+    }
     if (kind === "receipt") {
         const count = getReceiptState().operators.filter(operator => operator.selected !== false).length;
         return getShiftClipboardStatus(kind, shift, count > 0 || getReceiptLinehaulSummary().hasData, count);
@@ -164,81 +155,43 @@ function getReportSummaryCopyStatus(kind) {
     if (kind === "expedition") {
         const state = getExpeditionState();
         const summary = getExpeditionSummary(state);
-        return getShiftClipboardStatus(kind, shift, summary.hasData || state.hasErrorData === true, summary.operatorCount);
+        return getShiftClipboardStatus(kind, shift, summary.hasData, summary.operatorCount);
     }
     throw new Error("Tipo de resumo inválido.");
 }
 
-function operationCell(value, span = 1, style = operationDataStyle) {
-    return { value, span, style, rowSpan: 1 };
+function operationCell(value, span, style, rowSpan = 1) {
+    return { value, span, style, rowSpan };
 }
 
-function operationPercentCell(value, span, style) {
-    const cell = operationCell(value, span, style);
+function errorPercentCell(value) {
+    const cell = operationCell(value, 2, errorDataStyle);
     return value == null ? cell : { ...cell, textValue: rateFormatter.format(value), numberFormat: "0.00%" };
 }
 
-function createParcelClipboardRows(summary) {
-    const totals = summary.hasData ? summary : {};
-    const coverage = summary.expectedTotalCount > 0
-        ? summary.expectedScannedCount / summary.expectedTotalCount
-        : null;
+function getErrorClipboardStatus(shift, hasData) {
+    return { target: `C${shiftRows[shift] + 48}`, sheet: operationDataSheet, label: "Quadro de erros", shift, hasData };
+}
+
+function createErrorClipboardRows(analysis) {
+    const headers = labels => labels.map(label => operationCell(label, 2, errorHeaderStyle));
+    const value = quantity => operationCell(quantity, 2, errorDataStyle);
     return [
-        [operationCell("Relatório Parcel Sweeper", 8, operationTitleStyle)],
-        [
-            operationCell("Porcentagem Total", 2, operationHeadingStyle),
-            ...["Total de Bipado", "Não Escaneados", "Pacotes Backlog", "Pacotes Exception"]
-                .map(label => operationCell(label, 1, operationHeadingStyle)),
-            operationCell("Pacotes Missorted", 2, operationHeadingStyle),
-        ],
-        [
-            operationPercentCell(coverage), operationCell(summary.hasData ? "-" : null),
-            operationCell(totals.scannedCount), operationCell(totals.unscannedCount),
-            operationCell(totals.backlogCount), operationCell(totals.exceptionCount),
-            operationCell(totals.missortedCount, 2),
-        ],
-        [operationCell("Distribuição por Operador", 8, operationHeadingStyle)],
-        [
-            operationCell("Operador", 4, operationHeadingStyle),
-            operationCell("Quantidade", 2, operationHeadingStyle),
-            operationCell("Percentual", 2, operationHeadingStyle),
-        ],
-        ...Array.from({ length: parcelOperatorCapacity }, (_, index) => {
-            const operator = summary.operatorStats[index];
-            const style = index % 2 === 0 ? operationDataStyle : operationStripedStyle;
-            return [
-                operationCell(operator && formatParcelOperatorName(operator.operator), 4, style),
-                operationCell(operator?.count, 2, style),
-                operationPercentCell(operator?.percentage, 2, style),
-            ];
-        }),
+        [operationCell("Análise de Erros", 8, { ...errorHeaderStyle, fontSize: 12 })],
+        headers(["Sorting", "Etiquetagem", "Revertidos", "Taxa de Revertidos"]),
+        [value(analysis.sortingErrors), value(analysis.labelingErrors), value(analysis.totalRevertedErrors), errorPercentCell(analysis.revertedRate)],
+        headers(["Total de Erros", "Taxa de Erros", "Saldo Final", "Taxa Final"]),
+        [value(analysis.totalErrors), errorPercentCell(analysis.errorRate), value(analysis.finalErrors), errorPercentCell(analysis.finalRate)],
     ];
 }
 
-function createReverseClipboardRows(totals, transfers) {
-    const distribution = getReverseDistribution(transfers.slice(-reverseTransferCapacity), totals.total);
+function createReverseClipboardRows(totals) {
+    const { returnMissorted, liquidate, confiscated } = totals.quantities;
     return [
-        [operationCell("Relatório da Reversa", 8, operationTitleStyle)],
-        [
-            operationCell("Total da Reversa", 2, operationHeadingStyle),
-            ...REVERSE_TYPE_KEYS.map(type => operationCell(REVERSE_TYPE_DEFINITIONS[type].label, 2, operationHeadingStyle)),
-        ],
-        [
-            operationCell(totals.hasData ? totals.total : null, 2),
-            ...REVERSE_TYPE_KEYS.map(type => operationCell(totals.hasData ? totals.quantities[type] : null, 2)),
-        ],
-        [operationCell("Distribuição por TO", 8, operationHeadingStyle)],
-        ["TO", "Quantidade", "Percentual", "Tipo"].map(label => operationCell(label, 2, operationHeadingStyle)),
-        ...Array.from({ length: reverseTransferCapacity }, (_, index) => {
-            const transfer = distribution[index];
-            const style = index % 2 === 0 ? operationDataStyle : operationStripedStyle;
-            return [
-                operationCell(transfer?.to, 2, style),
-                operationCell(transfer?.quantity, 2, style),
-                operationPercentCell(transfer?.percentage, 2, style),
-                operationCell(transfer?.typeLabel, 2, style),
-            ];
-        }),
+        [operationCell("Reversa no Piso", 8, { ...reverseHeaderStyle, fontSize: 12 })],
+        ["Return / Missorting", "Liquidate", "Confiscado", "Total"].map(label => operationCell(label, 2, reverseHeaderStyle)),
+        [returnMissorted, liquidate, confiscated, totals.total].map(value => operationCell(totals.hasData ? value : null, 2, reverseValueStyle, 2)),
+        Array(8).fill(null),
     ];
 }
 
@@ -248,14 +201,12 @@ function createReportSummaryClipboard(kind, {
     linehaul,
     expedition,
     planning,
-    parcel,
     reverse,
 } = {}) {
-    const cell = (value, span = 2, fontSize = 10, fontFamily = "Roboto") => ({ value, span, fontSize, fontFamily });
+    const cell = (value, span = 2, fontSize = 10, fontFamily = "Open Sans") => ({ value, span, fontSize, fontFamily });
     const pair = (...values) => values.map(value => cell(value));
     const heading = (...values) => values.map(value => cell(value, 2, 11));
     const title = (value, fontSize = 12) => [cell(value, 4, fontSize)];
-    const rate = value => value === null || value === undefined ? "" : rateFormatter.format(value);
 
     if (kind === "planning") {
         const state = planning ?? getPlanningState();
@@ -267,29 +218,19 @@ function createReportSummaryClipboard(kind, {
             columnWidths: planningColumnWidths, getRowHeight: index => index === 2 ? 20 : 30,
         }) };
     }
-    if (kind === "parcel") {
-        const summary = getParcelStateSummary(parcel ?? getParcelSnapshot());
-        const operatorCount = summary.operatorStats.length;
-        const copyNotice = operatorCount > parcelOperatorCapacity
-            ? `A lista inclui ${parcelOperatorCapacity} de ${operatorCount} operadores.`
-            : "";
-        const rows = createParcelClipboardRows(summary);
+    if (kind === "expeditionErrors") {
+        const analysis = getExpeditionErrorAnalysis(expedition ?? getExpeditionState(), { includeStreets: false });
+        const shift = (context ?? getReportContext()).window;
         return {
-            ...createClipboardTable(rows, { getRowHeight: () => 35 }),
-            ...parcelClipboardDestination, hasData: summary.hasData, copyNotice,
+            ...getErrorClipboardStatus(shift, analysis.hasSpXData || analysis.hasErrorData),
+            ...createClipboardTable(createErrorClipboardRows(analysis), { getRowHeight: () => 30 }),
         };
     }
     if (kind === "reverse") {
-        const transfers = reverse ? normalizeReverseTransfers(reverse.transfers) : getReverseSnapshot().transfers;
-        const totals = reverse ? getReverseTotals(transfers) : getReverseStateTotals();
-        const copyNotice = transfers.length > reverseTransferCapacity
-            ? `A lista inclui ${reverseTransferCapacity} de ${transfers.length} TOs.`
-            : "";
+        const totals = reverse ? getReverseTotals(normalizeReverseTransfers(reverse.transfers)) : getReverseStateTotals();
         return {
-            ...createClipboardTable(createReverseClipboardRows(totals, transfers), {
-                getRowHeight: index => index < 3 ? 35 : 30,
-            }),
-            ...reverseClipboardDestination, hasData: totals.hasData, copyNotice,
+            ...reverseClipboardDestination, hasData: totals.hasData,
+            ...createClipboardTable(createReverseClipboardRows(totals), { getRowHeight: () => 30 }),
         };
     }
     let rows;
@@ -314,14 +255,13 @@ function createReportSummaryClipboard(kind, {
         ];
         operators = (receipt.operators ?? []).filter(operator => operator.selected !== false);
         createOperatorRow = operator => [formatReportPersonWithOps(operator?.receiver), formatReportPersonWithOps(operator?.labeler), operator?.packagesReceived, operator?.errorQuantity]
-            .map(value => cell(value, 1, 10, "Arial"));
+            .map(value => cell(value, 1));
         hasData = unloaded.hasData || received.receivedVolume !== null || operators.length > 0;
     } else if (kind === "expedition") {
         expedition ??= getExpeditionState();
         const summary = getExpeditionSummary(expedition);
-        const analysis = getExpeditionErrorAnalysis(expedition, { summary, includeStreets: false });
         rows = [
-            title("Última Expedição"),
+            title("Última Expedição", 11),
             heading("Rotas Conferidas", "Volume Expedido e Inicial"),
             [cell(summary.hasData ? summary.validatedRoutes : null),
                 cell(summary.hasData ? summary.volumeChecked : null, 1),
@@ -329,33 +269,22 @@ function createReportSummaryClipboard(kind, {
             heading("Volume no Piso", "Duração"),
             pair(summary.hasData ? summary.floorVolume : null,
                 summary.hasData ? formatDuration(summary.expeditionDurationSeconds) : null),
-            title("Análise de Erros"),
-            heading("Sorting", "Etiquetagem"),
-            pair(analysis.sortingErrors, analysis.labelingErrors),
-            heading("Revertidos", "Taxa de Revertidos"),
-            pair(analysis.totalRevertedErrors, rate(analysis.revertedRate)),
-            heading("Total de Erros", "Taxa de Erros"),
-            pair(analysis.totalErrors, rate(analysis.errorRate)),
-            heading("Saldo Final", "Taxa Final"),
-            pair(analysis.finalErrors, rate(analysis.finalRate)),
             title("Lista de Conferentes"),
             [cell("Conferente SPX", 2, 11), cell("Rotas Feitas", 1, 11), cell("Tempo Médio", 1, 11)],
         ];
         operators = getExpeditionOperatorRanking(expedition).filter(operator => operator.selected !== false);
         createOperatorRow = operator => [cell(formatReportPersonWithOps(operator?.operator)), cell(operator?.routesChecked, 1),
             cell(formatDuration(operator?.averageDurationSeconds), 1)];
-        hasData = analysis.hasSpXData || analysis.hasErrorData;
+        hasData = summary.hasData;
     } else {
         throw new Error("Tipo de resumo inválido.");
     }
 
     const status = getShiftClipboardStatus(kind, (context ?? getReportContext()).window, hasData, operators.length);
-    const listCapacity = summaryRowCount - shiftClipboardReports[kind].headerRows;
     // Empty rows remove names left by a previous, longer list without touching the next window.
-    rows.push(...Array.from({ length: listCapacity }, (_, index) => createOperatorRow(operators[index])));
-    const rowHeight = status.shift === "PM1" ? 21 : 30;
+    rows.push(...Array.from({ length: operatorCapacity }, (_, index) => createOperatorRow(operators[index])));
     return { ...createClipboardTable(rows, {
-        palette: shiftClipboardPalette, getRowHeight: index => index === 0 ? 35 : rowHeight,
+        palette: shiftClipboardPalette, getRowHeight: () => 30,
     }), ...status };
 }
 
@@ -423,11 +352,8 @@ function bindReportSummaryCopyButton(button, {
 
         try {
             await writeSummaryClipboard(payload);
-            const instruction = payload.copyNotice
-                ? `Use Ctrl+V. ${payload.copyNotice}`
-                : "Use Ctrl+V para manter mesclagens e alinhamento.";
             setReportNotification({ reportId, type: "success",
-                message: `${payload.label} copiado. Cole em ${destination(payload)}${payload.shift ? ` (${payload.shift})` : ""}. ${instruction}`,
+                message: `${payload.label} copiado. Cole em ${destination(payload)}${payload.shift ? ` (${payload.shift})` : ""}. Use Ctrl+V para manter mesclagens e alinhamento.`,
             });
         } catch {
             setReportNotification({ reportId, type: "error",
@@ -450,7 +376,7 @@ function initializeReportSummaryCopy(root = document) {
     const receiptButton = root.querySelector("#receiptCopySummaryButton");
     const expeditionButton = root.querySelector("#expeditionCopySummaryButton");
     const planningButton = root.querySelector("#planningCopySummaryButton");
-    const parcelButton = root.querySelector("#parcelCopySummaryButton");
+    const errorsButton = root.querySelector("#expeditionCopyErrorsButton");
     const reverseButton = root.querySelector("#reverseCopySummaryButton");
     const receiptBound = bindReportSummaryCopyButton(receiptButton, {
         reportId: "receipt", kind: "receipt",
@@ -478,10 +404,10 @@ function initializeReportSummaryCopy(root = document) {
             if (hasPlanningExportInputChanged(change, state) || change.type === "lh-updated" || change.type.startsWith("to-")) render();
         })],
     });
-    const parcelBound = bindReportSummaryCopyButton(parcelButton, {
-        reportId: "parcel", kind: "parcel",
-        subscribe: [render => subscribeParcelState((state, change) => {
-            if (hasParcelRowsChanged(change)) render();
+    const errorsBound = bindReportSummaryCopyButton(errorsButton, {
+        reportId: "expedition", kind: "expeditionErrors",
+        subscribe: [render => subscribeExpeditionState((_, change) => {
+            if (getExpeditionChangeScope(change).availability) render();
         })],
     });
     const reverseBound = bindReportSummaryCopyButton(reverseButton, {
@@ -490,7 +416,7 @@ function initializeReportSummaryCopy(root = document) {
             if (change.type !== "reverse-transfer-updated") render();
         })],
     });
-    return receiptBound && expeditionBound && planningBound && parcelBound && reverseBound;
+    return receiptBound && expeditionBound && planningBound && errorsBound && reverseBound;
 }
 
 export {

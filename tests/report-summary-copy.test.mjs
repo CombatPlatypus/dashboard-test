@@ -11,7 +11,6 @@ import { resetReceiptReport, restoreReceiptState, subscribeReceiptState } from "
 import { resetReceiptLinehaulState, restoreReceiptLinehaulState, subscribeReceiptLinehaulState } from "../js/reports/receipt/linehaul-state.js";
 import { resetExpeditionReport, restoreExpeditionState } from "../js/reports/expedition/state.js";
 import { resetPlanningReport, restorePlanningState } from "../js/reports/planning/state.js";
-import { replaceParcelRows, resetParcelReport, restoreParcelState, toggleParcelOperatorBulky, updateParcelFilter } from "../js/reports/parcel-sweeper/state.js";
 import { resetReverseReport, restoreReverseState, upsertReverseTransfer } from "../js/reports/reverse/state.js";
 
 const require = createRequire(import.meta.url);
@@ -27,14 +26,6 @@ const routes = [{
     validationOperator: "Ana", validationStartTime: "2026-10-23 08:00:00",
     validationEndTime: "2026-10-23 09:05:30", validationDurationSeconds: 3930,
 }];
-const parcelRows = [
-    { trackingNumber: "BR1", countType: "Backlog", expected: "Y", operator: "[Ops100]ANA TESTE" },
-    { trackingNumber: "BR2", countType: "Exception", expected: "Y", operator: "[ops100]ana teste" },
-    { trackingNumber: "BR3", countType: "Missing", expected: "Y", operator: "[Ops100]ANA TESTE" },
-    { trackingNumber: "BR4", countType: "Missing", expected: "Y" },
-    { trackingNumber: "BR5", countType: "Mis-sorted", expected: "N", operator: "[Ops200]CAIO TESTE" },
-    { trackingNumber: "BR6", countType: "Exception", expected: "N" },
-];
 const reverseTransfers = [
     { to: "TO1", quantities: { return: 5, missorted: 2, liquidate: 0, confiscated: 1 } },
     { to: "TO2", quantities: { return: 3, missorted: 0, liquidate: 7, confiscated: 2 } },
@@ -45,7 +36,6 @@ beforeEach(() => {
     resetReceiptLinehaulState();
     resetExpeditionReport();
     resetPlanningReport();
-    resetParcelReport();
     resetReverseReport();
     restoreReportContext({ window: "AM", plannedVolume: 1500 });
 });
@@ -274,13 +264,13 @@ test("planejamento preenche as últimas células permitidas e informa quando as 
     }
 });
 
-test("processamento inclui o resumo e a lista dos recebedores selecionados em C7:F62", () => {
+test("processamento inclui o resumo e a lista dos recebedores selecionados em C6:F53", () => {
     populate();
     const payload = createReportSummaryClipboard("receipt");
-    assert.equal(payload.target, "C7");
+    assert.equal(payload.target, "C6");
     assert.equal(payload.hasData, true);
     const rows = matrix(payload);
-    assert.equal(rows.length, 56);
+    assert.equal(rows.length, 48);
     assert.deepEqual(rows.slice(0, 9), [
         ["Último Processamento", "", "", ""],
         ["LHs Descarregados", "", "Volume Descarregado", ""],
@@ -307,234 +297,71 @@ test("processamento inclui o resumo e a lista dos recebedores selecionados em C7
     assert.equal(sheet.D9.v, 0);
 });
 
-test("expedição inclui resumo, erros e lista de conferentes em G7:J62", () => {
+test("expedição inclui resumo e lista de conferentes em G6:J53", () => {
     populate();
     const payload = createReportSummaryClipboard("expedition");
-    assert.equal(payload.target, "G7");
+    assert.equal(payload.target, "G6");
     assert.equal(payload.hasData, true);
     const rows = matrix(payload);
-    assert.equal(rows.length, 56);
-    assert.deepEqual(rows.slice(0, 17), [
+    assert.equal(rows.length, 48);
+    assert.deepEqual(rows.slice(0, 8), [
         ["Última Expedição", "", "", ""],
         ["Rotas Conferidas", "", "Volume Expedido e Inicial", ""],
         ["1", "", "1000", "1250"],
         ["Volume no Piso", "", "Duração", ""],
         ["100", "", "01:05:30", ""],
-        ["Análise de Erros", "", "", ""],
-        ["Sorting", "", "Etiquetagem", ""],
-        ["30", "", "20", ""],
-        ["Revertidos", "", "Taxa de Revertidos", ""],
-        ["10", "", "20,00%", ""],
-        ["Total de Erros", "", "Taxa de Erros", ""],
-        ["50", "", "4,00%", ""],
-        ["Saldo Final", "", "Taxa Final", ""],
-        ["40", "", "4,00%", ""],
         ["Lista de Conferentes", "", "", ""],
         ["Conferente SPX", "", "Rotas Feitas", "Tempo Médio"],
         ["Ana", "", "1", "01:05:30"],
     ]);
-    assert.ok(rows.slice(17).every(row => row.every(value => value === "")));
+    assert.ok(rows.slice(8).every(row => row.every(value => value === "")));
     const workbook = XLSX.read(payload.html, { type: "string" });
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    assert.equal(sheet["!merges"].length, 67);
+    assert.equal(sheet["!merges"].length, 51);
     assert.ok(sheet["!merges"].some(range => XLSX.utils.encode_range(range) === "C2:D2"));
     assert.ok(!sheet["!merges"].some(range => XLSX.utils.encode_range(range) === "C3:D3"));
     assert.deepEqual([sheet.C3.v, sheet.D3.v], [1000, 1250]);
     assert.ok(sheet["!merges"].some(range => XLSX.utils.encode_range(range) === "A6:D6"));
-    assert.ok(sheet["!merges"].some(range => XLSX.utils.encode_range(range) === "C14:D14"));
-    assert.ok(sheet["!merges"].some(range => XLSX.utils.encode_range(range) === "A15:D15"));
-    assert.ok(sheet["!merges"].some(range => XLSX.utils.encode_range(range) === "A17:B17"));
-    assert.equal(sheet.A17.v, "Ana");
-    assert.equal(sheet.C17.v, 1);
+    assert.ok(sheet["!merges"].some(range => XLSX.utils.encode_range(range) === "A48:B48"));
+    assert.equal(sheet.A8.v, "Ana");
+    assert.equal(sheet.C8.v, 1);
     assert.doesNotMatch(payload.text, /Processamento|Volume Recebido/);
 });
 
-test("parcel copia indicadores e distribuição por operador em C185:J199", () => {
-    replaceParcelRows(parcelRows);
-    const payload = createReportSummaryClipboard("parcel");
-    assert.equal(payload.target, "C185");
-    assert.equal(payload.sheet, "Base de Dados");
-    assert.equal(payload.hasData, true);
-    assert.equal(payload.copyError, "");
-    const rows = matrix(payload);
-    assert.equal(rows.length, 15);
-    assert.ok(rows.every(row => row.length === 8));
-    assert.deepEqual(rows.slice(0, 7), [
-        ["Relatório Parcel Sweeper", "", "", "", "", "", "", ""],
-        ["Porcentagem Total", "", "Total de Bipado", "Não Escaneados", "Pacotes Backlog", "Pacotes Exception", "Pacotes Missorted", ""],
-        ["50,00%", "-", "4", "2", "1", "2", "1", ""],
-        ["Distribuição por Operador", "", "", "", "", "", "", ""],
-        ["Operador", "", "", "", "Quantidade", "", "Percentual", ""],
-        ["[Ops100] Ana", "", "", "", "2", "", "66,67%", ""],
-        ["[Ops200] Caio", "", "", "", "1", "", "33,33%", ""],
-    ]);
-    assert.ok(rows.slice(7).every(row => row.every(value => value === "")));
-    const workbook = XLSX.read(payload.html, { type: "string" });
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    assert.deepEqual(sheet["!merges"].map(XLSX.utils.encode_range), [
-        "A1:H1", "A2:B2", "G2:H2", "G3:H3", "A4:H4",
-        ...Array.from({ length: 11 }, (_, index) => index + 5)
-            .flatMap(row => [`A${row}:D${row}`, `E${row}:F${row}`, `G${row}:H${row}`]),
-    ]);
-    assert.equal(sheet.B3.v, "-");
-    assert.deepEqual(["C3", "D3", "E3", "F3", "G3"].map(address => sheet[address].v), [4, 2, 1, 2, 1]);
-    assert.equal(sheet.A6.v, "[Ops100] Ana");
-    assert.equal(sheet.E6.v, 2);
-    assert.equal([...payload.html.matchAll(/<col width="150"/g)].length, 8);
-    assert.equal([...payload.html.matchAll(/<tr style="height:35px">/g)].length, 15);
-    const percentages = [...payload.html.matchAll(/data-sheets-value="([^"]+)" data-sheets-numberformat="([^"]+)">([^<]+)</g)];
-    const decode = attribute => JSON.parse(attribute.replaceAll("&quot;", '"'));
-    assert.deepEqual(percentages.map(([, value, , text]) => [decode(value), text]), [
-        [{ "1": 3, "3": 0.5 }, "50,00%"],
-        [{ "1": 3, "3": 2 / 3 }, "66,67%"],
-        [{ "1": 3, "3": 1 / 3 }, "33,33%"],
-    ]);
-    for (const [, , format] of percentages) {
-        assert.equal(decode(format)["2"], "0.00%");
+test("a análise de erros ocupa seu próprio bloco de cinco linhas em cada janela", () => {
+    populate();
+    for (const [window, target] of [["AM", "C54"], ["PM1", "C109"], ["PM2", "C164"]]) {
+        const payload = createReportSummaryClipboard("expeditionErrors", { context: { window } });
+        assert.equal(payload.target, target);
+        assert.deepEqual(matrix(payload), [
+            ["Análise de Erros", "", "", "", "", "", "", ""],
+            ["Sorting", "", "Etiquetagem", "", "Revertidos", "", "Taxa de Revertidos", ""],
+            ["30", "", "20", "", "10", "", "20,00%", ""],
+            ["Total de Erros", "", "Taxa de Erros", "", "Saldo Final", "", "Taxa Final", ""],
+            ["50", "", "4,00%", "", "40", "", "4,00%", ""],
+        ]);
+        assert.equal((payload.html.match(/data-sheets-numberformat=/g) ?? []).length, 3);
     }
-    assert.match(payload.html, /background-color:#333333[^"]*font-family:Open Sans;.*font-size:12pt/);
-    assert.match(payload.html, /background-color:#262626/);
-    assert.match(payload.html, /background-color:#1b1b1b/);
-    assert.match(payload.html, /text-align:center;vertical-align:middle;white-space:nowrap;border:1px solid #626262/);
 });
 
-test("parcel mantém zeros reais e deixa a porcentagem vazia quando não há base de cobertura", () => {
-    let payload = createReportSummaryClipboard("parcel");
-    assert.equal(payload.hasData, false);
-    assert.deepEqual(matrix(payload)[2], Array(8).fill(""));
-    replaceParcelRows([{ trackingNumber: "BR1", countType: "Missing", expected: "Y" }]);
-    payload = createReportSummaryClipboard("parcel");
-    assert.equal(payload.hasData, true);
-    assert.deepEqual(matrix(payload)[2], ["0,00%", "-", "0", "1", "0", "0", "0", ""]);
-    replaceParcelRows(parcelRows.map(row => ({ ...row, expected: "N" })));
-    payload = createReportSummaryClipboard("parcel");
-    assert.deepEqual(matrix(payload)[2], ["", "-", "4", "2", "1", "2", "1", ""]);
-    replaceParcelRows(parcelRows.map(({ expected, ...row }) => row));
-    assert.equal(matrix(createReportSummaryClipboard("parcel"))[2][0], "66,67%");
-});
-
-test("parcel copia o resumo completo em C185 independentemente da janela, do filtro e da classificação manual", () => {
-    replaceParcelRows(parcelRows);
-    const original = createReportSummaryClipboard("parcel");
-    toggleParcelOperatorBulky("[Ops100]ANA TESTE");
+test("a reversa copia quatro totais com as mesclagens do quadro Reversa no Piso", () => {
+    const empty = createReportSummaryClipboard("reverse");
+    assert.equal(empty.hasData, false);
+    assert.deepEqual(matrix(empty)[2], Array(8).fill(""));
+    restoreReverseState({ transfers: reverseTransfers });
     for (const window of ["AM", "PM1", "PM2"]) {
         updateReportContextField("window", window);
-        for (const filter of ["backlog", "exception", "all"]) {
-            updateParcelFilter(filter);
-            const payload = createReportSummaryClipboard("parcel");
-            assert.equal(payload.text, original.text);
-            assert.equal(payload.html, original.html);
-            assert.equal(payload.target, "C185");
-            assert.equal(payload.shift, null);
-        }
-    }
-});
-
-test("botão do parcel acompanha importação, limpeza e restauração e orienta colar na Base de Dados", async t => {
-    const { nativeCopies, parcelNotification, parcelText } = setup(t, {}, { nativeCopy: true, clipboardItem: false });
-    const { parcel, root } = createCopyButtons();
-    assert.equal(initializeReportSummaryCopy(root), true);
-    assert.equal(initializeReportSummaryCopy(root), true);
-    assert.equal(parcel.listeners.click.length, 1);
-    assert.equal(parcel.disabled, true);
-    await parcel.fire();
-    assert.equal(nativeCopies.length, 0);
-    replaceParcelRows(parcelRows);
-    assert.equal(parcel.disabled, false);
-    await parcel.fire();
-    const payload = createReportSummaryClipboard("parcel");
-    assert.equal(nativeCopies[0]["text/plain"], payload.text);
-    assert.equal(nativeCopies[0]["text/html"], payload.html);
-    assert.equal(parcelNotification.dataset.notificationType, "success");
-    assert.equal(parcelText.textContent,
-        "Relatório Parcel Sweeper copiado. Cole em C185 da aba Base de Dados. Use Ctrl+V para manter mesclagens e alinhamento.");
-    assert.equal(parcel.attributes["aria-busy"], undefined);
-    resetParcelReport();
-    assert.equal(parcel.disabled, true);
-    await parcel.fire();
-    assert.equal(nativeCopies.length, 1);
-    restoreParcelState({ rows: [{ trackingNumber: "BR1", countType: "Mis-sorted", expected: "Y" }] });
-    assert.equal(parcel.disabled, false);
-    await parcel.fire();
-    const restored = matrix({ text: nativeCopies[1]["text/plain"] });
-    assert.deepEqual(restored[2], ["100,00%", "-", "1", "0", "0", "0", "1", ""]);
-    assert.ok(restored.slice(5).every(row => row.every(value => value === "")));
-});
-
-test("parcel avisa quando há mais que 10 operadores e mantém os totais de todo o relatório", async t => {
-    const { nativeCopies, parcelText } = setup(t, {}, { nativeCopy: true });
-    const { parcel, root } = createCopyButtons();
-    initializeReportSummaryCopy(root);
-    replaceParcelRows(Array.from({ length: 13 }, (_, index) => ({
-        trackingNumber: `BR${index}`, countType: "Backlog",
-        operator: `[Ops${100 + index}] Pessoa`,
-    })));
-    await parcel.fire();
-    const rows = matrix({ text: nativeCopies[0]["text/plain"] });
-    assert.deepEqual(rows[2], ["100,00%", "-", "13", "0", "13", "0", "0", ""]);
-    assert.equal(rows.length, 15);
-    assert.equal(rows[14][0], "[Ops109] Pessoa");
-    assert.equal(rows[14][6], "7,69%");
-    assert.match(parcelText.textContent, /A lista inclui 10 de 13 operadores\./);
-    assert.ok(parcelText.textContent.length <= 146);
-});
-
-test("reversa copia totais e distribuição por TO em C201:J215", () => {
-    const payload = createReportSummaryClipboard("reverse", { reverse: { transfers: reverseTransfers } });
-    assert.equal(payload.target, "C201");
-    assert.equal(payload.sheet, "Base de Dados");
-    assert.equal(payload.hasData, true);
-    assert.equal(payload.copyError, "");
-    const rows = matrix(payload);
-    assert.equal(rows.length, 15);
-    assert.ok(rows.every(row => row.length === 8));
-    assert.deepEqual(rows.slice(0, 7), [
-        ["Relatório da Reversa", "", "", "", "", "", "", ""],
-        ["Total da Reversa", "", "Return / Missorted", "", "Liquidate", "", "Confiscado", ""],
-        ["20", "", "10", "", "7", "", "3", ""],
-        ["Distribuição por TO", "", "", "", "", "", "", ""],
-        ["TO", "", "Quantidade", "", "Percentual", "", "Tipo", ""],
-        ["TO2", "", "12", "", "60,00%", "", "Return / Missorted / Liquidate / Confiscado", ""],
-        ["TO1", "", "8", "", "40,00%", "", "Return / Missorted / Confiscado", ""],
-    ]);
-    assert.ok(rows.slice(7).every(row => row.every(value => value === "")));
-    const workbook = XLSX.read(payload.html, { type: "string" });
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    assert.deepEqual(sheet["!merges"].map(XLSX.utils.encode_range), [
-        "A1:H1",
-        ...[2, 3].flatMap(row => [`A${row}:B${row}`, `C${row}:D${row}`, `E${row}:F${row}`, `G${row}:H${row}`]),
-        "A4:H4",
-        ...Array.from({ length: 11 }, (_, index) => index + 5)
-            .flatMap(row => [`A${row}:B${row}`, `C${row}:D${row}`, `E${row}:F${row}`, `G${row}:H${row}`]),
-    ]);
-    assert.deepEqual([sheet.A3.v, sheet.C3.v, sheet.E3.v, sheet.G3.v], [20, 10, 7, 3]);
-    assert.equal([...payload.html.matchAll(/<col width="150"/g)].length, 8);
-    assert.deepEqual([...payload.html.matchAll(/<tr style="height:(\d+)px">/g)].map(([, height]) => Number(height)),
-        [35, 35, 35, ...Array(12).fill(30)]);
-    const cells = [...payload.html.matchAll(/<td\b([^>]*)>([^<]*)<\/td>/g)];
-    assert.equal(cells.length, 54);
-    for (const [, attributes] of cells) {
-        assert.match(attributes, /border:1px solid #626262/);
-        assert.match(attributes, /text-align:center;vertical-align:middle/);
-    }
-    assert.match(cells[0][1], /colspan="8"/);
-    assert.match(cells[0][1], /font-size:12pt/);
-    assert.match(payload.html, /data-sheets-value="\{&quot;1&quot;:3,&quot;3&quot;:12\}">12<\/td>/);
-    assert.match(payload.html, /data-sheets-value="\{&quot;1&quot;:3,&quot;3&quot;:0.6\}" data-sheets-numberformat="[^"]+">60,00%<\/td>/);
-});
-
-test("reversa deixa totais vazios sem dados e preserva zeros com uma categoria importada", () => {
-    let payload = createReportSummaryClipboard("reverse");
-    assert.equal(payload.hasData, false);
-    assert.deepEqual(matrix(payload)[2], Array(8).fill(""));
-    upsertReverseTransfer({ to: "TO1", quantities: { return: 10 } });
-    payload = createReportSummaryClipboard("reverse");
-    assert.equal(payload.hasData, true);
-    assert.deepEqual(matrix(payload)[2], ["10", "", "10", "", "0", "", "0", ""]);
-    for (const window of ["AM", "PM1", "PM2"]) {
-        updateReportContextField("window", window);
-        assert.equal(createReportSummaryClipboard("reverse").target, "C201");
-        assert.equal(createReportSummaryClipboard("reverse").shift, null);
+        const payload = createReportSummaryClipboard("reverse");
+        assert.equal(payload.target, "C175");
+        assert.deepEqual(matrix(payload), [
+            ["Reversa no Piso", "", "", "", "", "", "", ""],
+            ["Return / Missorting", "", "Liquidate", "", "Confiscado", "", "Total", ""],
+            ["10", "", "7", "", "3", "", "20", ""],
+            Array(8).fill(""),
+        ]);
+        const workbook = XLSX.read(payload.html, { type: "string" });
+        assert.deepEqual(workbook.Sheets[workbook.SheetNames[0]]["!merges"].map(XLSX.utils.encode_range),
+            ["A1:H1", "A2:B2", "C2:D2", "E2:F2", "G2:H2", "A3:B4", "C3:D4", "E3:F4", "G3:H4"]);
     }
 });
 
@@ -555,12 +382,11 @@ test("botão da reversa acompanha TOs atualizadas, limpeza e restauração e cop
     assert.equal(nativeCopies[0]["text/html"], payload.html);
     assert.equal(reverseNotification.dataset.notificationType, "success");
     assert.equal(reverseText.textContent,
-        "Resumo de reversa copiado. Cole em C201 da aba Base de Dados. Use Ctrl+V para manter mesclagens e alinhamento.");
+        "Resumo de reversa copiado. Cole em C175 da aba Base de Dados. Use Ctrl+V para manter mesclagens e alinhamento.");
     upsertReverseTransfer({ to: "TO1", quantities: { return: 2 } });
     await reverse.fire();
     const updated = matrix({ text: nativeCopies[1]["text/plain"] });
-    assert.deepEqual(updated[2], ["14", "", "5", "", "7", "", "2", ""]);
-    assert.deepEqual(updated[6], ["TO1", "", "2", "", "14,29%", "", "Return / Missorted", ""]);
+    assert.deepEqual(updated[2], ["5", "", "7", "", "2", "", "14", ""]);
     resetReverseReport();
     assert.equal(reverse.disabled, true);
     await reverse.fire();
@@ -569,28 +395,8 @@ test("botão da reversa acompanha TOs atualizadas, limpeza e restauração e cop
     assert.equal(reverse.disabled, false);
     await reverse.fire();
     const restored = matrix({ text: nativeCopies[2]["text/plain"] });
-    assert.deepEqual(restored[2], ["8", "", "7", "", "0", "", "1", ""]);
-    assert.deepEqual(restored[5], ["TO1", "", "8", "", "100,00%", "", "Return / Missorted / Confiscado", ""]);
-    assert.ok(restored.slice(6).every(row => row.every(value => value === "")));
-});
-
-test("reversa copia as primeiras 10 TOs da prévia e calcula os percentuais sobre todos os pacotes", async t => {
-    restoreReverseState({
-        transfers: Array.from({ length: 11 }, (_, index) => ({
-            to: `TO${index + 1}`, quantities: { return: index + 1 },
-        })),
-    });
-    const { nativeCopies, reverseText } = setup(t, {}, { nativeCopy: true });
-    const { reverse, root } = createCopyButtons();
-    initializeReportSummaryCopy(root);
-    await reverse.fire();
-    const rows = matrix({ text: nativeCopies[0]["text/plain"] });
-    assert.deepEqual(rows[2], ["66", "", "66", "", "0", "", "0", ""]);
-    assert.equal(rows.length, 15);
-    assert.deepEqual(rows[5], ["TO11", "", "11", "", "16,67%", "", "Return / Missorted", ""]);
-    assert.deepEqual(rows[14], ["TO2", "", "2", "", "3,03%", "", "Return / Missorted", ""]);
-    assert.match(reverseText.textContent, /A lista inclui 10 de 11 TOs\./);
-    assert.ok(reverseText.textContent.length <= 146);
+    assert.deepEqual(restored[2], ["7", "", "0", "", "1", "", "8", ""]);
+    assert.equal(restored.length, 4);
 });
 
 test("colagem dos turnos na Base de Dados inclui cores, bordas e fontes", () => {
@@ -602,9 +408,9 @@ test("colagem dos turnos na Base de Dados inclui cores, bordas e fontes", () => 
         assert.ok(html.endsWith('</tbody></table></google-sheets-html-origin><!--EndFragment--></body></html>'));
         assert.match(html, /data-sheets-baot="1"/);
         assert.equal([...html.matchAll(/<col width="150"/g)].length, 4);
-        assert.equal([...html.matchAll(/<tr\b/g)].length, 56);
+        assert.equal([...html.matchAll(/<tr\b/g)].length, 48);
         const cells = [...html.matchAll(/<td\b([^>]*)>([^<]*)<\/td>/g)];
-        assert.equal(cells.length, kind === "receipt" ? 210 : 151);
+        assert.equal(cells.length, kind === "receipt" ? 178 : 137);
         for (const [, attributes] of cells) {
             const format = JSON.parse(attributes.match(/data-sheets-userformat='([^']+)'/)[1]);
             assert.equal(format["2"] & (64 | 128), 64 | 128);
@@ -619,7 +425,7 @@ test("colagem dos turnos na Base de Dados inclui cores, bordas e fontes", () => 
             assert.deepEqual(format["4"], { "1": 2, "2": 0x101010 });
             assert.deepEqual(format["14"], { "1": 2, "2": 0xf8faf8 });
             assert.equal(format["2"] & (4096 | 8192), 4096 | 8192);
-            assert.ok(["Roboto", "Arial"].includes(format["15"]));
+            assert.equal(format["15"], "Open Sans");
             assert.match(attributes, new RegExp(`font-family:${format["15"]};font-size:${format["16"]}pt`));
         }
         const fontSizes = new Map(cells.map(([, attributes, value]) => [value,
@@ -631,9 +437,8 @@ test("colagem dos turnos na Base de Dados inclui cores, bordas e fontes", () => 
             assert.equal(fontSizes.get("Recebor SPX"), 11);
             assert.equal(fontSizes.get("LHs Descarregados"), 11);
         } else {
-            for (const title of ["Última Expedição", "Análise de Erros", "Lista de Conferentes"]) {
-                assert.equal(fontSizes.get(title), 12);
-            }
+            assert.equal(fontSizes.get("Última Expedição"), 11);
+            assert.equal(fontSizes.get("Lista de Conferentes"), 12);
             assert.equal(fontSizes.get("Conferente SPX"), 11);
             assert.equal(fontSizes.get("Rotas Conferidas"), 11);
             assert.equal(fontSizes.get("Volume Expedido e Inicial"), 11);
@@ -644,18 +449,18 @@ test("colagem dos turnos na Base de Dados inclui cores, bordas e fontes", () => 
 test("resumos e listas ocupam apenas o bloco reservado de cada janela", () => {
     populate();
     const occupied = new Set();
-    for (const [window, firstRow] of [["AM", 7], ["PM1", 67], ["PM2", 127]]) {
+    for (const [window, firstRow] of [["AM", 6], ["PM1", 61], ["PM2", 116]]) {
         const options = { context: { window } };
         const receipt = createReportSummaryClipboard("receipt", options);
         const expedition = createReportSummaryClipboard("expedition", options);
         assert.equal(receipt.target, `C${firstRow}`);
         assert.equal(expedition.target, `G${firstRow}`);
-        assert.equal(matrix(receipt).length, 56);
-        assert.equal(matrix(expedition).length, 56);
+        assert.equal(matrix(receipt).length, 48);
+        assert.equal(matrix(expedition).length, 48);
         for (const payload of [receipt, expedition]) {
             assert.ok(matrix(payload).every(row => row.length === 4));
             const heights = [...payload.html.matchAll(/<tr style="height:(\d+)px">/g)].map(([, height]) => Number(height));
-            assert.deepEqual(heights, [35, ...Array(55).fill(window === "PM1" ? 21 : 30)]);
+            assert.deepEqual(heights, Array(48).fill(30));
             const [, column, rowNumber] = payload.target.match(/^([A-Z]+)(\d+)$/);
             const pasted = new Map(matrix(payload).flatMap((row, rowOffset) => row.map((value, columnOffset) => {
                 const cell = `${String.fromCharCode(column.charCodeAt(0) + columnOffset)}${Number(rowNumber) + rowOffset}`;
@@ -665,8 +470,7 @@ test("resumos e listas ocupam apenas o bloco reservado de cada janela", () => {
             })));
             const valuesByRow = payload === receipt
                 ? [[2, "2", "1200"], [4, "1500", "1100"], [7, "Ana", "900"], [8, "Bia", "200"]]
-                : [[2, "1", "1000"], [4, "100", "01:05:30"], [7, "30", "20"],
-                    [9, "10", "20,00%"], [11, "50", "4,00%"], [13, "40", "4,00%"], [16, "Ana", "1"]];
+                : [[2, "1", "1000"], [4, "100", "01:05:30"], [7, "Ana", "1"]];
             const secondColumn = String.fromCharCode(column.charCodeAt(0) + 2);
             for (const [rowOffset, left, right] of valuesByRow) {
                 assert.equal(pasted.get(`${column}${firstRow + rowOffset}`), left);
@@ -677,7 +481,7 @@ test("resumos e listas ocupam apenas o bloco reservado de cada janela", () => {
         for (const column of "CDEFGHIJ") {
             assert.equal(occupied.has(`${column}${firstRow - 2}`), false);
             assert.equal(occupied.has(`${column}${firstRow - 1}`), false);
-            assert.equal(occupied.has(`${column}${firstRow + 56}`), false);
+            assert.equal(occupied.has(`${column}${firstRow + 48}`), false);
         }
     }
 });
@@ -695,12 +499,12 @@ test("campos ausentes ficam vazios, zeros continuam numéricos e dados parciais 
     restoreExpeditionState({ routes: [{ ...routes[0], initialOrders: undefined }] });
     assert.deepEqual(matrix(createReportSummaryClipboard("expedition"))[2], ["1", "", "1000", ""]);
     restoreExpeditionState({ routes: [], hasErrorData: true, errorTotals: { sortingErrors: 0, labelingErrors: 0 } });
-    const payload = createReportSummaryClipboard("expedition");
+    assert.equal(createReportSummaryClipboard("expedition").hasData, false);
+    const payload = createReportSummaryClipboard("expeditionErrors");
     rows = matrix(payload);
     assert.equal(payload.hasData, true);
-    assert.deepEqual(rows[2], ["", "", "", ""]);
-    assert.deepEqual(rows[7], ["0", "", "0", ""]);
-    assert.deepEqual(rows[11], ["0", "", "", ""]);
+    assert.deepEqual(rows[2], ["0", "", "0", "", "", "", "", ""]);
+    assert.deepEqual(rows[4], ["0", "", "", "", "", "", "", ""]);
     assert.throws(() => createReportSummaryClipboard("other"), /inválido/);
 });
 
@@ -734,7 +538,7 @@ test("nomes copiados mantêm o código OPS e apenas o primeiro nome com inicial 
     assert.deepEqual(matrix(createReportSummaryClipboard("receipt"))[7],
         ["[ops112064] Mariane", "[ops209316] João", "10", ""]);
     restoreExpeditionState({ routes: [{ ...routes[0], validationOperator: "[ops434601]WILLIAN SILVA SOUZA" }] });
-    assert.equal(matrix(createReportSummaryClipboard("expedition"))[16][0], "[ops434601] Willian");
+    assert.equal(matrix(createReportSummaryClipboard("expedition"))[7][0], "[ops434601] Willian");
 });
 
 test("conferentes seguem o ranking selecionado, agrupam rotas validadas e mantêm tempo ausente vazio", () => {
@@ -750,10 +554,10 @@ test("conferentes seguem o ranking selecionado, agrupam rotas validadas e mantê
         ],
     });
     const rows = matrix(createReportSummaryClipboard("expedition"));
-    assert.deepEqual(rows.slice(16, 19), [
+    assert.deepEqual(rows.slice(7, 10), [
         ["Ana", "", "2", "00:01:30"], ["Bruno", "", "1", "00:00:00"], ["Bia", "", "1", ""],
     ]);
-    assert.ok(rows.slice(19).every(row => row.every(value => value === "")));
+    assert.ok(rows.slice(10).every(row => row.every(value => value === "")));
 });
 
 test("nova cópia com menos recebedores apaga as linhas restantes da lista anterior", () => {
@@ -761,7 +565,7 @@ test("nova cópia com menos recebedores apaga as linhas restantes da lista anter
     assert.equal(matrix(createReportSummaryClipboard("receipt"))[8][0], "Bia");
     restoreReceiptState({ operators: [{ receiver: "Ana", packagesReceived: 10 }] });
     const rows = matrix(createReportSummaryClipboard("receipt"));
-    assert.equal(rows.length, 56);
+    assert.equal(rows.length, 48);
     assert.equal(rows[7][0], "Ana");
     assert.ok(rows.slice(8).every(row => row.every(value => value === "")));
 });
@@ -769,7 +573,7 @@ test("nova cópia com menos recebedores apaga as linhas restantes da lista anter
 test("listas cheias cabem na última linha e excesso impede a cópia sem descartar pessoas", async t => {
     const writes = [];
     const { text, expeditionText } = setup(t, { write: async items => writes.push(await items[0].data["text/plain"].text()) });
-    for (const [kind, limit, notificationText] of [["receipt", 49, text], ["expedition", 40, expeditionText]]) {
+    for (const [kind, limit, notificationText] of [["receipt", 41, text], ["expedition", 41, expeditionText]]) {
         const setCount = count => {
             if (kind === "receipt") {
                 restoreReceiptState({ operators: Array.from({ length: count }, (_, index) => ({
@@ -793,7 +597,7 @@ test("listas cheias cabem na última linha e excesso impede a cópia sem descart
         setCount(limit);
         const valid = createReportSummaryClipboard(kind);
         assert.equal(valid.copyError, "");
-        assert.equal(matrix(valid)[55][0], "Pessoa");
+        assert.equal(matrix(valid)[47][0], "Pessoa");
         await button.fire();
         assert.equal(writes.length, before + 1);
     }
@@ -825,14 +629,14 @@ class Button extends Element {
 }
 
 function createCopyButtons() {
-    const receipt = new Button(), expedition = new Button(), parcel = new Button(), reverse = new Button();
+    const receipt = new Button(), expedition = new Button(), errors = new Button(), reverse = new Button();
     const planning = new Button();
     const root = { querySelector: selector => ({
         "#receiptCopySummaryButton": receipt, "#expeditionCopySummaryButton": expedition,
         "#planningCopySummaryButton": planning,
-        "#parcelCopySummaryButton": parcel, "#reverseCopySummaryButton": reverse,
+        "#expeditionCopyErrorsButton": errors, "#reverseCopySummaryButton": reverse,
     })[selector] };
-    return { receipt, expedition, planning, parcel, reverse, root };
+    return { receipt, expedition, planning, errors, reverse, root };
 }
 
 function setup(t, clipboard, { nativeCopy = false, clipboardItem = true } = {}) {
@@ -842,15 +646,12 @@ function setup(t, clipboard, { nativeCopy = false, clipboardItem = true } = {}) 
     const expeditionText = new Element();
     const planningNotification = new Element();
     const planningText = new Element();
-    const parcelNotification = new Element();
-    const parcelText = new Element();
     const reverseNotification = new Element();
     const reverseText = new Element();
     const elements = {
         receiptNotification: notification, receiptNotificationIcon: new Image(), receiptNotificationText: text,
         expeditionNotification, expeditionNotificationIcon: new Image(), expeditionNotificationText: expeditionText,
         planningNotification, planningNotificationIcon: new Image(), planningNotificationText: planningText,
-        parcelNotification, parcelNotificationIcon: new Image(), parcelNotificationText: parcelText,
         reverseNotification, reverseNotificationIcon: new Image(), reverseNotificationText: reverseText,
     };
     replaceGlobal(t, "HTMLElement", Element);
@@ -874,7 +675,7 @@ function setup(t, clipboard, { nativeCopy = false, clipboardItem = true } = {}) 
     });
     replaceGlobal(t, "navigator", { clipboard });
     replaceGlobal(t, "ClipboardItem", clipboardItem ? class { constructor(data) { this.data = data; } } : undefined);
-    return { notification, text, expeditionNotification, expeditionText, planningNotification, planningText, parcelNotification, parcelText,
+    return { notification, text, expeditionNotification, expeditionText, planningNotification, planningText,
         reverseNotification, reverseText, nativeCopies, copyListeners };
 }
 
@@ -918,17 +719,17 @@ test("clique grava apenas os dados e cabeçalhos do relatório em HTML e TSV", a
     assert.equal(await writes[0]["text/plain"].text(), createReportSummaryClipboard("receipt").text);
     assert.equal(await writes[0]["text/html"].text(), createReportSummaryClipboard("receipt").html);
     assert.equal(notification.dataset.notificationType, "success");
-    assert.match(text.textContent, /Cole em C7/);
+    assert.match(text.textContent, /Cole em C6/);
     updateReportContextField("window", "PM1");
     await button.fire("contextmenu");
     assert.equal(writes.length, 1);
     await button.fire();
     assert.equal(await writes[1]["text/plain"].text(), createReportSummaryClipboard("receipt").text);
-    assert.match(text.textContent, /Cole em C67/);
+    assert.match(text.textContent, /Cole em C61/);
     updateReportContextField("window", "PM2");
     await button.fire("click", { shiftKey: true });
     assert.equal(await writes[2]["text/plain"].text(), createReportSummaryClipboard("receipt").text);
-    assert.match(text.textContent, /Cole em C127/);
+    assert.match(text.textContent, /Cole em C116/);
     assert.equal(copyListeners.size, 0);
 });
 
@@ -1011,7 +812,7 @@ test("ambos os botões atualizam as notificações e dicas de colagem conforme a
     updateReportContextField("plannedVolume", 4321);
     restoreReportContext({ window: "AM", analyst: "Bia", plannedVolume: 4321 });
     for (const [window, receiptTarget, expeditionTarget] of [
-        ["AM", "C7", "G7"], ["PM1", "C67", "G67"], ["PM2", "C127", "G127"],
+        ["AM", "C6", "G6"], ["PM1", "C61", "G61"], ["PM2", "C116", "G116"],
     ]) {
         updateReportContextField("window", window);
         for (const button of [receipt, expedition]) {
@@ -1020,10 +821,10 @@ test("ambos os botões atualizam as notificações e dicas de colagem conforme a
         assert.equal(text.textContent,
             `Resumo de processamento copiado. Cole em ${receiptTarget} da aba Base de Dados (${window}). Use Ctrl+V para manter mesclagens e alinhamento.`);
         assert.equal(expeditionText.textContent,
-            `Resumo de expedição e erros copiado. Cole em ${expeditionTarget} da aba Base de Dados (${window}). Use Ctrl+V para manter mesclagens e alinhamento.`);
+            `Resumo de expedição copiado. Cole em ${expeditionTarget} da aba Base de Dados (${window}). Use Ctrl+V para manter mesclagens e alinhamento.`);
     }
     assert.equal(writes.length, 6);
-    assert.ok(writes.every(value => value.split("\n").length === 56));
+    assert.ok(writes.every(value => value.split("\n").length === 48));
     assert.equal(matrix({ text: writes[0] })[4][0], "4321");
     restoreReportContext({ window: "AM", plannedVolume: 4321 });
     assert.equal(expedition.listeners.click.length, 1);
@@ -1031,7 +832,29 @@ test("ambos os botões atualizam as notificações e dicas de colagem conforme a
     assert.equal(expedition.disabled, true);
     assert.equal(bindReportSummaryCopyButton(null, receiptBinding), false);
     const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-    for (const id of ["receiptCopySummaryButton", "expeditionCopySummaryButton", "planningCopySummaryButton", "parcelCopySummaryButton", "reverseCopySummaryButton"]) {
+    assert.doesNotMatch(html, /id="parcelCopySummaryButton"/);
+    assert.throws(() => createReportSummaryClipboard("parcel"), /inválido/);
+    for (const id of ["receiptCopySummaryButton", "expeditionCopySummaryButton", "planningCopySummaryButton", "expeditionCopyErrorsButton", "reverseCopySummaryButton"]) {
         assert.equal(html.split(`id="${id}"`).length - 1, 1);
     }
+});
+
+test("a cópia de erros funciona com apenas a base de erros e acompanha mudanças de turno", async t => {
+    const { nativeCopies, expeditionText } = setup(t, {}, { nativeCopy: true });
+    const { root, errors, expedition } = createCopyButtons();
+    initializeReportSummaryCopy(root);
+    assert.equal(errors.disabled, true);
+    restoreExpeditionState({ routes: [], hasErrorData: true, errorTotals: { sortingErrors: 2, labelingErrors: 3 } });
+    assert.equal(expedition.disabled, true);
+    assert.equal(errors.disabled, false);
+    for (const [window, target] of [["AM", "C54"], ["PM1", "C109"], ["PM2", "C164"]]) {
+        updateReportContextField("window", window);
+        await errors.fire();
+        const rows = matrix({ text: nativeCopies.at(-1)["text/plain"] });
+        assert.deepEqual(rows[2], ["2", "", "3", "", "", "", "", ""]);
+        assert.deepEqual(rows[4], ["5", "", "", "", "", "", "", ""]);
+        assert.ok(expeditionText.textContent.includes(`Cole em ${target} da aba Base de Dados (${window})`));
+    }
+    resetExpeditionReport();
+    assert.equal(errors.disabled, true);
 });

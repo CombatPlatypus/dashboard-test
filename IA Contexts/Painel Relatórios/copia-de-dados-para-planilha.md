@@ -6,37 +6,21 @@ O botão de cópia de dados usa o estado atual do relatório para montar a tabel
 
 Cole os blocos na aba **Base de Dados**, começando pela primeira célula do intervalo indicado.
 
-| Relatório | AM | PM1 | PM2 |
+| Relatório ou subaba | AM | PM1 | PM2 |
 | --- | --- | --- | --- |
-| Processamento | `C7:F62` | `C67:F122` | `C127:F182` |
-| Expedição | `G7:J62` | `G67:J122` | `G127:J182` |
+| Processamento | `C6:F53` | `C61:F108` | `C116:F163` |
+| Expedição — resumo e conferentes | `G6:J53` | `G61:J108` | `G116:J163` |
+| Expedição — Análise de Erros | `C54:J58` | `C109:J113` | `C164:J168` |
 
-Cada bloco por janela tem 56 linhas. Processamento copia o resumo de LHs, os volumes e a lista dos recebedores selecionados. Expedição copia o resumo de rotas e volumes, a análise de erros e o ranking dos conferentes selecionados. As linhas restantes da lista ficam vazias para limpar os dados de uma colagem anterior. A cópia informa quando a seleção excede a capacidade do bloco.
+Cada resumo de turno tem sete linhas de cabeçalho e 41 linhas de pessoas. Processamento copia os LHs, os volumes e os recebedores selecionados. Expedição copia as rotas, os volumes, a duração e os conferentes selecionados. A cópia inclui as linhas vazias para limpar registros da colagem anterior. Quando a lista excede 41 pessoas, o painel informa o limite antes da cópia.
 
-O HTML usa 35 px no título de Processamento e de Expedição. As demais linhas usam 30 px em AM e PM2 e 21 px em PM1, conforme o modelo da Base de Dados.
+Na Expedição, o botão de dados nas subabas de resumo e gráficos copia o resumo. Em **Análise de Erros** e **Análise de Ruas**, copia o quadro de erros da janela. As quatro colunas duplas recebem Sorting, Etiquetagem, Revertidos e Taxa de Revertidos no primeiro grupo, e Total de Erros, Taxa de Erros, Saldo Final e Taxa Final no segundo. O HTML leva percentuais numéricos com duas casas decimais. As linhas dos blocos têm 30 px.
 
-| Relatório | Intervalo | Indicadores |
-| --- | --- | --- |
-| Parcel Sweeper | `C185:J199` | Porcentagem em `C187`, separador em `D187`, Total de Bipado em `E187`, Não Escaneados em `F187`, Backlog em `G187`, Exception em `H187` e Missorted em `I187` |
-| Reversa | `C201:J215` | Total da Reversa em `C203`, Return / Missorted em `E203`, Liquidate em `G203` e Confiscado em `I203` |
-
-Parcel Sweeper e Reversa usam esses destinos em todas as janelas.
-
-### Parcel Sweeper
-
-Selecione o título mesclado `C185:J185` na aba **Base de Dados** e cole com `Ctrl+V`. A Porcentagem Total usa os pacotes esperados como base. **Total de Bipado** e **Não Escaneados** usam todas as linhas importadas. A linha 188 contém o título **Distribuição por Operador** e a linha 189 contém os cabeçalhos. De 190 a 199, o nome ocupa C:F, a quantidade ocupa G:H e o percentual ocupa I:J. O HTML leva os percentuais como números com duas casas decimais.
-
-A lista segue a ordem da prévia, por quantidade decrescente, com a mesma formatação de nomes e o mesmo percentual sobre os pacotes bipados por operadores identificados. Quando houver mais de 10 operadores, a cópia inclui os primeiros 10 e informa quantos entraram. Os indicadores e os percentuais mantêm o cálculo sobre a base completa. As linhas livres são copiadas vazias para apagar registros de uma colagem anterior. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
-
-O HTML leva as 15 linhas com altura de 35 px. As fórmulas em `C14`, `I14` e `K14` da aba **Relatório Parcel** leem respectivamente `C190:C199`, `G190:G199` e `I190:I199` da Base de Dados.
+Na cópia da Expedição, **Volume Expedido e Inicial** apresenta o volume final das rotas validadas e o volume inicial de todas as rotas importadas. Esse volume inicial também é o denominador de **Taxa de Erros**. [Regra da Expedição](README.md#expedição)
 
 ### Resumo da Reversa
 
-Selecione o título mesclado `C201:J201` na aba **Base de Dados** e cole com `Ctrl+V`. O título ocupa a linha inteira. A linha 203 contém o total geral e os três totais por categoria, a linha 204 contém o título **Distribuição por TO** e a linha 205 contém os cabeçalhos. De 206 a 215, a TO ocupa C:D, a quantidade E:F, o percentual G:H e o tipo I:J.
-
-As três primeiras linhas do HTML têm 35 px de altura e as demais têm 30 px.
-
-A lista segue a ordem da prévia, com as últimas TOs adicionadas primeiro. Cada percentual divide a quantidade da TO pelo total de pacotes da Reversa. Uma TO com mais de um tipo mantém todos os rótulos na mesma célula. A cópia preenche as linhas restantes com células vazias e informa quando apenas as 10 primeiras TOs couberem. [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+Cole o resumo em `C175` da aba **Base de Dados** em qualquer janela. O quadro **Reversa no Piso** ocupa `C175:J178`. Os valores de Return / Missorted, Liquidate, Confiscado e Total ficam nas células mescladas iniciadas em `C177`, `E177`, `G177` e `I177`. O primeiro cabeçalho usa a grafia **Return / Missorting** do modelo. [Testes de cópia](../../tests/report-summary-copy.test.mjs)
 
 ### Expedição do Ranking Mensal
 

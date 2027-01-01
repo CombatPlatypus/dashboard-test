@@ -93,3 +93,11 @@ Os 308 testes Node passaram. No Edge, o dashboard servido pelo XAMPP preservou o
 ## 2027-01-01 · Busca automática de BRs no Export SPX
 
 A importação de arquivo ou da área de transferência passou a pesquisar os BRs já informados. Digitar, colar ou apagar no campo atualiza imediatamente a prévia e os dados para cópia e CSV. O botão **Filtrar Linhas** foi removido. A abertura de uma sessão com base e BRs também refaz a busca. [Guia do painel](../Painel%20Filtragem/README.md) · [Testes da busca automática](../../tests/export-spx.test.mjs)
+
+## 2027-01-01 · Volume inicial de todas as rotas na taxa de erros da Expedição
+
+O denominador da Taxa de Erros passou a incluir os pedidos iniciais de todas as rotas do Gestão Audit, independentemente do status ou da seleção de conferentes. O numerador continua somando os erros das rotas validadas dos conferentes selecionados. A Expedição, o Relatório Final e a cópia para planilha usam o cálculo compartilhado. [Expedição](../Painel%20Relatórios/README.md#expedição) · [Cópia para planilha](../Painel%20Relatórios/copia-de-dados-para-planilha.md) · [Teste com rotas pendentes](../../tests/expedition-withdrawn.test.mjs)
+
+## 2027-01-01 · Cópias para o novo Resumo da Operação
+
+Processamento e Expedição passaram a usar 41 linhas de colaboradores por turno na Base de Dados. A cópia da Expedição apresenta o resumo ou o quadro separado de Análise de Erros conforme a subaba aberta. A Reversa passou a copiar as três categorias e o total para `C175:J178`. O botão de cópia do Parcel para essa planilha foi removido. A comparação com o XLSX conferiu os destinos, os rótulos e as mesclagens dos três turnos, da Reversa e do Ranking de Colaboradores. [Guia das cópias](../Painel%20Relatórios/copia-de-dados-para-planilha.md#resumo-da-operação) · [Contexto dos relatórios](../Painel%20Relatórios/README.md) · [Testes das cópias](../../tests/report-summary-copy.test.mjs)

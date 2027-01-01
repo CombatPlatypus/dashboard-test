@@ -571,17 +571,14 @@ function getExpeditionSummary(
                 .filter(Boolean),
         ).size;
 
-    const { volumeChecked, totalInitialOrders } =
-        validatedRoutes.reduce(
-            function (volumes, route) {
-                volumes.volumeChecked += route.finalOrders ?? 0;
-                if (route.initialOrders != null) {
-                    volumes.totalInitialOrders = (volumes.totalInitialOrders ?? 0) + route.initialOrders;
-                }
-                return volumes;
-            },
-            { volumeChecked: 0, totalInitialOrders: validatedRoutes.length ? null : 0 },
-        );
+    const volumeChecked = validatedRoutes.reduce((total, route) => total + (route.finalOrders ?? 0), 0);
+
+    let totalInitialOrders = routes.length ? null : 0;
+    for (const route of routes) {
+        if (route.initialOrders != null) {
+            totalInitialOrders = (totalInitialOrders ?? 0) + route.initialOrders;
+        }
+    }
 
     const totals =
     selectedValidatedRoutes.reduce(

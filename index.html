@@ -725,6 +725,10 @@
                                         <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
+                                    <button id="expeditionCopyErrorsButton" type="button" hidden disabled>
+                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
+                                    </button>
+
                                     <button id="expeditionCopyReportButton" type="button">
                                         <img src="images/geral-icons/image-icon.svg">
                                     </button>
@@ -2343,10 +2347,6 @@
                                 </div>
 
                                 <div class="report-actions">
-                                    <button id="parcelCopySummaryButton" type="button" disabled>
-                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
-                                    </button>
-
                                     <button id="parcelCopyReportButton" type="button">
                                         <img src="images/geral-icons/image-icon.svg">
                                     </button>
@@ -4237,6 +4237,9 @@
 
                 const controlsTarget = activeLink.data("controls-target");
                 const activeTabTarget = activeLink.attr("href");
+                const copyingErrors = controlsTarget === "controls-mistakes";
+                $("#expeditionCopySummaryButton").prop("hidden", copyingErrors);
+                $("#expeditionCopyErrorsButton").prop("hidden", !copyingErrors);
 
                 expeditionControls
                     .find(".expedition-controls-panel")
