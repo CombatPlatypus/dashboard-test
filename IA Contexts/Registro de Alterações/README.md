@@ -109,3 +109,7 @@ Os dois botões de dados passaram a copiar o título do turno, os resumos dispon
 ## 2027-01-01 · Taxa Final da Expedição sobre os pedidos iniciais
 
 A Taxa Final passou a dividir o total de erros após as reversões pelo volume inicial de todas as rotas importadas. A Expedição, o Relatório Final e a cópia para planilha usam esse cálculo. No CSV do Gestão Audit com 20.257 pedidos iniciais, 169 erros e 3 reversões, a Taxa de Erros ficou em 0,83% e a Taxa Final em 0,82%. [Expedição](../Painel%20Relatórios/README.md#expedição) · [Cópia para planilha](../Painel%20Relatórios/copia-de-dados-para-planilha.md#resumo-da-operação)
+
+## 2027-01-01 · BRs das tabelas do Parcel no XLSX da Collection Pool
+
+O download do Planejamento passou a reunir os BRs de Pacotes Comuns e Pacotes Volumosos do filtro ativo do Parcel, seguidos dos BRs manuais do backlog. As linhas do Parcel precisam ter status final `LMHub_Received` e tipo Backlog ou Exception. As listas de remoção valem para as duas fontes. [Planejamento](../Painel%20Relatórios/README.md#planejamento) · [Parcel Sweeper](../Painel%20Relatórios/README.md#parcel-sweeper) · [Teste do XLSX](../../tests/parcel-sweeper-export.test.mjs)

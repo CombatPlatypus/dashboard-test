@@ -2,8 +2,8 @@ import { parsePlanningBacklogCodes } from "./backlog.js";
 import { getPlanningCollectionPoolExcludedCodes, hasPlanningCollectionPoolExclusionChange } from "./calculations.js";
 import { getPlanningManualBacklog, getPlanningState, subscribePlanningState, updatePlanningCollectionPoolExclusion } from "./state.js";
 import { requestReportUpdate } from "../core/report-updates.js";
-import { isParcelLMHubReceived } from "../parcel-sweeper/model.js";
-import { getParcelSnapshot, hasParcelRowsChanged, subscribeParcelState } from "../parcel-sweeper/state.js";
+import { filterParcelPackageRows } from "../parcel-sweeper/model.js";
+import { getParcelSnapshot, getParcelStateSummary, hasParcelRowsChanged, subscribeParcelState } from "../parcel-sweeper/state.js";
 import { setReportNotification } from "../report-notifications.js";
 
 function getManualCollectionPoolCodes() {
@@ -14,22 +14,23 @@ function getManualCollectionPoolCodes() {
 }
 
 function downloadPlanningCollectionPool() {
-    const { rows } = getParcelSnapshot();
+    const parcel = getParcelSnapshot();
     const manualCodes = getManualCollectionPoolCodes();
-    if (rows.length === 0 && manualCodes.length === 0) return;
+    if (parcel.rows.length === 0 && manualCodes.length === 0) return;
 
     try {
         const { collectionPoolExclusions } = getPlanningState();
         const excludedCodes = getPlanningCollectionPoolExcludedCodes(collectionPoolExclusions);
+        const { commonRows, bulkyRows } = getParcelStateSummary(parcel);
+        const tableRows = new Set(filterParcelPackageRows(commonRows.concat(bulkyRows), parcel.activeFilter, excludedCodes));
 
         const workbookRows = [["SPX TN"]];
         const remainingManualCodes = new Set(manualCodes.filter(code => !excludedCodes.has(code)));
-        for (const row of rows) {
-            const code = row.trackingNumber.toUpperCase();
-            if (isParcelLMHubReceived(row) && !excludedCodes.has(code)) {
-                workbookRows.push([row.trackingNumber]);
-                remainingManualCodes.delete(code);
-            }
+        // As tabelas compartilham as linhas da base. Percorrê-las na ordem de importação preserva as ocorrências visíveis de cada BR.
+        for (const row of parcel.rows) {
+            if (!tableRows.has(row)) continue;
+            workbookRows.push([row.trackingNumber]);
+            remainingManualCodes.delete(row.trackingNumber.toUpperCase());
         }
         for (const code of remainingManualCodes) {
             workbookRows.push([code]);

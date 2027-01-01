@@ -80,7 +80,7 @@ function setupCollectionPoolExport(t) {
     return { button, damageAndAnalysis, segregatedCommercial, downloads, checkWorkbook };
 }
 
-test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas de exclusão", async t => {
+test("Planejamento exporta as duas tabelas do Parcel conforme o filtro e as exclusões do turno", async t => {
     const { button, damageAndAnalysis, segregatedCommercial, downloads, checkWorkbook } = setupCollectionPoolExport(t);
     assert.equal(button.disabled, true);
     button.click();
@@ -105,18 +105,19 @@ test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas d
     ].join("\n");
     const imported = await readParcelFile(new File([csv], "parcel.csv"));
     replaceParcelRows(imported.rows, "parcel.csv", { normalized: true });
-    updateParcelFilter("exception");
     toggleParcelOperatorBulky("[Ops1] ANA");
     assert.equal(button.disabled, false);
     button.click();
-    checkWorkbook(0, [["SPX TN"], ["BR103"], ["BR101"], ["BR102"], ["BR106"], ["BR107"],
-        ["BR108"], ["BR109"], ["BR110"], ["BR111"], ["BR112"], ["BR101"]]);
+    checkWorkbook(0, [["SPX TN"], ["BR101"], ["BR102"], ["BR108"], ["BR110"], ["BR111"], ["BR112"], ["BR101"]]);
+
+    updateParcelFilter("exception");
+    button.click();
+    checkWorkbook(1, [["SPX TN"], ["BR102"], ["BR108"], ["BR110"], ["BR112"]]);
 
     damageAndAnalysis.fill(" br101 \r\nBR104; BR109");
     segregatedCommercial.fill("BR102, br101\nBR108\nBR105");
     button.click();
-    const expected = [["SPX TN"], ["BR103"], ["BR106"], ["BR107"], ["BR110"], ["BR111"], ["BR112"]];
-    checkWorkbook(1, expected);
+    checkWorkbook(2, [["SPX TN"], ["BR110"], ["BR112"]]);
 
     const savedPlanning = JSON.parse(JSON.stringify(getPlanningState()));
     assert.deepEqual(savedPlanning.collectionPoolExclusions, {
@@ -124,9 +125,9 @@ test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas d
         segregatedCommercial: segregatedCommercial.value,
     });
 
-    replaceParcelRows([{ trackingNumber: "BR109", finalStatus: "LMHub_Received", countType: "Backlog" }]);
+    replaceParcelRows([{ trackingNumber: "BR109", finalStatus: "LMHub_Received", countType: "Backlog", operator: "Ana" }]);
     button.click();
-    checkWorkbook(2, [["SPX TN"]]);
+    checkWorkbook(3, [["SPX TN"]]);
 
     resetPlanningReport();
     assert.equal(button.disabled, false);
@@ -136,7 +137,7 @@ test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas d
     resetParcelReport();
     assert.equal(button.disabled, true);
     button.click();
-    assert.equal(downloads.length, 3);
+    assert.equal(downloads.length, 4);
 
     assert.equal(restorePlanningState(savedPlanning), true);
     assert.equal(damageAndAnalysis.value, savedPlanning.collectionPoolExclusions.damageAndAnalysis);
@@ -145,7 +146,7 @@ test("Planejamento baixa do Parcel os BRs recebidos que estão fora das listas d
     assert.equal(restoreParcelState({ rows: imported.rows, activeFilter: "backlog" }), true);
     assert.equal(button.disabled, false);
     button.click();
-    checkWorkbook(3, expected);
+    checkWorkbook(4, [["SPX TN"], ["BR111"]]);
 
     delete savedPlanning.collectionPoolExclusions;
     assert.equal(restorePlanningState(savedPlanning), true);
@@ -179,12 +180,17 @@ test("BRs manuais dos dois campos habilitam o XLSX e complementam os dados do Pa
     checkWorkbook(1, manualOnly);
 
     replaceParcelRows([
-        { trackingNumber: "BR222", finalStatus: "LMHub_Received" },
-        { trackingNumber: "BR222", finalStatus: "LMHub_Received" },
-        { trackingNumber: "BR555", finalStatus: "SOC_Received" },
+        { trackingNumber: "BR222", finalStatus: "LMHub_Received", countType: "Backlog", operator: "Ana" },
+        { trackingNumber: "BR222", finalStatus: "LMHub_Received", countType: "Exception", operator: "Bia" },
+        { trackingNumber: "BR222", finalStatus: "LMHub_Received", countType: "Exception", operator: "-" },
+        { trackingNumber: "BR555", finalStatus: "SOC_Received", countType: "Exception", operator: "Bia" },
+        { trackingNumber: "BR557", finalStatus: "LMHub_Received", countType: "Exception", operator: "Bia" },
     ]);
     button.click();
-    checkWorkbook(2, [["SPX TN"], ["BR222"], ["BR222"], ["BR-444"], ["BR555"]]);
+    checkWorkbook(2, [["SPX TN"], ["BR222"], ["BR222"], ["BR557"], ["BR-444"], ["BR555"]]);
+    updateParcelFilter("backlog");
+    button.click();
+    checkWorkbook(3, manualOnly);
 
     resetParcelReport();
     assert.equal(button.disabled, false);
