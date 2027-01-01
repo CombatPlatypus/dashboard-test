@@ -56,12 +56,6 @@
     color: var(--color-gray-p);
     font-size: 13px;
 }
-#filter .filter-submit {
-    overflow: hidden;
-}
-#filter .filter-submit button {
-    width: 100%;
-}
 #filter .filter-preview {
     min-width: 0;
     flex: 1 1 0;

@@ -292,11 +292,6 @@ const elements = {
             "filterLineCount",
         ),
 
-    applyButton:
-        document.getElementById(
-            "filterApplyButton",
-        ),
-
     previewEmpty:
         document.getElementById(
             "filterPreviewEmpty",
@@ -328,6 +323,7 @@ const filterState = {
     sourceSheetName: "",
 
     sourceRows: [],
+    rowsByCode: new Map(),
 
     headerIndexes: new Map(),
 
@@ -580,20 +576,17 @@ function parseFilterValues() {
     return {
         values,
         uniqueValues,
-        normalizedValues,
     };
 }
 
-function updateLineCount() {
-    const { values } = parseFilterValues();
-
+function updateLineCount(count) {
     const lineLabel =
-        values.length === 1
+        count === 1
             ? "linha"
             : "linhas";
 
     elements.lineCount.textContent =
-        `${values.length} ${lineLabel}`;
+        `${count} ${lineLabel}`;
 
     elements.clearButton.disabled = !elements.values.value && !filterState.sourceFileName;
 }
@@ -751,10 +744,10 @@ function clearImportedSource() {
     filterState.sourceFileName = "";
     filterState.sourceSheetName = "";
     filterState.sourceRows = [];
+    filterState.rowsByCode.clear();
     filterState.headerIndexes = new Map();
     filterState.activeColumns = [];
     elements.fileInput.value = "";
-    elements.applyButton.disabled = true;
     elements.clearButton.disabled = !elements.values.value;
     clearPreview();
 }
@@ -765,7 +758,7 @@ function resetPanel({
     filterImportSequence += 1;
     elements.values.value = "";
     clearImportedSource();
-    updateLineCount();
+    updateLineCount(0);
 
     elements.purpose.value = DEFAULT_FILTER_PURPOSE;
     elements.purpose.disabled = false;
@@ -797,7 +790,6 @@ function saveFilterSession() {
             headerIndexes: [...filterState.headerIndexes],
             activeColumns: filterState.activeColumns,
             values: elements.values.value,
-            applied: !elements.previewResult.hidden,
         }));
     } catch (error) {
         console.warn("Não foi possível guardar a filtragem na sessão da aba.", error);
@@ -836,23 +828,21 @@ function restoreFilterSession() {
         pendingSessionPurpose = "";
         const headerIndexes = new Map(session.headerIndexes);
         elements.values.value = session.values;
-        updateLineCount();
-        if (!session.sourceFileName) return;
+        if (!session.sourceFileName) {
+            updateLineCount(parseFilterValues().values.length);
+            return;
+        }
 
         filterState.sourceFileName = session.sourceFileName;
         filterState.sourceSheetName = session.sourceSheetName;
         filterState.sourceRows = session.sourceRows;
         filterState.headerIndexes = headerIndexes;
         filterState.activeColumns = session.activeColumns;
-        elements.applyButton.disabled = !filterState.sourceRows.length;
         elements.clearButton.disabled = false;
         syncImportButton();
 
-        if (session.applied) {
-            filterRows();
-        } else {
-            setNotification("Base recuperada da sessão desta aba.", "success");
-        }
+        indexSourceRows(getSelectedPurpose());
+        filterRows("Base recuperada da sessão. Digite ou cole um código BR por linha.");
     } catch (error) {
         console.warn("Não foi possível recuperar a filtragem da sessão da aba.", error);
         resetPanel({ notification: false });
@@ -1091,16 +1081,13 @@ async function importFile(file) {
             compatibleSheet.headerIndexes;
 
         filterState.activeColumns = [...purpose.columns];
-        elements.applyButton.disabled = false;
         elements.clearButton.disabled =
             false;
 
         elements.values.focus();
 
-        setNotification(
-            "Arquivo importado. Clique em Filtrar Linhas para buscar os BRs informados.",
-            "success",
-        );
+        indexSourceRows(purpose);
+        filterRows("Arquivo importado. Digite ou cole um código BR por linha.");
     } catch (error) {
         if (currentImport !== filterImportSequence) return;
 
@@ -1212,16 +1199,13 @@ async function importClipboard(purpose) {
 
         filterState.activeColumns = purpose.columns.filter(column =>
             compatibleSource.headerIndexes.has(normalizeText(column)));
-        elements.applyButton.disabled = false;
         elements.clearButton.disabled =
             false;
 
         elements.values.focus();
 
-        setNotification(
-            `Área de transferência importada com ${sourceRows.length} linha(s). Clique em Filtrar Linhas para buscar os BRs informados.`,
-            "success",
-        );
+        indexSourceRows(purpose);
+        filterRows(`Área de transferência importada com ${sourceRows.length} linha(s). Digite ou cole um código BR por linha.`);
     } catch (error) {
         if (currentImport !== filterImportSequence) return;
 
@@ -1448,130 +1432,52 @@ function renderPreview(
         false;
 }
 
-function filterRows() {
-    const purpose =
-        FILTER_PURPOSES[
-            elements.purpose.value
-        ];
+function indexSourceRows(purpose) {
+    const codeColumn = filterState.headerIndexes.get(normalizeText(purpose.filterColumn));
+    const dateColumn = purpose.oldestByColumn && !purpose.keepFirstOccurrence
+        ? filterState.headerIndexes.get(normalizeText(purpose.oldestByColumn))
+        : undefined;
 
-    if (
-        !purpose ||
-        filterState.sourceRows.length === 0
-    ) {
-        setNotification(
-            "Selecione uma finalidade válida antes de filtrar.",
-            "error",
-        );
+    const rowsByCode = new Map();
+    for (const row of filterState.sourceRows) {
+        const code = normalizeText(row[codeColumn]);
+        if (!code) continue;
 
+        const previous = rowsByCode.get(code);
+        if (!previous) {
+            rowsByCode.set(code, row);
+        } else if (dateColumn !== undefined) {
+            const currentTime = parseComparableDateTime(row[dateColumn]);
+            const previousTime = parseComparableDateTime(previous[dateColumn]);
+            if (Number.isFinite(currentTime) && (!Number.isFinite(previousTime) || currentTime < previousTime)) {
+                rowsByCode.set(code, row);
+            }
+        }
+    }
+    filterState.rowsByCode = rowsByCode;
+}
+
+function filterRows(emptyMessage = "Base carregada. Digite ou cole um código BR por linha.") {
+    const { values, uniqueValues } = parseFilterValues();
+    updateLineCount(values.length);
+    if (!filterState.sourceRows.length) return;
+
+    if (!uniqueValues.length) {
+        if (!elements.previewResult.hidden) clearPreview();
+        setNotification(emptyMessage, "success");
         return;
     }
 
-    const {
-        values,
-        uniqueValues,
-        normalizedValues,
-    } = parseFilterValues();
-
-    if (uniqueValues.length === 0) {
-        setNotification(
-            `Informe ao menos um ${purpose.filterColumn} para filtrar.`,
-            "warning",
-        );
-
-        return;
-    }
-
-    const filterColumnIndex = filterState.headerIndexes.get(normalizeText(purpose.filterColumn));
+    const purpose = getSelectedPurpose();
     const activeColumns = getActivePurposeColumns(purpose);
     const outputColumnIndexes = activeColumns.map(column =>
         filterState.headerIndexes.get(normalizeText(column)));
-
-    const oldestColumnIndex =
-        purpose.oldestByColumn
-            ? filterState
-                .headerIndexes
-                .get(
-                    normalizeText(
-                        purpose.oldestByColumn,
-                    ),
-                )
-            : undefined;
-
-    const keepFirstOccurrence =
-        purpose.keepFirstOccurrence ===
-            true ||
-        (
-            Boolean(
-                purpose.oldestByColumn,
-            ) &&
-            oldestColumnIndex ===
-                undefined
-        );
-
-    const selectedResultByValue =
-        new Map();
-
-    filterState.sourceRows.forEach(
-        function (sourceRow) {
-            const filterValue = normalizeText(sourceRow[filterColumnIndex]);
-            if (!normalizedValues.has(filterValue)) return;
-
-            const resultRow =
-                outputColumnIndexes.map(
-                    function (
-                        columnIndex,
-                        outputColumnIndex,
-                    ) {
-                        return formatPurposeColumnValue(
-                            purpose,
-                            activeColumns[
-                                outputColumnIndex
-                            ],
-                            sourceRow[
-                                columnIndex
-                            ],
-                        );
-                    },
-                );
-
-            const priorityTimestamp =
-                oldestColumnIndex ===
-                    undefined
-                    ? Number.NaN
-                    : parseComparableDateTime(
-                        sourceRow[
-                            oldestColumnIndex
-                        ],
-                    );
-
-            const selected = selectedResultByValue.get(filterValue);
-            if (!selected || (!keepFirstOccurrence && Number.isFinite(priorityTimestamp) &&
-                (!Number.isFinite(selected.priorityTimestamp) || priorityTimestamp < selected.priorityTimestamp))) {
-                selectedResultByValue.set(filterValue, { resultRow, priorityTimestamp });
-            }
-        },
-    );
-
-    /*
-     * Mantém uma única linha para cada valor colado.
-     * Finalidades com oldestByColumn usam a data mais
-     * antiga. Sem essa coluna, mantém a primeira linha.
-     * A montagem abaixo preserva a ordem da textarea.
-     */
-
-    const orderedResultRows =
-        uniqueValues
-            .map(
-                function (value) {
-                    return selectedResultByValue
-                        .get(
-                            normalizeText(
-                                value,
-                            ),
-                        )
-                        ?.resultRow;
-                },
-            );
+    const orderedResultRows = uniqueValues.map(value => {
+        const sourceRow = filterState.rowsByCode.get(normalizeText(value));
+        if (!sourceRow) return undefined;
+        return outputColumnIndexes.map((columnIndex, index) =>
+            formatPurposeColumnValue(purpose, activeColumns[index], sourceRow[columnIndex]));
+    });
 
     const matchedRows =
         orderedResultRows.filter(
@@ -1609,19 +1515,7 @@ function filterRows() {
             )
             : matchedRows;
 
-    const matchedValues =
-        new Set(
-            selectedResultByValue.keys(),
-        );
-
-    const unmatchedValues =
-        uniqueValues.filter(
-            function (value) {
-                return !matchedValues.has(
-                    normalizeText(value),
-                );
-            },
-        );
+    const unmatchedValues = uniqueValues.filter((_, index) => !orderedResultRows[index]);
 
     filterState.resultRows =
         purpose.preserveUnmatchedRows
@@ -1658,7 +1552,7 @@ function filterRows() {
 
     if (matchedRows.length === 0) {
         setNotification(
-            "Nenhum valor informado foi encontrado no arquivo.",
+            "Nenhum dos BRs informados foi encontrado na base.",
             "warning",
         );
 
@@ -1803,7 +1697,7 @@ async function copyFilteredData() {
         filterState.resultRows.length === 0
     ) {
         setNotification(
-            "Aplique uma filtragem com resultados antes de copiar.",
+            "Informe um BR com resultado antes de copiar.",
             "warning",
         );
 
@@ -1874,7 +1768,7 @@ function saveFilteredFile() {
         filterState.resultRows.length === 0
     ) {
         setNotification(
-            "Aplique uma filtragem com resultados antes de salvar.",
+            "Informe um BR com resultado antes de salvar.",
             "warning",
         );
 
@@ -1931,19 +1825,7 @@ function saveFilteredFile() {
 }
 
 function handleValuesInput() {
-    updateLineCount();
-
-    if (
-        filterState.resultRows.length > 0 ||
-        !elements.previewResult.hidden
-    ) {
-        clearPreview();
-
-        setNotification(
-            "Os valores foram alterados. Aplique a filtragem novamente para atualizar a prévia.",
-            "info",
-        );
-    }
+    filterRows();
     saveFilterSession();
 }
 
@@ -2030,14 +1912,6 @@ if (window.jQuery) {
 elements.values.addEventListener(
     "input",
     handleValuesInput,
-);
-
-elements.applyButton.addEventListener(
-    "click",
-    function () {
-        filterRows();
-        saveFilterSession();
-    },
 );
 
 elements.copyButton.addEventListener(

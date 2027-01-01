@@ -89,3 +89,7 @@ O painel Filtragem passou a se chamar **Export SPX**. As finalidades Export Erro
 O seletor de analista passou a oferecer Thamyris Dias (PM2), Lucas Campos (AM) e Caio Vinicius (AM), com preenchimento automático do e-mail e do turno. [Página de Configurações](../Página%20de%20Configurações/README.md) · [Testes do Export SPX](../../tests/export-spx.test.mjs) · [Teste de Configurações no navegador](../../tests/dashboard-settings.browser.mjs)
 
 Os 308 testes Node passaram. No Edge, o dashboard servido pelo XAMPP preservou o BR digitado antes da importação e recuperou a prévia ao recarregar. O seletor preencheu os e-mails e turnos dos três analistas. O roteiro de Configurações também passou.
+
+## 2027-01-01 · Busca automática de BRs no Export SPX
+
+A importação de arquivo ou da área de transferência passou a pesquisar os BRs já informados. Digitar, colar ou apagar no campo atualiza imediatamente a prévia e os dados para cópia e CSV. O botão **Filtrar Linhas** foi removido. A abertura de uma sessão com base e BRs também refaz a busca. [Guia do painel](../Painel%20Filtragem/README.md) · [Testes da busca automática](../../tests/export-spx.test.mjs)

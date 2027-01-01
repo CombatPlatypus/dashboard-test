@@ -129,10 +129,9 @@ function setup({ clipboardText = "", sessionData = new Map() } = {}) {
             get("filterFileInput").files = [file];
             await get("filterFileInput").dispatch("change");
         },
-        async filter(values) {
+        async enterCodes(values) {
             get("filterValues").value = values;
             await get("filterValues").dispatch("input");
-            await get("filterApplyButton").click();
         },
         rows(tagName = "tbody") {
             return table.querySelector(tagName).children.map(row =>
@@ -162,7 +161,7 @@ const damageCsv = [
 ].join("\n");
 const filterKey = "dashboard-filter-session-v1";
 
-test("Export SPX começa em Rastreio de Pedidos e libera a filtragem após a importação", async () => {
+test("Export SPX começa em Rastreio de Pedidos e busca os BRs já informados ao importar", async () => {
     const selector = html.match(/<select[^>]+id="filterPurpose"[\s\S]*?<\/select>/)[0];
     assert.deepEqual(Array.from(selector.matchAll(/<option value="([^"]+)">([^<]+)/g), m => [m[1], m[2]]), [
         ["export-damage", "Base de Avarias (.CSV - Rastreio de Pedidos)"],
@@ -177,20 +176,21 @@ test("Export SPX começa em Rastreio de Pedidos e libera a filtragem após a imp
     const panel = setup({ sessionData });
     assert.equal(panel.get("filterPurpose").value, "export-damage");
     assert.equal(panel.get("filterImportButton").disabled, false);
-    assert.equal(panel.get("filterApplyButton").disabled, true);
+    assert.deepEqual(panel.rows(), []);
     panel.get("filterValues").value = "BR002\nBR001\nBR999\nBR001";
     await panel.get("filterValues").dispatch("input");
-    assert.equal(panel.get("filterApplyButton").disabled, true);
+    assert.deepEqual(panel.rows(), []);
     const reloaded = setup({ sessionData });
     assert.equal(reloaded.get("filterValues").value, panel.get("filterValues").value);
-    assert.equal(reloaded.get("filterApplyButton").disabled, true);
+    assert.deepEqual(reloaded.rows(), []);
     await reloaded.import(csvFile(damageCsv));
-    assert.equal(reloaded.get("filterApplyButton").disabled, false);
-    await reloaded.get("filterApplyButton").click();
     assert.deepEqual(reloaded.rows("thead"), [["Código BR", "Status Inicial", "Estação Inicial"]]);
     assert.deepEqual(reloaded.rows(), [["BR002", "Pendente", "SoC, SP"], ["BR001", "Recebido", "LM Hub"]]);
     assert.match(reloaded.message(), /1 não encontrado/);
     assert.match(reloaded.message(), /1 repetido/);
+    // Uma sessão anterior podia ter a base e os BRs com a filtragem manual pendente.
+    const legacy = JSON.parse(sessionData.get(filterKey));
+    sessionData.set(filterKey, JSON.stringify({ ...legacy, applied: false }));
     const recovered = setup({ sessionData });
     assert.deepEqual(recovered.rows(), reloaded.rows());
     await recovered.get("filterSaveButton").click();
@@ -201,7 +201,7 @@ test("Export SPX começa em Rastreio de Pedidos e libera a filtragem após a imp
     await recovered.get("filterClearButton").click();
     assert.equal(sessionData.has(filterKey), false);
     assert.equal(recovered.get("filterValues").value, "");
-    assert.equal(recovered.get("filterApplyButton").disabled, true);
+    assert.deepEqual(recovered.rows(), []);
 });
 
 test("descarta a finalidade removida sem alterar outros dados da aba", () => {
@@ -210,7 +210,7 @@ test("descarta a finalidade removida sem alterar outros dados da aba", () => {
         const panel = setup({ sessionData });
         assert.equal(panel.get("filterPurpose").value, "export-damage");
         assert.equal(panel.get("filterImportButton").disabled, false);
-        assert.equal(panel.get("filterApplyButton").disabled, true);
+        assert.deepEqual(panel.rows(), []);
         assert.deepEqual([...sessionData], [["outra-chave", "teste"]]);
     }
 });
@@ -222,12 +222,52 @@ test("reabre na base padrão e recupera a base copiada ao escolher sua finalidad
     await panel.get("filterValues").dispatch("input");
     await panel.select("export-damage-clipboard");
     await panel.get("filterImportButton").click();
-    await panel.get("filterApplyButton").click();
+    assert.deepEqual(panel.rows(), [["BR001", "Recebido", "LM Hub"]]);
     const reloaded = setup({ sessionData });
     assert.equal(reloaded.get("filterPurpose").value, "export-damage");
-    assert.equal(reloaded.get("filterApplyButton").disabled, true);
+    assert.deepEqual(reloaded.rows(), []);
     await reloaded.select("export-damage-clipboard");
     assert.deepEqual(reloaded.rows(), [["BR001", "Recebido", "LM Hub"]]);
+});
+
+test("digitar, colar e apagar atualiza a prévia e as saídas em cada edição", async () => {
+    const panel = setup();
+    await panel.import(csvFile(damageCsv));
+    for (const partial of ["B", "BR", "BR0", "BR00"]) {
+        await panel.enterCodes(partial);
+        assert.equal(panel.get("filterPreviewResult").hidden, false);
+        assert.equal(panel.type(), "warning");
+        assert.equal(panel.get("filterSaveButton").disabled, true);
+    }
+    await panel.enterCodes("BR001");
+    assert.deepEqual(panel.rows(), [["BR001", "Recebido", "LM Hub"]]);
+    await panel.enterCodes("BR002\nBR001");
+    assert.equal(panel.get("filterLineCount").textContent, "2 linhas");
+    await panel.get("filterCopyButton").click();
+    assert.deepEqual(panel.copies, ["BR002\tPendente\tSoC, SP\nBR001\tRecebido\tLM Hub"]);
+    await panel.enterCodes("  \n");
+    assert.equal(panel.get("filterLineCount").textContent, "0 linhas");
+    assert.equal(panel.get("filterPreviewResult").hidden, true);
+    assert.equal(panel.get("filterCopyButton").disabled, true);
+    assert.equal(panel.get("filterSaveButton").disabled, true);
+    await panel.enterCodes("BR002");
+    assert.deepEqual(panel.rows(), [["BR002", "Pendente", "SoC, SP"]]);
+});
+
+test("a importação usa a edição mais recente feita durante a leitura", async () => {
+    const panel = setup();
+    const file = csvFile(damageCsv);
+    let finishReading;
+    await panel.enterCodes("BR001");
+    const pending = panel.import({
+        name: file.name,
+        arrayBuffer: () => new Promise(resolve => { finishReading = resolve; }),
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    await panel.enterCodes("BR002");
+    finishReading(await file.arrayBuffer());
+    await pending;
+    assert.deepEqual(panel.rows(), [["BR002", "Pendente", "SoC, SP"]]);
 });
 
 test("trocar de finalidade invalida uma importação pendente e preserva os BRs", async () => {
@@ -244,17 +284,16 @@ test("trocar de finalidade invalida uma importação pendente e preserva os BRs"
     await panel.select("export-analysis");
     finishReading(await file.arrayBuffer());
     await pending;
-    assert.equal(panel.get("filterApplyButton").disabled, true);
+    assert.deepEqual(panel.rows(), []);
     assert.equal(panel.get("filterValues").value, "BR001");
 });
 
 test("uma importação inválida retira a base anterior e mantém a lista para nova tentativa", async () => {
     const panel = setup();
     await panel.import(csvFile(damageCsv));
-    assert.equal(panel.get("filterApplyButton").disabled, false);
-    await panel.get("filterApplyButton").click();
-    assert.equal(panel.type(), "warning");
-    await panel.filter("BR001");
+    assert.equal(panel.type(), "success");
+    assert.deepEqual(panel.rows(), []);
+    await panel.enterCodes("BR001");
     for (const [csv, error] of [
         ["Order ID,Status,Current Station\nBR001,A,B", "Colunas obrigatórias ausentes: Current Station Received Time."],
         ["Status,Current Station\nA,B", "Colunas obrigatórias ausentes: Order ID, Current Station Received Time."],
@@ -263,15 +302,13 @@ test("uma importação inválida retira a base anterior e mantém a lista para n
         await panel.import(csvFile(csv));
         assert.equal(panel.type(), "error");
         assert.equal(panel.message(), error);
-        assert.equal(panel.get("filterApplyButton").disabled, true);
+        assert.deepEqual(panel.rows(), []);
         assert.equal(panel.get("filterCopyButton").disabled, true);
         assert.equal(panel.get("filterSaveButton").disabled, true);
         assert.equal(panel.get("filterValues").value, "BR001");
         assert.equal(panel.get("filterPreviewResult").hidden, true);
     }
     await panel.import(csvFile(damageCsv));
-    assert.equal(panel.get("filterApplyButton").disabled, false);
-    await panel.get("filterApplyButton").click();
     assert.deepEqual(panel.rows(), [["BR001", "Recebido", "LM Hub"]]);
 });
 
@@ -281,7 +318,7 @@ test("aceita BOM, separador ponto e vírgula, cabeçalhos normalizados e CSV com
         const csv = prefix + ' status ; ORDER ID ; current station ; Current Station Received Time \r\n"Em; análise";BR001;São Paulo;2026-10-01 10:00:00';
         await panel.import(new File([Buffer.from(csv, encoding)], "avarias.CSV", { type: "text/csv" }));
         assert.equal(panel.type(), "success");
-        await panel.filter("br001");
+        await panel.enterCodes("br001");
         assert.deepEqual(panel.rows(), [["BR001", "Em; análise", "São Paulo"]]);
     }
 });
@@ -295,7 +332,7 @@ test("a base de avarias aceita XLS e XLSX e usa a estação mais antiga", async 
             ["BR001", "Antigo", "LM Hub", "2026-10-01 10:00:00"],
         ], name));
         assert.equal(panel.type(), "success");
-        await panel.filter("BR001");
+        await panel.enterCodes("BR001");
         assert.deepEqual(panel.rows(), [["BR001", "Antigo", "LM Hub"]]);
     }
 });
@@ -308,7 +345,7 @@ test("Export Avaria por arquivo copia o Código BR na primeira coluna e mantém 
         "BR001,Recebido,LM Hub,2026-10-01 10:00:00",
         "BR002,Pendente,SoC,2026-10-02 10:00:00",
     ].join("\n"), "avarias.csv"));
-    await panel.filter("BR002\nBR001");
+    await panel.enterCodes("BR002\nBR001");
 
     await panel.get("filterCopyButton").click();
     assert.deepEqual(panel.copies, ["BR002\tPendente\tSoC\nBR001\tRecebido\tLM Hub"]);
@@ -326,7 +363,7 @@ test("Export Avaria pela área de transferência copia o Código BR na primeira 
     ].join("\n") });
     await panel.select("export-damage-clipboard");
     await panel.get("filterImportButton").click();
-    await panel.filter("BR002\nBR001");
+    await panel.enterCodes("BR002\nBR001");
 
     await panel.get("filterCopyButton").click();
     assert.deepEqual(panel.copies, ["BR002\tPendente\tSoC\nBR001\tRecebido\tLM Hub"]);
@@ -336,26 +373,24 @@ test("Export Avaria pela área de transferência copia o Código BR na primeira 
         "Status,Current Station\nPendente,SoC\nRecebido,LM Hub");
 });
 
-test("trocar de finalidade ou editar os BRs invalida a prévia e o descarte restaura os formatos", async () => {
+test("a troca de finalidade limpa a prévia e o descarte restaura os formatos", async () => {
     const panel = setup();
     await panel.import(csvFile(damageCsv));
-    await panel.filter("BR001");
+    await panel.enterCodes("BR001");
     panel.get("filterValues").value = "BR999";
     await panel.get("filterValues").dispatch("input");
     assert.equal(panel.get("filterCopyButton").disabled, true);
     assert.equal(panel.get("filterSaveButton").disabled, true);
-    await panel.get("filterApplyButton").click();
     assert.equal(panel.type(), "warning");
-    assert.equal(panel.get("filterCopyButton").disabled, true);
     await panel.select("export-analysis");
-    assert.equal(panel.get("filterApplyButton").disabled, true);
+    assert.deepEqual(panel.rows(), []);
     assert.equal(panel.get("filterPreviewResult").hidden, true);
     await panel.import(csvFile([
         "Shipment_id,binding_entity,AT_Number,driver_id,motorista,item_names",
         "BR001,Primeira,AT1,ID1,Ana,Produto",
         "BR001,Segunda,AT2,ID2,Bruno,Outro",
     ].join("\n")));
-    await panel.filter("BR001");
+    await panel.enterCodes("BR001");
     assert.deepEqual(panel.rows(), [["BR001", "Primeira", "AT1", "ID1", "Ana"]]);
     await panel.get("filterClearButton").click();
     assert.equal(panel.get("filterPurpose").value, "export-damage");
@@ -367,7 +402,7 @@ test("as notificações de importação e exportação ficam curtas mesmo com no
     const panel = setup();
     await panel.import(csvFile(damageCsv, "x".repeat(180) + ".csv"));
     assert.ok(panel.message().length <= 140);
-    await panel.filter("BR001");
+    await panel.enterCodes("BR001");
     await panel.get("filterSaveButton").click();
     assert.equal(panel.type(), "success");
     assert.ok(panel.message().length <= 140);
