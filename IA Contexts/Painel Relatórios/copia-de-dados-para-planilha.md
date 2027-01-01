@@ -4,17 +4,19 @@ O botão de cópia de dados usa o estado atual do relatório para montar a tabel
 
 ## Resumo da Operação
 
-Cole os blocos na aba **Base de Dados**, começando pela primeira célula do intervalo indicado.
+Os botões de Processamento e Expedição copiam o mesmo bloco da janela selecionada, em qualquer subaba. Cole uma vez na aba **Base de Dados**, sobre o título do turno.
 
-| Relatório ou subaba | AM | PM1 | PM2 |
+| Turno | Colar em | Bloco completo | Análise de Erros |
 | --- | --- | --- | --- |
-| Processamento | `C6:F53` | `C61:F108` | `C116:F163` |
-| Expedição — resumo e conferentes | `G6:J53` | `G61:J108` | `G116:J163` |
-| Expedição — Análise de Erros | `C54:J58` | `C109:J113` | `C164:J168` |
+| AM | `C5` | `C5:J58` | `C54:J58` |
+| PM1 | `C60` | `C60:J113` | `C109:J113` |
+| PM2 | `C115` | `C115:J168` | `C164:J168` |
 
-Cada resumo de turno tem sete linhas de cabeçalho e 41 linhas de pessoas. Processamento copia os LHs, os volumes e os recebedores selecionados. Expedição copia as rotas, os volumes, a duração e os conferentes selecionados. A cópia inclui as linhas vazias para limpar registros da colagem anterior. Quando a lista excede 41 pessoas, o painel informa o limite antes da cópia.
+O título ocupa C:J. Nas 48 linhas seguintes, C:F reúne os LHs, os volumes e os recebedores selecionados do Processamento. G:J reúne as rotas, os volumes, a duração e os conferentes selecionados da Expedição. Cada lista comporta 41 pessoas. Se qualquer lista exceder o limite, os dois botões indicam qual seleção precisa ser reduzida.
 
-Na Expedição, o botão de dados nas subabas de resumo e gráficos copia o resumo. Em **Análise de Erros** e **Análise de Ruas**, copia o quadro de erros da janela. As quatro colunas duplas recebem Sorting, Etiquetagem, Revertidos e Taxa de Revertidos no primeiro grupo, e Total de Erros, Taxa de Erros, Saldo Final e Taxa Final no segundo. O HTML leva percentuais numéricos com duas casas decimais. As linhas dos blocos têm 30 px.
+Os dois botões ficam disponíveis assim que há dados de qualquer uma das fontes, inclusive apenas a base de erros, o Volume Esperado ou o Volume no Piso. A cópia lê os dados no clique, preserva zeros e envia células vazias nos campos sem dados. Ao colar novamente, o bloco inteiro substitui os valores anteriores do turno.
+
+As cinco últimas linhas trazem a Análise de Erros em C:J. As quatro colunas duplas recebem Sorting, Etiquetagem, Revertidos e Taxa de Revertidos no primeiro grupo, e Total de Erros, Taxa de Erros, Saldo Final e Taxa Final no segundo. O HTML leva percentuais numéricos com duas casas decimais. As 54 linhas têm 30 px.
 
 Na cópia da Expedição, **Volume Expedido e Inicial** apresenta o volume final das rotas validadas e o volume inicial de todas as rotas importadas. Esse volume inicial também é o denominador de **Taxa de Erros**. [Regra da Expedição](README.md#expedição)
 

@@ -101,3 +101,7 @@ O denominador da Taxa de Erros passou a incluir os pedidos iniciais de todas as 
 ## 2027-01-01 · Cópias para o novo Resumo da Operação
 
 Processamento e Expedição passaram a usar 41 linhas de colaboradores por turno na Base de Dados. A cópia da Expedição apresenta o resumo ou o quadro separado de Análise de Erros conforme a subaba aberta. A Reversa passou a copiar as três categorias e o total para `C175:J178`. O botão de cópia do Parcel para essa planilha foi removido. A comparação com o XLSX conferiu os destinos, os rótulos e as mesclagens dos três turnos, da Reversa e do Ranking de Colaboradores. [Guia das cópias](../Painel%20Relatórios/copia-de-dados-para-planilha.md#resumo-da-operação) · [Contexto dos relatórios](../Painel%20Relatórios/README.md) · [Testes das cópias](../../tests/report-summary-copy.test.mjs)
+
+## 2027-01-01 · Cópia conjunta de Processamento e Expedição
+
+Os dois botões de dados passaram a copiar o título do turno, os resumos disponíveis, as duas listas de colaboradores e a Análise de Erros em um único bloco. A colagem na Base de Dados começa em `C5` no AM, `C60` no PM1 e `C115` no PM2. Os 29 rótulos e as 79 mesclagens de cada turno foram conferidos com o modelo (3). O teste no Edge verificou a mesma cópia no Processamento e nas quatro subabas da Expedição. [Guia das cópias](../Painel%20Relatórios/copia-de-dados-para-planilha.md#resumo-da-operação) · [Contexto dos relatórios](../Painel%20Relatórios/README.md#expedição) · [Testes da cópia](../../tests/report-summary-copy.test.mjs)

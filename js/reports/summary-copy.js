@@ -1,4 +1,4 @@
-import { getReportContext } from "./core/report-context.js";
+import { getReportContext, subscribeReportContext } from "./core/report-context.js";
 import { requestReportUpdate } from "./core/report-updates.js";
 import { formatReportPersonWithOps } from "./core/person-name.js";
 import { getReceiptState, getReceiptSummary, subscribeReceiptState } from "./receipt/state.js";
@@ -11,13 +11,9 @@ import { getReverseTotals, normalizeReverseTransfers } from "./reverse/model.js"
 import { getReverseSnapshot, getReverseStateTotals, subscribeReverseState } from "./reverse/state.js";
 import { setReportNotification } from "./report-notifications.js";
 
-const shiftRows = { AM: 6, PM1: 61, PM2: 116 };
+const shiftRows = { AM: 5, PM1: 60, PM2: 115 };
 const operationDataSheet = "Base de Dados";
 const operatorCapacity = 41;
-const shiftClipboardReports = {
-    receipt: { column: "C", label: "Resumo de processamento", list: "recebedores" },
-    expedition: { column: "G", label: "Resumo de expedição", list: "conferentes" },
-};
 const reverseClipboardDestination = {
     target: "C175", sheet: operationDataSheet, label: "Resumo de reversa", shift: null, copyError: "",
 };
@@ -131,31 +127,19 @@ function createClipboardTable(rows, { columnWidth = 150, columnWidths, palette, 
     return { text, html };
 }
 
-function getShiftClipboardStatus(kind, shift, hasData, operatorCount) {
-    const { column, label, list } = shiftClipboardReports[kind];
-    const copyError = operatorCount > operatorCapacity
-        ? `A lista de ${list} tem ${operatorCount} registros, mas a janela ${shift} comporta ${operatorCapacity}. Reduza a seleção antes de copiar.`
-        : "";
-    return { target: `${column}${shiftRows[shift]}`, sheet: operationDataSheet, label, shift, hasData, copyError };
+function getShiftClipboardStatus(shift, receipt, unloaded, expedition) {
+    const hasData = receipt.expectedVolume != null || unloaded.hasData ||
+        receipt.operators?.some(operator => operator.selected !== false) ||
+        expedition.routes?.length > 0 || expedition.hasErrorData === true || expedition.floorVolume != null;
+    return { target: `C${shiftRows[shift]}`, sheet: operationDataSheet, label: "Resumo do turno", shift, hasData, copyError: "" };
 }
 
 function getReportSummaryCopyStatus(kind) {
     if (kind === "planning") return getPlanningClipboardData(getPlanningState()).status;
     if (kind === "reverse") return { ...reverseClipboardDestination, hasData: getReverseSnapshot().transfers.length > 0 };
 
-    const { window: shift } = getReportContext();
-    if (kind === "expeditionErrors") {
-        const state = getExpeditionState();
-        return getErrorClipboardStatus(shift, state.routes.length > 0 || state.hasErrorData);
-    }
-    if (kind === "receipt") {
-        const count = getReceiptState().operators.filter(operator => operator.selected !== false).length;
-        return getShiftClipboardStatus(kind, shift, count > 0 || getReceiptLinehaulSummary().hasData, count);
-    }
-    if (kind === "expedition") {
-        const state = getExpeditionState();
-        const summary = getExpeditionSummary(state);
-        return getShiftClipboardStatus(kind, shift, summary.hasData, summary.operatorCount);
+    if (kind === "receipt" || kind === "expedition") {
+        return getShiftClipboardStatus(getReportContext().window, getReceiptState(), getReceiptLinehaulSummary(), getExpeditionState());
     }
     throw new Error("Tipo de resumo inválido.");
 }
@@ -167,10 +151,6 @@ function operationCell(value, span, style, rowSpan = 1) {
 function errorPercentCell(value) {
     const cell = operationCell(value, 2, errorDataStyle);
     return value == null ? cell : { ...cell, textValue: rateFormatter.format(value), numberFormat: "0.00%" };
-}
-
-function getErrorClipboardStatus(shift, hasData) {
-    return { target: `C${shiftRows[shift] + 48}`, sheet: operationDataSheet, label: "Quadro de erros", shift, hasData };
 }
 
 function createErrorClipboardRows(analysis) {
@@ -195,6 +175,50 @@ function createReverseClipboardRows(totals) {
     ];
 }
 
+function createShiftClipboard(shift, receipt, linehaul, expedition) {
+    const unloaded = getReceiptLinehaulSummary(linehaul);
+    const status = getShiftClipboardStatus(shift, receipt, unloaded, expedition);
+    const receivers = (receipt.operators ?? []).filter(operator => operator.selected !== false);
+    const checkers = getExpeditionOperatorRanking(expedition).filter(operator => operator.selected !== false);
+    for (const [list, count] of [["recebedores", receivers.length], ["conferentes", checkers.length]]) {
+        if (count > operatorCapacity) {
+            const copyError = `A lista de ${list} tem ${count} registros, mas a janela ${shift} comporta ${operatorCapacity}. Reduza a seleção antes de copiar.`;
+            return { ...status, copyError, text: "", html: "" };
+        }
+    }
+
+    const received = getReceiptSummary(receipt);
+    const summary = getExpeditionSummary(expedition);
+    const errors = getExpeditionErrorAnalysis(expedition, { summary, includeStreets: false });
+    const cell = (value, span = 2, fontSize = 10) => ({ value, span, fontSize, fontFamily: "Open Sans" });
+    const headings = (...values) => values.map(value => cell(value, 2, 11));
+    const rows = [
+        [operationCell(`Turno do ${shift}`, 8, { ...errorHeaderStyle, background: "#333333", fontSize: 12 })],
+        [cell("Último Processamento", 4, 11), cell("Última Expedição", 4, 11)],
+        headings("LHs Descarregados", "Volume Descarregado", "Rotas Conferidas", "Volume Expedido e Inicial"),
+        [cell(unloaded.hasData ? unloaded.unloadedCount : null), cell(unloaded.hasData ? unloaded.unloadedVolume : null),
+            cell(summary.hasData ? summary.validatedRoutes : null), cell(summary.hasData ? summary.volumeChecked : null, 1),
+            cell(summary.hasData ? summary.totalInitialOrders : null, 1)],
+        headings("Volume Esperado", "Volume Recebido", "Volume no Piso", "Duração"),
+        [cell(receipt.expectedVolume), cell(received.receivedVolume), cell(summary.floorVolume), cell(formatDuration(summary.expeditionDurationSeconds))],
+        [cell("Lista de Recebedores", 4, 12), cell("Lista de Conferentes", 4, 12)],
+        [cell("Recebor SPX", 1, 11), cell("Etiquetador", 1, 11), cell("Recebido", 1, 11), cell("Erros", 1, 11),
+            cell("Conferente SPX", 2, 11), cell("Rotas Feitas", 1, 11), cell("Tempo Médio", 1, 11)],
+    ];
+    // Both lists have a fixed place in the template, even when only one report has data.
+    for (let index = 0; index < operatorCapacity; index++) {
+        const receiver = receivers[index];
+        const checker = checkers[index];
+        rows.push([
+            cell(formatReportPersonWithOps(receiver?.receiver), 1), cell(formatReportPersonWithOps(receiver?.labeler), 1),
+            cell(receiver?.packagesReceived, 1), cell(receiver?.errorQuantity, 1), cell(formatReportPersonWithOps(checker?.operator)),
+            cell(checker?.routesChecked, 1), cell(formatDuration(checker?.averageDurationSeconds), 1),
+        ]);
+    }
+    rows.push(...createErrorClipboardRows(errors));
+    return { ...status, ...createClipboardTable(rows, { palette: shiftClipboardPalette, getRowHeight: () => 30 }) };
+}
+
 function createReportSummaryClipboard(kind, {
     context,
     receipt,
@@ -203,11 +227,6 @@ function createReportSummaryClipboard(kind, {
     planning,
     reverse,
 } = {}) {
-    const cell = (value, span = 2, fontSize = 10, fontFamily = "Open Sans") => ({ value, span, fontSize, fontFamily });
-    const pair = (...values) => values.map(value => cell(value));
-    const heading = (...values) => values.map(value => cell(value, 2, 11));
-    const title = (value, fontSize = 12) => [cell(value, 4, fontSize)];
-
     if (kind === "planning") {
         const state = planning ?? getPlanningState();
         const data = getPlanningClipboardData(state);
@@ -218,14 +237,6 @@ function createReportSummaryClipboard(kind, {
             columnWidths: planningColumnWidths, getRowHeight: index => index === 2 ? 20 : 30,
         }) };
     }
-    if (kind === "expeditionErrors") {
-        const analysis = getExpeditionErrorAnalysis(expedition ?? getExpeditionState(), { includeStreets: false });
-        const shift = (context ?? getReportContext()).window;
-        return {
-            ...getErrorClipboardStatus(shift, analysis.hasSpXData || analysis.hasErrorData),
-            ...createClipboardTable(createErrorClipboardRows(analysis), { getRowHeight: () => 30 }),
-        };
-    }
     if (kind === "reverse") {
         const totals = reverse ? getReverseTotals(normalizeReverseTransfers(reverse.transfers)) : getReverseStateTotals();
         return {
@@ -233,59 +244,11 @@ function createReportSummaryClipboard(kind, {
             ...createClipboardTable(createReverseClipboardRows(totals), { getRowHeight: () => 30 }),
         };
     }
-    let rows;
-    let hasData;
-    let operators;
-    let createOperatorRow;
-
-    if (kind === "receipt") {
-        receipt ??= getReceiptState();
-        linehaul ??= getReceiptLinehaulState();
-        const received = getReceiptSummary(receipt);
-        const unloaded = getReceiptLinehaulSummary(linehaul);
-        rows = [
-            title("Último Processamento", 11),
-            heading("LHs Descarregados", "Volume Descarregado"),
-            pair(unloaded.hasData ? unloaded.unloadedCount : null,
-                unloaded.hasData ? unloaded.unloadedVolume : null),
-            heading("Volume Esperado", "Volume Recebido"),
-            pair(receipt.expectedVolume, received.receivedVolume),
-            title("Lista de Recebedores"),
-            ["Recebor SPX", "Etiquetador", "Recebido", "Erros"].map(value => cell(value, 1, 11)),
-        ];
-        operators = (receipt.operators ?? []).filter(operator => operator.selected !== false);
-        createOperatorRow = operator => [formatReportPersonWithOps(operator?.receiver), formatReportPersonWithOps(operator?.labeler), operator?.packagesReceived, operator?.errorQuantity]
-            .map(value => cell(value, 1));
-        hasData = unloaded.hasData || received.receivedVolume !== null || operators.length > 0;
-    } else if (kind === "expedition") {
-        expedition ??= getExpeditionState();
-        const summary = getExpeditionSummary(expedition);
-        rows = [
-            title("Última Expedição", 11),
-            heading("Rotas Conferidas", "Volume Expedido e Inicial"),
-            [cell(summary.hasData ? summary.validatedRoutes : null),
-                cell(summary.hasData ? summary.volumeChecked : null, 1),
-                cell(summary.hasData ? summary.totalInitialOrders : null, 1)],
-            heading("Volume no Piso", "Duração"),
-            pair(summary.hasData ? summary.floorVolume : null,
-                summary.hasData ? formatDuration(summary.expeditionDurationSeconds) : null),
-            title("Lista de Conferentes"),
-            [cell("Conferente SPX", 2, 11), cell("Rotas Feitas", 1, 11), cell("Tempo Médio", 1, 11)],
-        ];
-        operators = getExpeditionOperatorRanking(expedition).filter(operator => operator.selected !== false);
-        createOperatorRow = operator => [cell(formatReportPersonWithOps(operator?.operator)), cell(operator?.routesChecked, 1),
-            cell(formatDuration(operator?.averageDurationSeconds), 1)];
-        hasData = summary.hasData;
-    } else {
-        throw new Error("Tipo de resumo inválido.");
+    if (kind === "receipt" || kind === "expedition") {
+        return createShiftClipboard((context ?? getReportContext()).window, receipt ?? getReceiptState(),
+            linehaul ?? getReceiptLinehaulState(), expedition ?? getExpeditionState());
     }
-
-    const status = getShiftClipboardStatus(kind, (context ?? getReportContext()).window, hasData, operators.length);
-    // Empty rows remove names left by a previous, longer list without touching the next window.
-    rows.push(...Array.from({ length: operatorCapacity }, (_, index) => createOperatorRow(operators[index])));
-    return { ...createClipboardTable(rows, {
-        palette: shiftClipboardPalette, getRowHeight: () => 30,
-    }), ...status };
+    throw new Error("Tipo de resumo inválido.");
 }
 
 function writeSummaryCopyEvent(payload) {
@@ -336,6 +299,7 @@ function bindReportSummaryCopyButton(button, {
     function render() {
         const payload = getStatus();
         button.disabled = busy || !payload.hasData;
+        if (payload.shift) button.title = `Copiar Processamento e Expedição para ${payload.target} da aba ${payload.sheet} (${payload.shift})`;
     }
 
     async function copy() {
@@ -376,38 +340,34 @@ function initializeReportSummaryCopy(root = document) {
     const receiptButton = root.querySelector("#receiptCopySummaryButton");
     const expeditionButton = root.querySelector("#expeditionCopySummaryButton");
     const planningButton = root.querySelector("#planningCopySummaryButton");
-    const errorsButton = root.querySelector("#expeditionCopyErrorsButton");
     const reverseButton = root.querySelector("#reverseCopySummaryButton");
+    const shiftSubscriptions = [
+        render => subscribeReportContext((_, change) => {
+            if (change.type === "report-context-restored" || ["window", "plannedVolume"].includes(change.field)) render();
+        }),
+        render => subscribeReceiptState((_, change) => {
+            if (change.type !== "operator-field-updated" && change.type !== "general-field-updated") render();
+        }),
+        render => subscribeReceiptLinehaulState((_, change) => {
+            if (change.type === "linehaul-selection-updated" ||
+                (change.type === "linehaul-record-updated" && ["vehiclePlate", "origin"].includes(change.field))) return;
+            render();
+        }),
+        render => subscribeExpeditionState((_, change) => {
+            const scope = getExpeditionChangeScope(change);
+            if (scope.availability || scope.manualField === "floorVolume") render();
+        }),
+    ];
     const receiptBound = bindReportSummaryCopyButton(receiptButton, {
-        reportId: "receipt", kind: "receipt",
-        subscribe: [
-            render => subscribeReceiptState((_, change) => {
-                if (change.type !== "operator-field-updated" && change.type !== "general-field-updated") render();
-            }),
-            render => subscribeReceiptLinehaulState((_, change) => {
-                if (change.type === "linehaul-selection-updated" ||
-                    (change.type === "linehaul-record-updated" && ["vehiclePlate", "origin"].includes(change.field))) return;
-                render();
-            }),
-        ],
+        reportId: "receipt", kind: "receipt", subscribe: shiftSubscriptions,
     });
     const expeditionBound = bindReportSummaryCopyButton(expeditionButton, {
-        reportId: "expedition", kind: "expedition",
-        subscribe: [render => subscribeExpeditionState((_, change) => {
-            const scope = getExpeditionChangeScope(change);
-            if (scope.ranking || scope.availability) render();
-        })],
+        reportId: "expedition", kind: "expedition", subscribe: shiftSubscriptions,
     });
     const planningBound = bindReportSummaryCopyButton(planningButton, {
         reportId: "planning", kind: "planning",
         subscribe: [render => subscribePlanningState((state, change) => {
             if (hasPlanningExportInputChanged(change, state) || change.type === "lh-updated" || change.type.startsWith("to-")) render();
-        })],
-    });
-    const errorsBound = bindReportSummaryCopyButton(errorsButton, {
-        reportId: "expedition", kind: "expeditionErrors",
-        subscribe: [render => subscribeExpeditionState((_, change) => {
-            if (getExpeditionChangeScope(change).availability) render();
         })],
     });
     const reverseBound = bindReportSummaryCopyButton(reverseButton, {
@@ -416,7 +376,7 @@ function initializeReportSummaryCopy(root = document) {
             if (change.type !== "reverse-transfer-updated") render();
         })],
     });
-    return receiptBound && expeditionBound && planningBound && errorsBound && reverseBound;
+    return receiptBound && expeditionBound && planningBound && reverseBound;
 }
 
 export {

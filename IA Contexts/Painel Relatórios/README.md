@@ -58,7 +58,7 @@ Na lista da **Mesa de Recebimento**, as colunas Recebedor e Etiquetador exibem o
 
 Acompanha rotas expedidas, ranking de conferentes, erros e ocorrências por rua. O [importador de expedição](../../js/reports/expedition/import.js) identifica as colunas e monta os registros por rota. A [importação de erros](../../js/reports/expedition/errors-import.js) alimenta as visões de erros e ruas. O [estado](../../js/reports/expedition/state.js) reúne rotas, volumes, erros e ajustes usados no resumo e no Relatório Final.
 
-Na Base de Dados do Resumo da Operação, o resumo da Expedição e a Análise de Erros ocupam blocos separados por janela. A subaba aberta determina qual bloco o botão copia. [Destinos e estrutura da cópia](copia-de-dados-para-planilha.md#resumo-da-operação)
+Os botões de dados de Processamento e Expedição copiam o resumo dos dois relatórios, as listas de recebedores e conferentes e a Análise de Erros da janela. Qualquer subaba permite colar o bloco completo sobre o título do turno na **Base de Dados**. [Destinos e estrutura da cópia](copia-de-dados-para-planilha.md#resumo-da-operação)
 
 A prévia do **Resumo de Expedição** começa pela coluna Conferentes. A janela vem do controle **Janela do Turno**, no topo do painel. [Estrutura da prévia](../../index.html)
 

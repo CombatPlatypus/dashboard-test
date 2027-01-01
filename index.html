@@ -262,7 +262,7 @@
                                         <img src="images/geral-icons/file-xlsx-icon.svg">
                                     </button>
 
-                                    <button id="receiptCopySummaryButton" type="button" disabled>
+                                    <button id="receiptCopySummaryButton" type="button" aria-label="Copiar Processamento e Expedição" disabled>
                                         <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
@@ -721,11 +721,7 @@
                                         <img src="images/geral-icons/file-xlsx-icon.svg">
                                     </button>
 
-                                    <button id="expeditionCopySummaryButton" type="button" disabled>
-                                        <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
-                                    </button>
-
-                                    <button id="expeditionCopyErrorsButton" type="button" hidden disabled>
+                                    <button id="expeditionCopySummaryButton" type="button" aria-label="Copiar Processamento e Expedição" disabled>
                                         <img src="images/geral-icons/copy-icon.svg" aria-hidden="true">
                                     </button>
 
@@ -4237,9 +4233,6 @@
 
                 const controlsTarget = activeLink.data("controls-target");
                 const activeTabTarget = activeLink.attr("href");
-                const copyingErrors = controlsTarget === "controls-mistakes";
-                $("#expeditionCopySummaryButton").prop("hidden", copyingErrors);
-                $("#expeditionCopyErrorsButton").prop("hidden", !copyingErrors);
 
                 expeditionControls
                     .find(".expedition-controls-panel")
