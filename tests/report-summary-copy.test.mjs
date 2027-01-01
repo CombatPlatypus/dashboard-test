@@ -289,7 +289,7 @@ test("os dois relatórios copiam o título, as duas listas e os erros no mesmo b
         ["Sorting", "", "Etiquetagem", "", "Revertidos", "", "Taxa de Revertidos", ""],
         ["30", "", "20", "", "10", "", "20,00%", ""],
         ["Total de Erros", "", "Taxa de Erros", "", "Saldo Final", "", "Taxa Final", ""],
-        ["50", "", "4,00%", "", "40", "", "4,00%", ""],
+        ["50", "", "4,00%", "", "40", "", "3,20%", ""],
     ]);
     assert.equal((payload.html.match(/data-sheets-numberformat=/g) ?? []).length, 3);
     const workbook = XLSX.read(payload.html, { type: "string" });

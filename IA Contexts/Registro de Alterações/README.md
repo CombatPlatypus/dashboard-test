@@ -105,3 +105,7 @@ Processamento e Expedição passaram a usar 41 linhas de colaboradores por turno
 ## 2027-01-01 · Cópia conjunta de Processamento e Expedição
 
 Os dois botões de dados passaram a copiar o título do turno, os resumos disponíveis, as duas listas de colaboradores e a Análise de Erros em um único bloco. A colagem na Base de Dados começa em `C5` no AM, `C60` no PM1 e `C115` no PM2. Os 29 rótulos e as 79 mesclagens de cada turno foram conferidos com o modelo (3). O teste no Edge verificou a mesma cópia no Processamento e nas quatro subabas da Expedição. [Guia das cópias](../Painel%20Relatórios/copia-de-dados-para-planilha.md#resumo-da-operação) · [Contexto dos relatórios](../Painel%20Relatórios/README.md#expedição) · [Testes da cópia](../../tests/report-summary-copy.test.mjs)
+
+## 2027-01-01 · Taxa Final da Expedição sobre os pedidos iniciais
+
+A Taxa Final passou a dividir o total de erros após as reversões pelo volume inicial de todas as rotas importadas. A Expedição, o Relatório Final e a cópia para planilha usam esse cálculo. No CSV do Gestão Audit com 20.257 pedidos iniciais, 169 erros e 3 reversões, a Taxa de Erros ficou em 0,83% e a Taxa Final em 0,82%. [Expedição](../Painel%20Relatórios/README.md#expedição) · [Cópia para planilha](../Painel%20Relatórios/copia-de-dados-para-planilha.md#resumo-da-operação)

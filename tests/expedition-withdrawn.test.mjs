@@ -8,6 +8,7 @@ import {
     getExpeditionState,
     getExpeditionSummary,
     getExpeditionOperatorRanking,
+    replaceExpeditionErrorData,
     replaceExpeditionRoutes,
     resetExpeditionReport,
     restoreExpeditionState,
@@ -180,6 +181,12 @@ test("volume expedido usa as rotas validadas e a taxa de erros usa o volume inic
     assert.equal(getExpeditionErrorAnalysis().totalErrors, 50);
     assert.equal(getExpeditionErrorAnalysis().errorRate, 50 / 1300);
     assert.equal(getAnalysis().expeditionErrors.errorRate, 50 / 1300);
+    replaceExpeditionErrorData({ sortingErrors: 50 });
+    assert.equal(getExpeditionErrorAnalysis().finalRate, 50 / 1300);
+    updateExpeditionManualQuantity("revertedErrors", 3);
+    assert.equal(getExpeditionErrorAnalysis().finalErrors, 47);
+    assert.equal(getExpeditionErrorAnalysis().finalRate, 47 / 1300);
+    assert.equal(getAnalysis().expeditionErrors.finalRate, 47 / 1300);
     assert.equal(getAnalysis().flow.expedited, 230);
     assert.equal(getAnalysis().expedition.floorVolume, 1200);
     assert.equal(getAnalysis().flow.floor, 7770);
@@ -191,6 +198,9 @@ test("volume expedido usa as rotas validadas e a taxa de erros usa o volume inic
     assert.equal(getExpeditionSummary().volumeChecked, 230);
     assert.equal(getExpeditionSummary().totalInitialOrders, 1300);
     assert.equal(getExpeditionErrorAnalysis().errorRate, 30 / 1300);
+    assert.equal(getExpeditionErrorAnalysis().finalRate, 27 / 1300);
+    updateExpeditionManualQuantity("revertedErrors", 30);
+    assert.equal(getExpeditionErrorAnalysis().finalRate, 0);
     assert.equal(getAnalysis().flow.expedited, 230);
 });
 

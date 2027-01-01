@@ -1526,7 +1526,7 @@ function getExpeditionErrorAnalysis(
         finalRate:
             calculateExpeditionRate(
                 finalErrors,
-                summary.volumeChecked,
+                summary.totalInitialOrders,
             ),
         hasDivergence:
             spreadsheetTotal !== spxTotal,

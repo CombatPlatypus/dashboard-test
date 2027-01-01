@@ -18,7 +18,7 @@ Os dois botões ficam disponíveis assim que há dados de qualquer uma das fonte
 
 As cinco últimas linhas trazem a Análise de Erros em C:J. As quatro colunas duplas recebem Sorting, Etiquetagem, Revertidos e Taxa de Revertidos no primeiro grupo, e Total de Erros, Taxa de Erros, Saldo Final e Taxa Final no segundo. O HTML leva percentuais numéricos com duas casas decimais. As 54 linhas têm 30 px.
 
-Na cópia da Expedição, **Volume Expedido e Inicial** apresenta o volume final das rotas validadas e o volume inicial de todas as rotas importadas. Esse volume inicial também é o denominador de **Taxa de Erros**. [Regra da Expedição](README.md#expedição)
+Na cópia da Expedição, **Volume Expedido e Inicial** apresenta o volume final das rotas validadas e o volume inicial de todas as rotas importadas. A **Taxa de Erros** divide o total de erros pelo volume inicial. A **Taxa Final** divide o saldo após as reversões pelo mesmo volume inicial. [Regra da Expedição](README.md#expedição)
 
 ### Resumo da Reversa
 
