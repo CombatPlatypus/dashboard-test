@@ -70,7 +70,7 @@ test("eixos e indicadores manuais usam a cor compartilhada, preservando os dois 
     });
     for (const [id, initialize, expectedCharts] of [
         ["damage-and-losses", initializeDamageAndLossesCharts, 3],
-        ["damage-and-losses", initializeLossesCharts, 3],
+        ["damage-and-losses", initializeLossesCharts, 2],
         ["losses-rate", initializeLossesRateCharts, 2],
         ["parcel", initializeParcelCharts, 5],
         ["expedition", initializeExpeditionErrorsCharts, 2],

@@ -229,7 +229,7 @@ const sessionReportValidators = {
         return validOccurrenceDays(damage) &&
             (damage.socStations === undefined || isSessionObjectList(damage.socStations)) &&
             isValidMonthlyOperatorCounts(damage.receivedDamage) &&
-            (state.losses === undefined || (validOccurrenceDays(state.losses) && isValidMonthlyOperatorCounts(state.losses.offPackages)));
+            (state.losses === undefined || validOccurrenceDays(state.losses));
     }],
     parcel: ["do Parcel Sweeper", state => {
         const overrides = state.operatorKindOverrides;

@@ -10,7 +10,7 @@ function createData({ activeMonth = 0, year = 2026, currentMonth = { moved: 3567
     months[9] = { moved: null, lost: null, damage: null, possibleLosses: null, ...currentMonth };
     return createOverallAnalysisData({ operators: [] }, { routes: [] }, { activeMonth, year, months }, {},
         { days: [{ date: "2026-10-19", hub: 2, soc: 7 }] },
-        { days: [{ date: "2026-10-19", underReview: 4, confirmedLosses: 3, returnedPackages: 8 }] },
+        { days: [{ date: "2026-10-19", underReview: 4, confirmedLosses: 3 }] },
         null, null, date);
 }
 

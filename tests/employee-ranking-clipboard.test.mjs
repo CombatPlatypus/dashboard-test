@@ -31,7 +31,7 @@ test("imports the three accumulated blocks from the complete ranking worksheet",
     });
 });
 
-test("copia o ranking a partir de B2:W3 com a posição em coluna própria nos cinco blocos", () => {
+test("copia o ranking a partir de B2:W3 com a posição em coluna própria nos quatro blocos ativos", () => {
     const operators = [
         { operator: "[ops123] Maria da Silva Costa", routesChecked: 12, totalDurationSeconds: 3948, routesWithDuration: 12 },
         { operator: "[ops124] Maria da Silva Souza", routesChecked: 4, totalDurationSeconds: 1200, routesWithDuration: 4 },
@@ -41,35 +41,31 @@ test("copia o ranking a partir de B2:W3 com a posição em coluna própria nos c
         { operator: "João de Souza Lima", quantity: 4 },
         { operator: "Maria da Silva Costa", quantity: 1 },
     ]);
-    const offPackagesRanking = buildEmployeeOccurrenceRanking([
-        { operator: "Maria da Silva Souza", quantity: 1 },
-        { operator: "Ana da Rocha Costa", quantity: 1 },
-    ]);
     const receiptRanking = [{ operator: "Ana da Rocha Costa", opsCode: "ops25", displayName: "Ana Rocha", quantity: 1234 }];
     const labelingErrorsRanking = [{ operator: "Pedro da Costa Santos", opsCode: "ops90", displayName: "Pedro Costa", quantity: 0 }];
     const { text, html } = createEmployeeRankingClipboard({
-        receiptRanking, labelingErrorsRanking, receivedDamageRanking, expeditionRanking: ranking, offPackagesRanking,
+        receiptRanking, labelingErrorsRanking, receivedDamageRanking, expeditionRanking: ranking,
     }, 153);
     const rows = text.split("\n").map(row => row.split("\t"));
 
     assert.equal(rows.length, 158);
     assert.ok(rows.every(row => row.length === 22));
     assert.equal(rows[0][0], "RANKING MENSAL DE DESEMPENHO");
-    assert.deepEqual([0, 5, 10, 15, 19].map(column => rows[3][column]), [
-        "Pacotes Recebidos", "Erros de Etiquetagem", "Rotas Conferidas", "Avarias Recebidas", "Pacotes OFF",
+    assert.deepEqual([0, 5, 10, 15].map(column => rows[3][column]), [
+        "Pacotes Recebidos", "Erros de Etiquetagem", "Rotas Conferidas", "Avarias Recebidas",
     ]);
     assert.deepEqual(rows[5], [
         "1º", "ops25", "Ana Rocha", "1234", "", "1º", "ops90", "Pedro Costa", "0", "",
-        "1º", "ops123", "Maria Silva", "12", "", "1º", "Maria Silva", "1", "", "1º", "Ana Rocha", "1",
+        "1º", "ops123", "Maria Silva", "12", "", "1º", "Maria Silva", "1", "", "", "", "",
     ]);
     assert.deepEqual(rows[6], [
         "", "", "", "", "", "", "", "", "", "",
-        "2º", "ops124", "Maria Silva", "4", "", "2º", "João Souza", "4", "", "2º", "Maria Silva", "1",
+        "2º", "ops124", "Maria Silva", "4", "", "2º", "João Souza", "4", "", "", "", "",
     ]);
     for (const column of [0, 5, 10]) {
         assert.deepEqual(rows[4].slice(column, column + 4), ["🏅", "ID", "Colaborador", "Qtd"]);
     }
-    assert.deepEqual(rows[4].slice(15), ["🏅", "Colaborador", "Qtd", "", "🏅", "Colaborador", "Qtd"]);
+    assert.deepEqual(rows[4].slice(15), ["🏅", "Colaborador", "Qtd", "", "", "", ""]);
     assert.ok(rows.at(-1).every(cell => cell === ""));
 
     assert.match(html, /<google-sheets-html-origin>/);
@@ -85,7 +81,7 @@ test("copia o ranking a partir de B2:W3 com a posição em coluna própria nos c
     assert.doesNotMatch(html, /\bTempo\b|Base de Colaboradores|data-sheets-formula/);
     assert.match(html, /data-sheets-value="\{&quot;1&quot;:2,&quot;2&quot;:&quot;ops123&quot;\}">ops123<\/td>/);
     const positions = [...html.matchAll(/data-sheets-value="\{&quot;1&quot;:3,&quot;3&quot;:1\}" data-sheets-numberformat="([^"]+)">1º<\/td>/g)];
-    assert.equal(positions.length, 5);
+    assert.equal(positions.length, 4);
     for (const [, numberFormat] of positions) {
         assert.equal(JSON.parse(numberFormat.replaceAll("&quot;", '"'))["2"], '0"º"');
     }
@@ -96,7 +92,7 @@ test("copia o ranking a partir de B2:W3 com a posição em coluna própria nos c
         .map(([, span, title]) => [title, Number(span)]);
     assert.deepEqual(mergedTitles, [
         ["Pacotes Recebidos", 4], ["Erros de Etiquetagem", 4], ["Rotas Conferidas", 4],
-        ["Avarias Recebidas", 3], ["Pacotes OFF", 3],
+        ["Avarias Recebidas", 3],
     ]);
     for (const title of ["RANKING MENSAL DE DESEMPENHO", ...mergedTitles.map(([title]) => title)]) {
         assert.match(cellStyles.get(title), /;border-top:1px solid #626262;border-right:1px solid #626262;border-bottom:1px solid #626262;border-left:1px solid #626262$/);
@@ -108,7 +104,6 @@ test("copia o ranking a partir de B2:W3 com a posição em coluna própria nos c
         ["RANKING MENSAL DE DESEMPENHO", 20],
         ["Avarias Recebidas", 12],
         ["Rotas Conferidas", 12],
-        ["Pacotes OFF", 12],
         ["🏅", 17],
         ["ID", 11],
         ["Colaborador", 11],
@@ -189,7 +184,6 @@ test("reimporta os IDs dos três rankings operacionais a partir do texto copiado
         ],
         labelingErrorsRanking: [{ opsCode: "ops71", displayName: "Ana Santos", quantity: 0 }],
         expeditionRanking: [{ opsCode: "ops114012", displayName: "Maria Silva", quantity: 1 }],
-        offPackagesRanking: [{ displayName: "Ana Santos", quantity: 3 }],
     });
     const history = parseEmployeeRankingClipboard({ text });
     assert.deepEqual(history, {

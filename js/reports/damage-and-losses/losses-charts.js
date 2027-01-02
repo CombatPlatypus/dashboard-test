@@ -28,7 +28,6 @@ import {
 
 const LOSSES_REVIEW_COLOR = DAMAGE_AND_LOSSES_YELLOW;
 const LOSSES_CONFIRMED_COLOR = DAMAGE_AND_LOSSES_RED;
-const LOSSES_RETURNED_COLOR = DAMAGE_AND_LOSSES_GREEN;
 
 const lossesQuantityFormatter =
     new Intl.NumberFormat("pt-BR", {
@@ -44,7 +43,6 @@ const lossesPercentageFormatter =
 
 let lossesPeriodChart = null;
 let lossesPackRecoveryChart = null;
-let lossesReturnedComparisonChart = null;
 let lossesChartPeriodTitle = null;
 let lossesChartPeriodSelector = null;
 let activeLossesChartPeriod = "last7";
@@ -395,101 +393,16 @@ function createLossesPackRecoveryChart(canvas) {
         data: {
             labels: [
                 "Feito",
-                "ID Inválido",
+                "Pendente",
                 "Sem Dados",
-                "Aguardando",
-            ],
-            datasets: [
-                {
-                    data: [0, 0, 0, 0],
-                    backgroundColor: [
-                        DAMAGE_AND_LOSSES_GREEN,
-                        DAMAGE_AND_LOSSES_RED,
-                        DAMAGE_AND_LOSSES_RED,
-                        DAMAGE_AND_LOSSES_YELLOW,
-                    ],
-                    borderWidth: 0,
-                    borderRadius: 0,
-                    borderSkipped: false,
-                    inflateAmount: 0,
-                    barThickness: 24,
-                },
-            ],
-        },
-        options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            devicePixelRatio: getDamageAndLossesPixelRatio(),
-            animation: false,
-            layout: {
-                padding: {
-                    top: HORIZONTAL_BAR_3D_DEPTH.y,
-                    bottom: HORIZONTAL_BAR_3D_DEPTH.y,
-                    right: 64,
-                },
-            },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    enabled: false,
-
-                    callbacks: {
-                        label(context) {
-                            return lossesQuantityFormatter.format(
-                                context.raw,
-                            );
-                        },
-                    },
-                },
-            },
-            scales: {
-                x: {
-                    beginAtZero: true,
-                    ticks: {
-                        color: CHART_TEXT_COLOR,
-                        precision: 0,
-                        padding: 10,
-                        font: { size: 14 },
-                    },
-                    grid: { color: horizontalBarGridColor },
-                    border: { color: "#525252" },
-                },
-                y: {
-                    ticks: {
-                        color: CHART_TEXT_COLOR,
-                        font: { size: 14 },
-                        padding: 22,
-                    },
-                    grid: { display: false },
-                    border: { display: false },
-                },
-            },
-        },
-        plugins: [
-            lossesHorizontalTextStylePlugin,
-            lossesHorizontalBars3DPlugin,
-            lossesRecoveryLabelsPlugin,
-        ],
-    });
-}
-
-function createLossesReturnedComparisonChart(canvas) {
-    return createDashboardChart(canvas, {
-        type: "bar",
-        data: {
-            labels: [
-                "Em Análise",
-                "Perdidos",
-                "Retornados",
             ],
             datasets: [
                 {
                     data: [0, 0, 0],
                     backgroundColor: [
-                        LOSSES_REVIEW_COLOR,
-                        LOSSES_CONFIRMED_COLOR,
-                        LOSSES_RETURNED_COLOR,
+                        DAMAGE_AND_LOSSES_GREEN,
+                        DAMAGE_AND_LOSSES_YELLOW,
+                        DAMAGE_AND_LOSSES_RED,
                     ],
                     borderWidth: 0,
                     borderRadius: 0,
@@ -583,10 +496,8 @@ function getActiveLossesChartPeriod(summary) {
             days: [],
             underReview: 0,
             confirmedLosses: 0,
-            returnedPackages: 0,
             recoveryDone: 0,
             recoveryPending: 0,
-            recoveryInvalidId: 0,
             recoveryUninformed: 0,
             dailyAverage: 0,
         };
@@ -646,8 +557,7 @@ function renderLossesCharts(
 ) {
     if (
         !lossesPeriodChart ||
-        !lossesPackRecoveryChart ||
-        !lossesReturnedComparisonChart
+        !lossesPackRecoveryChart
     ) {
         return false;
     }
@@ -702,9 +612,8 @@ function renderLossesCharts(
 
     const recoveryValues = [
         selectedPeriod.recoveryDone,
-        selectedPeriod.recoveryInvalidId,
-        selectedPeriod.recoveryUninformed,
         selectedPeriod.recoveryPending,
+        selectedPeriod.recoveryUninformed,
     ];
     const maximumRecovery =
         Math.max(...recoveryValues, 0);
@@ -717,24 +626,6 @@ function renderLossesCharts(
             : 1;
     lossesPackRecoveryChart.update();
 
-    const comparisonValues = [
-        selectedPeriod.underReview,
-        selectedPeriod.confirmedLosses,
-        selectedPeriod.returnedPackages,
-    ];
-    const maximumComparison =
-        Math.max(...comparisonValues, 0);
-
-    lossesReturnedComparisonChart
-        .data.datasets[0].data =
-        comparisonValues;
-    lossesReturnedComparisonChart
-        .options.scales.x.suggestedMax =
-        maximumComparison > 0
-            ? Math.ceil(maximumComparison * 1.15)
-            : 1;
-    lossesReturnedComparisonChart.update();
-
     return true;
 }
 
@@ -742,7 +633,6 @@ function resizeLossesCharts() {
     [
         lossesPeriodChart,
         lossesPackRecoveryChart,
-        lossesReturnedComparisonChart,
     ].forEach(
         function (chart) {
             chart?.resize();
@@ -796,11 +686,6 @@ function initializeLossesCharts(
         panel?.querySelector("#lossesLastSevenDaysChart");
     const recoveryCanvas =
         panel?.querySelector("#lossesPackRecoveryChart");
-    const returnedComparisonCanvas =
-        panel?.querySelector(
-            "#lossesReturnedComparisonChart",
-        );
-
     lossesChartPeriodTitle =
         panel?.querySelector("#lossesChartPeriodTitle");
     lossesChartPeriodSelector =
@@ -811,7 +696,6 @@ function initializeLossesCharts(
         !(lossesPanel instanceof HTMLElement) ||
         !(periodCanvas instanceof HTMLCanvasElement) ||
         !(recoveryCanvas instanceof HTMLCanvasElement) ||
-        !(returnedComparisonCanvas instanceof HTMLCanvasElement) ||
         !(lossesChartPeriodTitle instanceof HTMLElement) ||
         !(lossesChartPeriodSelector instanceof HTMLElement) ||
         typeof window.Chart !== "function"
@@ -829,7 +713,6 @@ function initializeLossesCharts(
     [
         periodCanvas,
         recoveryCanvas,
-        returnedComparisonCanvas,
     ]
         .forEach(
             function (canvas) {
@@ -842,11 +725,6 @@ function initializeLossesCharts(
         createLossesPeriodChart(periodCanvas);
     lossesPackRecoveryChart =
         createLossesPackRecoveryChart(recoveryCanvas);
-    lossesReturnedComparisonChart =
-        createLossesReturnedComparisonChart(
-            returnedComparisonCanvas,
-        );
-
     lossesChartPeriodSelector.addEventListener(
         "click",
         function (event) {

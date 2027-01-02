@@ -34,9 +34,8 @@ Selecione o título mesclado `B2:W3` da aba **Ranking de Colaboradores** e cole 
 | Erros de Etiquetagem | G:J | G | H |
 | Rotas Conferidas | L:O | L | M |
 | Avarias Recebidas | Q:S | Q | |
-| Pacotes OFF | U:W | U | |
 
-Os títulos dos blocos ficam na linha 5, os cabeçalhos de coluna na linha 6 e os dados começam na linha 7. A posição é numérica no HTML, com formato ordinal como `1º`. O nome abreviado da prévia vai na coluna **Colaborador**.
+As colunas U:W ficam vazias na colagem. Os títulos dos blocos ficam na linha 5, os cabeçalhos de coluna na linha 6 e os dados começam na linha 7. A posição é numérica no HTML, com formato ordinal como `1º`. O nome abreviado da prévia vai na coluna **Colaborador**.
 
 A cópia define as quatro bordas externas de cada título mesclado e as quatro bordas de cada célula nos cabeçalhos e dados. A linha 4 fica mesclada de B a W. Os separadores verticais F, K, P e T levam as mesclagens e as bordas do modelo.
 

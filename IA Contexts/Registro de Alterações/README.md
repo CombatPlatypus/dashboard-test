@@ -113,3 +113,7 @@ A Taxa Final passou a dividir o total de erros após as reversões pelo volume i
 ## 2027-01-01 · BRs das tabelas do Parcel no XLSX da Collection Pool
 
 O download do Planejamento passou a reunir os BRs de Pacotes Comuns e Pacotes Volumosos do filtro ativo do Parcel, seguidos dos BRs manuais do backlog. As linhas do Parcel precisam ter status final `LMHub_Received` e tipo Backlog ou Exception. As listas de remoção valem para as duas fontes. [Planejamento](../Painel%20Relatórios/README.md#planejamento) · [Parcel Sweeper](../Painel%20Relatórios/README.md#parcel-sweeper) · [Teste do XLSX](../../tests/parcel-sweeper-export.test.mjs)
+
+## 2027-01-01 · Modelo de Avarias e Perdas de 2027
+
+A importação conjunta passou a usar Histórico Geral, Histórico de Avarias, Histórico de Análises, Avarias Recebidas e a série anual da Taxa de Perdas. O modelo vazio também pode ser importado. Pack Recovery passou a usar Feito, Pendente e Sem Dados. A remoção do Histórico de Retornados encerrou a comparação e a linha de retornados em Perdas do Mês, a linha correspondente do Relatório Final e o bloco Pacotes OFF do ranking e da cópia. [Relatórios](../Painel%20Relatórios/README.md#avarias-e-perdas) · [Ranking](../Painel%20Relatórios/ranking-de-colaboradores.md) · [Cópia do ranking](../Painel%20Relatórios/copia-de-dados-para-planilha.md#expedição-do-ranking-mensal)

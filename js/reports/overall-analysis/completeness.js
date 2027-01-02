@@ -4,7 +4,7 @@ const PERIOD_KEYS = [
 ];
 
 const OCCURRENCE_KEYS = [
-    "hub", "soc", "underReview", "confirmedLosses", "returnedPackages",
+    "hub", "soc", "underReview", "confirmedLosses",
 ];
 
 function isQuantity(value) {

@@ -34,12 +34,12 @@ async function importWorkbook(workbook = createDamageAndLossesWorkbook()) {
 
 test("preserva todos os meses no estado, inclusive avarias sem estação, para filtrar a exibição", async () => {
     const workbook = createDamageAndLossesWorkbook();
-    const sheet = workbook.Sheets["Histórico de Avarias e Perdas"];
+    const sheet = workbook.Sheets["Histórico Geral"];
     XLSX.utils.sheet_add_aoa(sheet, [
         ["W01", new Date(2026, 0, 1, 12), "ANTIGO", "Não Recebido", "", "", "", "", "", "", "W01", new Date(2026, 0, 2, 12), "PERDA-ANTIGA", "Lost"],
         ["W43", new Date(2026, 9, 21, 12), "SEM-ESTACAO", "Sem Dados"],
         ["W43", "data inválida", "IGNORAR", "Recebido"],
-    ], { origin: "A7" });
+    ], { origin: "B16" });
     const result = await importWorkbook(workbook);
     assert.equal(result.damage.importedRows, 3);
     assert.equal(result.losses.importedRows, 4);
@@ -113,7 +113,7 @@ test("salva, restaura e limpa os históricos sem perder os totais nem alterar os
     assert.equal(getConsolidatedSummary(undefined, undefined, undefined, referenceDate).hub, 2);
 });
 
-test("rosca separa avarias do Hub e do SOC e exclui retornados; taxa usa o mês correspondente", async () => {
+test("rosca separa avarias do Hub e do SOC e a taxa usa o mês correspondente", async () => {
     const result = await importWorkbook();
     importDamageAndLossesData(result);
     const rateState = { year: 2026, activeMonth: 0, months: result.lossesRate.history };

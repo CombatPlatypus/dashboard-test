@@ -130,7 +130,7 @@ try {
         if (!(await page.locator("#employee-ranking").isVisible())) {
             await rankLink.click();
         }
-        assert.equal(await rankingTables.count(), 5);
+        assert.equal(await rankingTables.count(), 4);
     }
 
     async function importExpedition(file) {
@@ -204,7 +204,7 @@ try {
     const otherRowCounts = await rankingTables.evaluateAll(tables => tables
         .filter(table => !table.querySelector("#employeeRankingExpeditionBody"))
         .map(table => table.tBodies[0].rows.length));
-    assert.deepEqual(otherRowCounts, [150, 150, 150, 150]);
+    assert.deepEqual(otherRowCounts, [150, 150, 150]);
     if (process.env.EMPLOYEE_RANKING_SCREENSHOT) {
         await page.locator("#employee-ranking").screenshot({ path: process.env.EMPLOYEE_RANKING_SCREENSHOT });
     }
@@ -215,7 +215,7 @@ try {
     assert.equal(copied.length, 158);
     assert.ok(copied.every(row => row.length === 22));
     assert.deepEqual([0, 5, 10, 15, 19].map(column => copied[3][column]),
-        ["Pacotes Recebidos", "Erros de Etiquetagem", "Rotas Conferidas", "Avarias Recebidas", "Pacotes OFF"]);
+        ["Pacotes Recebidos", "Erros de Etiquetagem", "Rotas Conferidas", "Avarias Recebidas", ""]);
     assert.deepEqual(copied[5].slice(10, 14), ["1º", "ops123", "Maria Silva", "14"]);
     assert.deepEqual(copied[6].slice(10, 14), ["2º", "ops321", "Maria Silva", "9"]);
     assert.match(await page.locator("#employeeRankingNotificationText").textContent(), /B2:W3/);

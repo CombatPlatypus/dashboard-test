@@ -18,7 +18,6 @@ const receivedDamage = { title: "Avarias Recebidas", headers: rankingHeaders };
 const expedition = {
     title: "Rotas Conferidas", headers: opsRankingHeaders, previousTitles: ["Rotas Conferidas e Tempo Médio"],
 };
-const offPackages = { title: "Pacotes OFF", headers: rankingHeaders };
 const operatorFormulaPrefixes = ["Nome e id do conferente: ", "Nome completo do conferente: "];
 const columnWidths = [
     61, 101, 181, 81, 21, 61, 101, 181, 81, 21, 61, 101, 181, 81, 21, 61, 181, 81, 21, 61, 201, 81,
@@ -32,7 +31,6 @@ const sectionStyle = { ...titleStyle, fontSize: 12, bold: false };
 const gapStyle = { ...blankStyle, borderSides: ["top", "bottom"], borderColor: "#101010" };
 const headerStyle = { ...blankStyle, background: "#242424", fontSize: 11, border: true };
 const positionHeaderStyle = { ...headerStyle, fontSize: 17 };
-const offPackagesRowStyle = { ...blankStyle, border: true };
 const rowStyles = [
     { ...blankStyle, background: "#101010", border: true },
     { ...blankStyle, background: "#1b1b1b", border: true },
@@ -221,14 +219,15 @@ function cell(value, style, span = 1, rowSpan = 1) {
 
 function createEmployeeRankingClipboard({
     receiptRanking = [], labelingErrorsRanking = [], receivedDamageRanking = [],
-    expeditionRanking = [], offPackagesRanking = [],
+    expeditionRanking = [],
 }, previousRowCount = 0) {
     const sections = [
         [receipt, receiptRanking],
         [labelingErrors, labelingErrorsRanking],
         [expedition, expeditionRanking],
         [receivedDamage, receivedDamageRanking],
-        [offPackages, offPackagesRanking],
+        // U:W fica vazio para limpar o bloco descontinuado no modelo B2:W3.
+        [{ title: null, headers: [null, null, null] }, []],
     ];
     const rowCount = Math.max(MIN_EMPLOYEE_RANKING_ROWS, previousRowCount, ...sections.map(([, ranking]) => ranking.length));
     const sectionGap = cell(null, gapStyle, 1, rowCount + 2);
@@ -250,7 +249,7 @@ function createEmployeeRankingClipboard({
         const stripe = index % rowStyles.length;
         rows.push(sectionRow((section, ranking) => {
             const entry = ranking[index];
-            const style = section === offPackages && stripe === 0 ? offPackagesRowStyle : rowStyles[stripe];
+            const style = rowStyles[stripe];
             const position = index + 1;
             const positionCell = entry
                 ? { ...cell(position, style), textValue: `${position}º`, numberFormat: '0"º"' }

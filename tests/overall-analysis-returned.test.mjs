@@ -5,7 +5,7 @@ import { getReceiptState } from "../js/reports/receipt/state.js";
 import { getExpeditionState } from "../js/reports/expedition/state.js";
 import { getDamageAndLossesState } from "../js/reports/damage-and-losses/state.js";
 import {
-    getLossesState, getLossesSummary, replaceLossesData, resetLossesState, subscribeLossesState,
+    getLossesState, replaceLossesData, resetLossesState, subscribeLossesState,
 } from "../js/reports/damage-and-losses/losses-state.js";
 import { createCompleteAnalysis } from "./fixtures/overall-analysis-complete.mjs";
 import { createOverallAnalysisData } from "../js/reports/overall-analysis/model.js";
@@ -18,9 +18,9 @@ const periodKeys = ["today", "yesterday", "dayBeforeYesterday", "days3to7", "day
 const sample = {
     monthIndex: 9, year: 2026,
     days: [[31, 2], [30, 3], [29, 5], [28, 7], [24, 11], [23, 13], [17, 17], [16, 19], [1, 23]]
-        .map(([day, returnedPackages]) => ({
-            date: `2026-10-${String(day).padStart(2, "0")}`, returnedPackages,
-            underReview: day === 31 ? 88 : 0, confirmedLosses: day === 30 ? 12 : 0,
+        .map(([day, confirmedLosses]) => ({
+            date: `2026-10-${String(day).padStart(2, "0")}`, confirmedLosses,
+            underReview: day === 31 ? 88 : 0,
         })),
 };
 
@@ -80,37 +80,9 @@ function createElements(t) {
     return { root, rows, charts, elements };
 }
 
-test("HTML adiciona retornados abaixo de perdas confirmadas com sete períodos", () => {
+test("o relatório final exibe os quatro indicadores de avarias e perdas", () => {
     assert.deepEqual([...tableHtml.matchAll(/data-overall-damage-losses-field="([^"]+)"/g)].map(match => match[1]),
-        ["hub", "soc", "underReview", "confirmedLosses", "returnedPackages"]);
-    const returnedRow = tableHtml.match(/<tr data-overall-damage-losses-field="returnedPackages">([\s\S]*?)<\/tr>/)[1];
-    assert.match(returnedRow, /<th scope="row">Pacotes Retornados<\/th>/);
-    assert.equal([...returnedRow.matchAll(/<td>—<\/td>/g)].length, 7);
-});
-
-test("Análise Geral reutiliza os retornados de todos os períodos sem somá-los às perdas", () => {
-    const analysis = getData(sample);
-    const source = getLossesSummary(sample);
-    assert.deepEqual(periodKeys.map(key => analysis.damageAndLosses.traditionalAnalysis[key].returnedPackages),
-        [2, 3, 5, 18, 30, 42, 100]);
-    for (const key of periodKeys) {
-        assert.equal(analysis.damageAndLosses.traditionalAnalysis[key].returnedPackages,
-            source.traditionalAnalysis[key].returnedPackages);
-    }
-    assert.equal(analysis.cards.packagesAnalysis.value, 88);
-    assert.equal(analysis.cards.packagesAnalysis.total, 100);
-    assert.equal(analysis.cards.packagesAnalysis.rate, .88);
-});
-
-test("retornados aparecem também sem perdas e ficam sem valor quando não há dados", () => {
-    const returnedOnly = getData({ ...sample, days: [{ date: "2026-10-31", returnedPackages: 7 }] });
-    assert.equal(returnedOnly.damageAndLosses.hasData, true);
-    assert.equal(returnedOnly.damageAndLosses.traditionalAnalysis.today.returnedPackages, 7);
-    assert.equal(returnedOnly.damageAndLosses.traditionalAnalysis.yesterday.returnedPackages, 0);
-    assert.equal(returnedOnly.damageAndLosses.traditionalAnalysis.totalMonth.returnedPackages, 7);
-    assert.equal(returnedOnly.cards.packagesAnalysis.value, null);
-    const empty = getData({ ...sample, days: [] });
-    for (const key of periodKeys) assert.equal(empty.damageAndLosses.traditionalAnalysis[key].returnedPackages, null);
+        ["hub", "soc", "underReview", "confirmedLosses"]);
 });
 
 test("linha acompanha importação, reimportação e limpeza com a formatação da tabela", t => {
@@ -118,10 +90,10 @@ test("linha acompanha importação, reimportação e limpeza com a formatação 
     assert.equal(initializeOverallAnalysisView(root), true);
     const unsubscribe = subscribeLossesState(() => renderOverallAnalysisView(getData()));
     t.after(() => { unsubscribe(); resetLossesState(); });
-    const values = () => rows.get("returnedPackages").cells.map(cell => cell.textContent);
+    const values = () => rows.get("confirmedLosses").cells.map(cell => cell.textContent);
     replaceLossesData(sample);
     assert.deepEqual(values(), ["2", "3", "5", "18", "30", "42", "100"]);
-    replaceLossesData({ ...sample, days: [{ date: "2026-10-31", returnedPackages: 2185 }] });
+    replaceLossesData({ ...sample, days: [{ date: "2026-10-31", confirmedLosses: 2185 }] });
     assert.deepEqual(values(), ["2.185", "0", "0", "0", "0", "0", "2.185"]);
     resetLossesState();
     assert.deepEqual(values(), periodKeys.map(() => "—"));

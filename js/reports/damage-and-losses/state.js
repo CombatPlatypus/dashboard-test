@@ -954,7 +954,7 @@ function getDamageAndLossesSummary(
 
     return {
         hasData:
-            hub + soc > 0,
+            hub + soc > 0 || Boolean(state.sourceFileName),
 
         total:
             hub + soc,

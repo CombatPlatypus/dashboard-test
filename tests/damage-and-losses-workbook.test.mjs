@@ -10,7 +10,6 @@ import {
     readDamageAndLossesFile,
 } from "../js/reports/damage-and-losses/import.js";
 import { getDamageAndLossesState, replaceDamageAndLossesData, resetDamageAndLossesState, subscribeDamageAndLossesState } from "../js/reports/damage-and-losses/state.js";
-import { getLossesState, replaceLossesData, resetLossesState, subscribeLossesState } from "../js/reports/damage-and-losses/losses-state.js";
 import { buildEmployeeOccurrenceRanking } from "../js/reports/employee-ranking/model.js";
 import {
     createDamageAndLossesWorkbook,
@@ -18,7 +17,7 @@ import {
 
 const require = createRequire(import.meta.url);
 const XLSX = require("../js/libraries/xlsx.full.min.js");
-const historyName = "Histórico de Avarias e Perdas";
+const historyName = "Histórico Geral";
 const referenceDate = new Date(2026, 9, 20, 12);
 
 function createFile(workbook) {
@@ -56,14 +55,12 @@ test("importa o novo XLSX completo sem misturar os históricos lado a lado", asy
     assert.deepEqual(result.damage.socStations, [
         { name: "SOC_SP_Cajamar", count: 1 },
     ]);
-    assert.equal(result.damage.receivedDamage, null);
+    assert.deepEqual(result.damage.receivedDamage, { month: "2026-10", operators: [] });
     assert.equal(result.losses.importedRows, 4);
-    assert.equal(result.losses.returnedImportedRows, 2);
-    assert.equal(result.losses.offPackages, null);
     assert.deepEqual(result.losses.days, [
-        { date: "2026-10-01", underReview: 0, confirmedLosses: 1, returnedPackages: 0, recoveryDone: 1, recoveryPending: 0, recoveryInvalidId: 0, recoveryUninformed: 0 },
-        { date: "2026-10-02", underReview: 1, confirmedLosses: 0, returnedPackages: 1, recoveryDone: 0, recoveryPending: 1, recoveryInvalidId: 0, recoveryUninformed: 0 },
-        { date: "2026-10-03", underReview: 0, confirmedLosses: 2, returnedPackages: 1, recoveryDone: 0, recoveryPending: 0, recoveryInvalidId: 1, recoveryUninformed: 1 },
+        { date: "2026-10-01", underReview: 0, confirmedLosses: 1, recoveryDone: 1, recoveryPending: 0, recoveryUninformed: 0 },
+        { date: "2026-10-02", underReview: 1, confirmedLosses: 0, recoveryDone: 0, recoveryPending: 1, recoveryUninformed: 0 },
+        { date: "2026-10-03", underReview: 0, confirmedLosses: 2, recoveryDone: 0, recoveryPending: 1, recoveryUninformed: 1 },
     ]);
     assert.equal(result.lossesRate.importedRows, 12);
     assert.deepEqual(result.lossesRate.history[9], {
@@ -74,59 +71,12 @@ test("importa o novo XLSX completo sem misturar os históricos lado a lado", asy
     });
 });
 
-test("conta Pacotes OFF por linha, Log e mês da expedição em São Paulo", async t => {
-    const returnedName = "Histórico de Retornados";
-    const workbook = createDamageAndLossesWorkbook(returnedName);
-    const novemberSerial = Date.UTC(2026, 10, 15) / 86_400_000 + 25569;
-    workbook.Sheets[returnedName] = XLSX.utils.aoa_to_sheet([
-        ["", "Histórico de Retornados - Novembro"],
-        ["", "Semana", "Devolução", "Expedição", "Código BR", "Rota Embarcada", "Rota Correta", "AT Embarcada", "Log", "Turno"],
-        ["", "W44", "01/11/2026", "31/10/2026", "R1", "", "", "", "Antônio da Costa", "AM"],
-        ["", "W46", "16/11/2026", "15/11/2026", "R2", "", "", "", "  MARIA da SILVA Santos ", "AM"],
-        ["", "W46", "16/11/2026", new Date(2026, 10, 16, 12), "R2", "", "", "", "Maria   da Silva Santos", "PM2"],
-        ["", "W46", "01/12/2026", novemberSerial, "R3", "", "", "", "João de Souza Assis", "AM"],
-        ["", "W46", "", "2026-11-16", "", "", "", "", "Ana da Rocha Costa", ""],
-        ["", "W46", "16/11/2026", "", "R4", "", "", "", "Fora da Contagem", "AM"],
-        ["", "W46", "16/11/2026", "15/11/2026", "R5", "", "", "", " ", "PM2"],
-        ["", "W46", "16/11/2026", "16/11/2025", "R6", "", "", "", "Outro Ano", "AM"],
-    ]);
-    const file = createFile(workbook);
-    const result = await readDamageAndLossesFile(file, new Date("2026-11-16T15:00:00Z"));
-    assert.equal(result.losses.offPackages.month, "2026-11");
-    assert.deepEqual(buildEmployeeOccurrenceRanking(result.losses.offPackages.operators).map(entry => [
-        entry.displayName, entry.quantity,
-    ]), [
-        ["Ana Rocha", 1],
-        ["João Souza", 1],
-        ["Maria Silva", 2],
-    ]);
-
-    const beginningOfMonthUtc = await readDamageAndLossesFile(file, new Date("2026-11-01T01:00:00Z"));
-    assert.deepEqual(beginningOfMonthUtc.losses.offPackages, {
-        month: "2026-10", operators: [{ operator: "Antônio da Costa", quantity: 1 }],
-    });
-
-    const offChanges = [];
-    const unsubscribe = subscribeLossesState((_, change) => offChanges.push(change.offPackagesChanged));
-    t.after(() => {
-        unsubscribe();
-        resetLossesState();
-    });
-    replaceLossesData(result.losses);
-    assert.deepEqual(getLossesState().offPackages, result.losses.offPackages);
-    replaceLossesData(result.losses);
-    assert.deepEqual(offChanges, [true, false]);
-    resetLossesState();
-    assert.equal(getLossesState().offPackages, null);
-    assert.deepEqual(offChanges, [true, false, true]);
-});
-
-test("conta Avarias Recebidas por Data e Log no mês, independentemente do turno", async t => {
+test("conta Avarias Recebidas por data e colaborador do recebimento no mês, independentemente do turno", async t => {
     const workbook = createDamageAndLossesWorkbook();
     const novemberSerial = Date.UTC(2026, 10, 15) / 86_400_000 + 25569;
-    workbook.Sheets["Histórico de Avarias Recebidas"] = XLSX.utils.aoa_to_sheet([
-        ["", "Histórico de Avarias Recebidas"],
-        ["", "Semana", "Data", "Código BR", "Turno", "Tipo de Produto", "Local de Apuração", "Log"],
+    workbook.Sheets["Avarias Recebidas"] = XLSX.utils.aoa_to_sheet([
+        ["", "Avarias Recebidas"],
+        ["", "Semana", "Data", "Código BR", "Turno", "Tipo de Avaria", "Local de Apuração", "Colaborador do Recebimento"],
         ["", "W44", "31/10/2026", "AV1", "AM", "Líquido", "Recebimento", "Ana da Rocha Lima"],
         ["", "W46", "15/11/2026", "AV2", "AM", "Vidro", "Recebimento", " MARIA da SILVA Santos "],
         ["", "W46", new Date(2026, 10, 16, 12), "AV2", "PM2", "Vidro", "Expedição", "Maria   da Silva Santos"],
@@ -137,9 +87,8 @@ test("conta Avarias Recebidas por Data e Log no mês, independentemente do turno
         ["", "W46", "", "AV7", "AM", "Vidro", "Recebimento", "Sem Data"],
     ]);
     const file = createFile(workbook);
-    const { damage, losses } = await readDamageAndLossesFile(file, new Date("2026-11-16T15:00:00Z"));
+    const { damage } = await readDamageAndLossesFile(file, new Date("2026-11-16T15:00:00Z"));
     assert.equal(damage.receivedDamage.month, "2026-11");
-    assert.equal(losses.offPackages, null);
     assert.deepEqual(buildEmployeeOccurrenceRanking(damage.receivedDamage.operators).map(entry => [
         entry.displayName, entry.quantity,
     ]), [
@@ -168,22 +117,10 @@ test("conta Avarias Recebidas por Data e Log no mês, independentemente do turno
     assert.deepEqual(receivedDamageChanges, [true, false, true]);
 });
 
-test("prioriza Histórico de Avarias Recebidas e aceita o nome anterior em arquivos antigos", () => {
-    const workbook = createDamageAndLossesWorkbook();
-    const current = "Histórico de Avarias Recebidas";
-    const legacy = "Avarias Recebidas";
-    workbook.Sheets[legacy] = workbook.Sheets[current];
-    workbook.SheetNames.unshift(legacy);
-    assert.equal(findDamageMonthSource(workbook).productSource.sheetName, current);
-
-    workbook.SheetNames = workbook.SheetNames.filter(name => name !== current);
-    assert.equal(findDamageMonthSource(workbook).productSource.sheetName, legacy);
-});
-
 test("cada histórico seleciona seu próprio mês quando um bloco só tem dados anteriores", () => {
     const workbook = createDamageAndLossesWorkbook();
     const sheet = workbook.Sheets[historyName];
-    for (const [address, day] of [["B3", 1], ["B4", 5], ["B5", 6]]) {
+    for (const [address, day] of [["C12", 1], ["C13", 5], ["C14", 6]]) {
         sheet[address] = { t: "d", v: new Date(2026, 8, day, 12) };
     }
 
@@ -200,7 +137,7 @@ test("cada histórico seleciona seu próprio mês quando um bloco só tem dados 
 test("identifica os blocos pelos títulos mesmo se as posições forem trocadas", () => {
     const workbook = createDamageAndLossesWorkbook();
     const rows = XLSX.utils.sheet_to_json(workbook.Sheets[historyName], {
-        header: 1, defval: "", raw: true, blankrows: false,
+        header: 1, defval: "", raw: true, blankrows: false, range: "B10:O15",
     });
     workbook.Sheets[historyName] = XLSX.utils.aoa_to_sheet(rows.map(row => [
         ...row.slice(10, 14), ...Array(6).fill(""), ...row.slice(0, 4),
@@ -212,30 +149,56 @@ test("identifica os blocos pelos títulos mesmo se as posições forem trocadas"
 
 test("não usa o cabeçalho do bloco vizinho quando faltam colunas de avarias", () => {
     const workbook = createDamageAndLossesWorkbook();
-    delete workbook.Sheets[historyName].C2;
+    delete workbook.Sheets[historyName].D11;
     assert.throws(() => findDamageMonthSource(workbook), /bloco Histórico de Avarias.*colunas necessárias/);
     assert.equal(createLossesMonthData(findLossesMonthSource(workbook), referenceDate).importedRows, 4);
 });
 
 test("informa bloco ausente e cabeçalho incompleto nas perdas", () => {
     const workbook = createDamageAndLossesWorkbook();
-    delete workbook.Sheets[historyName].N2;
+    delete workbook.Sheets[historyName].O11;
     assert.throws(() => findLossesMonthSource(workbook), /bloco Histórico de Perdas.*Situação/);
 
-    delete workbook.Sheets[historyName].K1;
+    delete workbook.Sheets[historyName].L10;
     assert.throws(() => findLossesMonthSource(workbook), /não possui o bloco Histórico de Perdas/);
 });
 
 test("exige a nova aba unificada em vez do modelo antigo com abas separadas", async () => {
     const workbook = createDamageAndLossesWorkbook();
-    XLSX.utils.book_append_sheet(workbook, workbook.Sheets[historyName], "Histórico de Avarias");
-    XLSX.utils.book_append_sheet(workbook, workbook.Sheets[historyName], "Histórico de Análises");
     workbook.SheetNames = workbook.SheetNames.filter(name => name !== historyName);
     delete workbook.Sheets[historyName];
 
-    assert.throws(() => findDamageMonthSource(workbook), /não possui a aba Histórico de Avarias e Perdas/);
-    assert.throws(() => findLossesMonthSource(workbook), /não possui a aba Histórico de Avarias e Perdas/);
+    assert.throws(() => findDamageMonthSource(workbook), /não possui a aba Histórico Geral/);
+    assert.throws(() => findLossesMonthSource(workbook), /não possui a aba Histórico Geral/);
     assert.equal(findDamageMonthSource(workbook, { required: false }), null);
     assert.equal(findLossesMonthSource(workbook, { required: false }), null);
-    await assert.rejects(readDamageAndLossesFile(createFile(workbook), referenceDate), /Histórico de Avarias e Perdas/);
+    await assert.rejects(readDamageAndLossesFile(createFile(workbook), referenceDate), /Histórico Geral/);
+});
+
+test("importa a taxa anual com históricos vazios ou parcialmente preenchidos", async () => {
+    const workbook = createDamageAndLossesWorkbook();
+    const history = workbook.Sheets[historyName];
+    function clearColumns(columns) {
+        for (let row = 12; row <= 15; row++) {
+            for (const column of columns) delete history[column + row];
+        }
+    }
+
+    clearColumns("BCDE");
+    const partial = await readDamageAndLossesFile(createFile(workbook), referenceDate);
+    assert.equal(partial.damage.importedRows, 0);
+    assert.equal(partial.losses.importedRows, 4);
+    assert.equal(partial.lossesRate.importedRows, 12);
+
+    clearColumns("LMNO");
+    const empty = await readDamageAndLossesFile(createFile(workbook), referenceDate);
+    for (const section of [empty.damage, empty.losses]) {
+        assert.deepEqual(section.days, []);
+        assert.equal(section.monthIndex, referenceDate.getMonth());
+        assert.equal(section.fallbackUsed, false);
+    }
+    assert.equal(empty.lossesRate.importedRows, 12);
+
+    history.D12 = { t: "s", v: "BR123" };
+    await assert.rejects(readDamageAndLossesFile(createFile(workbook), referenceDate), /Nenhuma avaria válida/);
 });

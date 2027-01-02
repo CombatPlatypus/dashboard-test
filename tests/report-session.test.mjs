@@ -103,10 +103,9 @@ function populateMissingReports() {
     });
     Object.assign(damage.losses, {
         monthIndex: 9, year: 2026, sourceFileName: "avarias.xlsx", sourceSheetName: "Histórico de Avarias e Perdas",
-        days: [{ date: "2026-10-15", underReview: 4, confirmedLosses: 2, returnedPackages: 1,
-            recoveryDone: 2, recoveryPending: 1, recoveryInvalidId: 1, recoveryUninformed: 2 }],
+        days: [{ date: "2026-10-15", underReview: 4, confirmedLosses: 2,
+            recoveryDone: 2, recoveryPending: 1, recoveryUninformed: 2 }],
         history: [{ date: "2026-10-15", packageCode: "BRL1", situation: "Lost" }],
-        offPackages: { month: "2026-10", operators: [{ operator: "Ana Rosa Silva", quantity: 2 }] },
     });
     payload.reports.parcel = {
         rows: [
@@ -226,9 +225,7 @@ test("arquivo salvo restaura os sete relatórios e o histórico do Ranking de Co
     assert.deepEqual(original.reports["damage-and-losses"].receivedDamage, {
         month: "2026-10", operators: [{ operator: "João de Souza Lima", quantity: 1 }],
     });
-    assert.deepEqual(original.reports["damage-and-losses"].losses.offPackages, {
-        month: "2026-10", operators: [{ operator: "Ana Rosa Silva", quantity: 2 }],
-    });
+    assert.equal("offPackages" in original.reports["damage-and-losses"].losses, false);
     const legacy = structuredClone(original);
     legacy.reports["overall-analysis"].operatorDirectory = [
         { operator: "Ana Rosa Silva", opsCode: "ops28" },

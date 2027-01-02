@@ -4,7 +4,6 @@ import {
     subscribeExpeditionState,
 } from "../expedition/state.js";
 import { getDamageAndLossesState, subscribeDamageAndLossesState } from "../damage-and-losses/state.js";
-import { getLossesState, subscribeLossesState } from "../damage-and-losses/losses-state.js";
 import { getReceiptState, subscribeReceiptState } from "../receipt/state.js";
 import { requestReportUpdate } from "../core/report-updates.js";
 import {
@@ -80,19 +79,17 @@ function initializeEmployeeRankingController(root) {
     const labelingErrorsBody = area?.querySelector("#employeeRankingLabelingErrorsBody");
     const receivedDamageBody = area?.querySelector("#employeeRankingReceivedDamageBody");
     const expeditionBody = area?.querySelector("#employeeRankingExpeditionBody");
-    const offPackagesBody = area?.querySelector("#employeeRankingOffPackagesBody");
     const copyButton = panel?.querySelector("#employeeRankingCopyButton");
     const imageButton = panel?.querySelector("#employeeRankingImageButton");
     const importButton = panel?.querySelector("#employeeRankingImportButton");
     const clearButton = panel?.querySelector("#employeeRankingClearButton");
-    if (!tables || !receiptBody || !labelingErrorsBody || !receivedDamageBody || !expeditionBody || !offPackagesBody ||
+    if (!tables || !receiptBody || !labelingErrorsBody || !receivedDamageBody || !expeditionBody ||
         !copyButton || !imageButton || !importButton || !clearButton) {
         return false;
     }
 
     const monthlyTables = {
         receivedDamageRanking: { body: receivedDamageBody, label: "Avarias Recebidas" },
-        offPackagesRanking: { body: offPackagesBody, label: "Pacotes OFF" },
     };
     const monthlySources = {};
     const rankings = {};
@@ -293,16 +290,10 @@ function initializeEmployeeRankingController(root) {
             requestReportUpdate(renderMonthlyRankings, { receivedDamageRanking: damage.receivedDamage });
         }
     });
-    subscribeLossesState((losses, change) => {
-        if (change.offPackagesChanged) {
-            requestReportUpdate(renderMonthlyRankings, { offPackagesRanking: losses.offPackages });
-        }
-    });
     subscribeEmployeeRankingHistory((_, scope) => requestReportUpdate(renderOperationalRankings, scope));
     renderOperationalRankings({ receipt: true, labelingErrors: true, expedition: true });
     initialized = renderMonthlyRankings({
         receivedDamageRanking: getDamageAndLossesState().receivedDamage,
-        offPackagesRanking: getLossesState().offPackages,
     }, false);
     return initialized;
 }

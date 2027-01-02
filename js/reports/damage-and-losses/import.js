@@ -29,22 +29,16 @@ const DAMAGE_HUB_STATION =
     "LM Hub_SP_Santos_PraiaGrande_02";
 
 const DAMAGE_HISTORY_SHEET_NAME =
-    "historico de avarias e perdas";
+    "historico geral";
 
 const DAMAGE_PRODUCT_SHEET_NAME =
-    "historico de avarias recebidas";
-
-const LEGACY_DAMAGE_PRODUCT_SHEET_NAME =
     "avarias recebidas";
 
 const DAMAGE_BASE_SHEET_NAME =
-    "base de avarias";
+    "historico de avarias";
 
 const LOSSES_BASE_SHEET_NAME =
-    "base de analises";
-
-const LOSSES_RETURNED_HISTORY_SHEET_NAME =
-    /^historicos? de retornados$/;
+    "historico de analises";
 
 const damageFileExtensions =
     new Set([
@@ -96,7 +90,7 @@ const damageProductColumnAliases =
         ],
 
         productType: [
-            "tipo de produto",
+            "tipo de avaria",
             "tipo produto",
             "product type",
         ],
@@ -133,25 +127,9 @@ const lossesRecoveryColumnAliases =
         ],
     });
 
-const lossesReturnedColumnAliases =
-    Object.freeze({
-        date: [
-            "devolucao",
-            "data da devolucao",
-            "data de devolucao",
-        ],
-
-        packageCode:
-            lossesColumnAliases.packageCode,
-    });
-
 const receivedDamageColumnAliases = {
     date: damageColumnAliases.date,
-    operator: ["log"],
-};
-const offPackagesColumnAliases = {
-    date: ["expedicao", "data da expedicao", "data de expedicao"],
-    operator: ["log"],
+    operator: ["colaborador do recebimento"],
 };
 const operatorCountMonthFormatter = new Intl.DateTimeFormat("pt-BR", {
     year: "numeric", month: "2-digit", timeZone: "America/Sao_Paulo",
@@ -252,12 +230,6 @@ function isLossesBaseSheetName(value) {
     ) === LOSSES_BASE_SHEET_NAME;
 }
 
-function isLossesReturnedHistorySheetName(value) {
-    return LOSSES_RETURNED_HISTORY_SHEET_NAME.test(
-        normalizeDamageSearchText(value),
-    );
-}
-
 function incrementDamageSocStation(
     stationsByName,
     stationKey,
@@ -304,7 +276,7 @@ function findDamageBaseSource(workbook) {
 
     if (!sheetName) {
         throw new Error(
-            "O arquivo não possui a aba Base de Avarias.",
+            "O arquivo não possui a aba Histórico de Avarias.",
         );
     }
 
@@ -384,13 +356,11 @@ function findDamageProductSource(
     const sheetName =
         workbook.SheetNames.find(
             isDamageProductSheetName,
-        ) ?? workbook.SheetNames.find(
-            name => normalizeDamageSearchText(name) === LEGACY_DAMAGE_PRODUCT_SHEET_NAME,
         );
 
     if (!sheetName) {
         throw new Error(
-            "O arquivo não possui a aba Histórico de Avarias Recebidas.",
+            "O arquivo não possui a aba Avarias Recebidas.",
         );
     }
 
@@ -457,7 +427,7 @@ function findDamageProductSource(
     }
 
     throw new Error(
-        `A aba ${sheetName} não possui as colunas Código BR e Tipo de Produto.`,
+        `A aba ${sheetName} não possui as colunas Código BR e Tipo de Avaria.`,
     );
 }
 
@@ -477,7 +447,7 @@ function readHistorySheet(workbook, required = true) {
         }
 
         throw new Error(
-            "O arquivo não possui a aba Histórico de Avarias e Perdas.",
+            "O arquivo não possui a aba Histórico Geral.",
         );
     }
 
@@ -792,13 +762,6 @@ function findLossesRecoveryColumns(row) {
     );
 }
 
-function findLossesReturnedColumns(row) {
-    return findColumnsByAliases(
-        row,
-        lossesReturnedColumnAliases,
-    );
-}
-
 function normalizeDamagePackageCode(value) {
     return normalizeDamageText(value)
         .replace(/\s+/g, "")
@@ -817,7 +780,7 @@ function findLossesRecoverySource(
 
     if (!sheetName) {
         throw new Error(
-            "O arquivo não possui a aba Base de Análises.",
+            "O arquivo não possui a aba Histórico de Análises.",
         );
     }
 
@@ -892,60 +855,6 @@ function findLossesRecoverySource(
     );
 }
 
-function findLossesReturnedSource(workbook) {
-    const sheetName =
-        workbook.SheetNames.find(
-            isLossesReturnedHistorySheetName,
-        );
-
-    if (!sheetName) {
-        throw new Error(
-            "O arquivo não possui a aba Histórico de Retornados.",
-        );
-    }
-
-    const rows =
-        window.XLSX.utils.sheet_to_json(
-            workbook.Sheets[sheetName],
-            {
-                header: 1,
-                defval: "",
-                raw: true,
-                blankrows: false,
-            },
-        );
-    const searchLimit =
-        Math.min(
-            rows.length,
-            MAX_DAMAGE_HEADER_SEARCH_ROWS,
-        );
-
-    for (
-        let rowIndex = 0;
-        rowIndex < searchLimit;
-        rowIndex += 1
-    ) {
-        const columns =
-            findLossesReturnedColumns(
-                rows[rowIndex],
-            );
-
-        if (columns) {
-            return {
-                sheetName,
-                rows,
-                columns,
-                headerRowIndex: rowIndex,
-                operatorCountColumns: findColumnsByAliases(rows[rowIndex], offPackagesColumnAliases),
-            };
-        }
-    }
-
-    throw new Error(
-        `A aba ${sheetName} não possui as colunas Devolução e Código BR.`,
-    );
-}
-
 function createMonthlyOperatorCounts({ rows, headerRowIndex, operatorCountColumns }, date) {
     if (!operatorCountColumns) return null;
 
@@ -961,7 +870,7 @@ function createMonthlyOperatorCounts({ rows, headerRowIndex, operatorCountColumn
         if (occurrenceDate?.year !== year || occurrenceDate.month !== month) continue;
 
         const operator = normalizeEmployeeRankingName(row[operatorColumn]);
-        if (!operator || /^[-–—]$/.test(operator)) continue;
+        if (!normalizeDamageSearchText(operator)) continue;
 
         const key = operator.toLocaleLowerCase("pt-BR");
         const record = operators.get(key) ?? { operator, quantity: 0 };
@@ -989,7 +898,6 @@ function findLossesMonthSource(
         ? {
             ...source,
             recoverySource: findLossesRecoverySource(workbook),
-            returnedSource: findLossesReturnedSource(workbook),
         }
         : null;
 }
@@ -998,14 +906,12 @@ function classifyLossesRecovery(value) {
     switch (normalizeDamageSearchText(value)) {
         case "feito":
             return "recoveryDone";
-        case "id invalido":
-            return "recoveryInvalidId";
         case "sem dados":
             return "recoveryUninformed";
-        case "aguardando":
+        case "pendente":
             return "recoveryPending";
         default:
-            return normalizeDamageText(value) === "" ? "recoveryUninformed" : null;
+            return normalizeDamageSearchText(value) === "" ? "recoveryUninformed" : null;
     }
 }
 
@@ -1041,17 +947,18 @@ function getSourceMonthCandidates(
     const candidatesByMonth =
         new Map();
 
+    let hasEntries = false;
     for (
         let rowIndex = source.headerRowIndex + 1;
         rowIndex < source.rows.length;
         rowIndex += 1
     ) {
-        const parsedDate =
-            parseDamageDate(
-                source.rows[rowIndex]?.[
-                    source.columns.date
-                ],
-            );
+        const row = source.rows[rowIndex];
+        const dateValue = row?.[source.columns.date];
+        if (normalizeDamageText(dateValue) || normalizeDamageText(row?.[source.columns.packageCode])) {
+            hasEntries = true;
+        }
+        const parsedDate = parseDamageDate(dateValue);
 
         if (!parsedDate) {
             continue;
@@ -1081,7 +988,7 @@ function getSourceMonthCandidates(
         );
     }
 
-    return Array.from(
+    const months = Array.from(
         candidatesByMonth.entries(),
     )
         .sort(
@@ -1094,6 +1001,7 @@ function getSourceMonthCandidates(
                 return candidateDate;
             },
         );
+    return { months: hasEntries ? months : [date], empty: !hasEntries };
 }
 
 function createLossesDataForMonth(
@@ -1119,10 +1027,8 @@ function createLossesDataForMonth(
                 date: dateKey,
                 underReview: 0,
                 confirmedLosses: 0,
-                returnedPackages: 0,
                 recoveryDone: 0,
                 recoveryPending: 0,
-                recoveryInvalidId: 0,
                 recoveryUninformed: 0,
             };
 
@@ -1184,54 +1090,6 @@ function createLossesDataForMonth(
         }
     }
 
-    let returnedImportedRows = 0;
-    let returnedIgnoredRows = 0;
-
-    for (
-        let rowIndex =
-            source.returnedSource.headerRowIndex + 1;
-        rowIndex < source.returnedSource.rows.length;
-        rowIndex += 1
-    ) {
-        const row =
-            source.returnedSource.rows[rowIndex];
-        const receivedDate =
-            row?.[
-                source.returnedSource.columns.date
-            ];
-        const packageCode =
-            normalizeDamagePackageCode(
-                row?.[
-                    source.returnedSource.columns
-                        .packageCode
-                ],
-            );
-
-        if (
-            normalizeDamageText(receivedDate) === "" &&
-            packageCode === ""
-        ) {
-            continue;
-        }
-
-        const parsedDate =
-            parseDamageDate(receivedDate);
-
-        if (
-            !parsedDate ||
-            parsedDate.month - 1 !== monthIndex ||
-            parsedDate.year !== year ||
-            !packageCode
-        ) {
-            returnedIgnoredRows += 1;
-            continue;
-        }
-
-        getDay(parsedDate.key)
-            .returnedPackages += 1;
-        returnedImportedRows += 1;
-    }
-
     return {
         monthIndex,
         year,
@@ -1245,8 +1103,6 @@ function createLossesDataForMonth(
             ),
         importedRows,
         ignoredRows,
-        returnedImportedRows,
-        returnedIgnoredRows,
     };
 }
 
@@ -1258,20 +1114,20 @@ function createLossesMonthData(
         date.getMonth();
     const requestedYear =
         date.getFullYear();
-    const candidates =
+    const { months, empty } =
         getSourceMonthCandidates(
             source,
             date,
         );
 
-    for (const candidateDate of candidates) {
+    for (const candidateDate of months) {
         const result =
             createLossesDataForMonth(
                 source,
                 candidateDate,
             );
 
-        if (result.importedRows > 0) {
+        if (result.importedRows > 0 || empty) {
             return {
                 ...result,
                 requestedMonthIndex,
@@ -1530,20 +1386,20 @@ function createDamageMonthData(
         date.getMonth();
     const requestedYear =
         date.getFullYear();
-    const candidates =
+    const { months, empty } =
         getSourceMonthCandidates(
             source,
             date,
         );
 
-    for (const candidateDate of candidates) {
+    for (const candidateDate of months) {
         const result =
             createDamageDataForMonth(
                 source,
                 candidateDate,
             );
 
-        if (result.importedRows > 0) {
+        if (result.importedRows > 0 || empty) {
             return {
                 ...result,
                 requestedMonthIndex,
@@ -1658,7 +1514,6 @@ async function readDamageAndLossesFile(
             ),
 
             history: createOccurrenceHistory(lossesSource),
-            offPackages: createMonthlyOperatorCounts(lossesSource.returnedSource, date),
 
             sourceFileName:
                 file.name,

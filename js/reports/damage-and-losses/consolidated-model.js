@@ -31,7 +31,8 @@ function getConsolidatedSummary(
         .some(day => day.date.startsWith(currentKey) &&
             (day.hub > 0 || day.soc > 0 || day.underReview > 0 || day.confirmedLosses > 0));
     const period = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), 1, 12);
-    if (!hasCurrentRecords) period.setMonth(period.getMonth() - 1);
+    const fallbackUsed = !hasCurrentRecords && (damageState.days.length > 0 || lossesState.days.length > 0);
+    if (fallbackUsed) period.setMonth(period.getMonth() - 1);
     const monthIndex = period.getMonth();
     const year = period.getFullYear();
     const monthKey = `${year}-${String(monthIndex + 1).padStart(2, "0")}-`;
@@ -59,7 +60,7 @@ function getConsolidatedSummary(
         monthIndex,
         monthName: DAMAGE_MONTH_NAMES[monthIndex],
         year,
-        fallbackUsed: hasData && !hasCurrentRecords,
+        fallbackUsed: hasData && fallbackUsed,
         hasDamageData,
         hasLossesData,
         hub: damage.hub,

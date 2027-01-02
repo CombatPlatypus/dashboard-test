@@ -245,7 +245,7 @@ try {
         damage.replaceDamageAndLossesData({ monthIndex: 9, year: 2026,
             days: [{ date: "2026-10-19", hub: 3, soc: 2 }] });
         losses.replaceLossesData({ monthIndex: 9, year: 2026,
-            days: [{ date: "2026-10-19", underReview: 8, confirmedLosses: 2, returnedPackages: 5 }] });
+            days: [{ date: "2026-10-19", underReview: 8, confirmedLosses: 2 }] });
         const months = Array.from({ length: 12 }, () => ({}));
         months[0] = { moved: 100000, lost: 24, damage: 6, possibleLosses: 81 };
         months[9] = { moved: 1000000, lost: 120, damage: 30, possibleLosses: 8 };
@@ -474,7 +474,7 @@ try {
     assert.equal(await report.locator("#finalReport-LossesTable thead button").count(), 0);
     assert.equal(await report.locator("#finalReport-LossesTable [aria-sort]").count(), 0);
     assert.deepEqual(await report.locator("#finalReport-LossesTable tbody tr td:last-child").allTextContents(),
-        ["3", "2", "8", "2", "5"]);
+        ["3", "2", "8", "2"]);
     await report.screenshot({ path: path.join(output, "relatorio-final-desktop.png"), fullPage: true });
     await report.locator(".cards").screenshot({ path: path.join(output, "cards-html-exportado.png") });
     await report.setViewportSize({ width: 800, height: 1000 });

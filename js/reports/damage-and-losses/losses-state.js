@@ -3,7 +3,6 @@ import {
 } from "./state.js";
 
 import { normalizeOccurrenceHistory } from "./history.js";
-import { cloneMonthlyOperatorCounts, isValidMonthlyOperatorCounts } from "./monthly-operator-counts.js";
 
 const lossesStateListeners =
     new Set();
@@ -53,14 +52,10 @@ function createLossesDayRecord(values = {}) {
             normalizeLossesCount(values.underReview),
         confirmedLosses:
             normalizeLossesCount(values.confirmedLosses),
-        returnedPackages:
-            normalizeLossesCount(values.returnedPackages),
         recoveryDone:
             normalizeLossesCount(values.recoveryDone),
         recoveryPending:
             normalizeLossesCount(values.recoveryPending),
-        recoveryInvalidId:
-            normalizeLossesCount(values.recoveryInvalidId),
         recoveryUninformed:
             normalizeLossesCount(values.recoveryUninformed),
     };
@@ -78,7 +73,6 @@ function createInitialLossesState() {
         sourceSheetName: "",
         days: [],
         history: [],
-        offPackages: null,
     };
 }
 
@@ -88,7 +82,6 @@ const lossesState =
 function getLossesState() {
     return {
         history: lossesState.history.map(record => ({ ...record })),
-        offPackages: cloneMonthlyOperatorCounts(lossesState.offPackages),
         monthIndex: lossesState.monthIndex,
         monthName: lossesState.monthName,
         year: lossesState.year,
@@ -159,11 +152,6 @@ function replaceLossesData(values = {}) {
         );
     }
 
-    if (!isValidMonthlyOperatorCounts(values.offPackages)) {
-        throw new TypeError("Os dados de Pacotes OFF são inválidos.");
-    }
-    const offPackages = cloneMonthlyOperatorCounts(values.offPackages);
-    const offPackagesChanged = JSON.stringify(offPackages) !== JSON.stringify(lossesState.offPackages);
     const daysByDate =
         new Map();
 
@@ -222,11 +210,9 @@ function replaceLossesData(values = {}) {
         );
 
     lossesState.history = normalizeOccurrenceHistory(values.history);
-    lossesState.offPackages = offPackages;
 
     notifyLossesState({
         type: "losses-data-replaced",
-        offPackagesChanged,
     });
 
     return true;
@@ -281,10 +267,8 @@ function createLossesMetrics(days) {
     const metrics = {
         underReview: 0,
         confirmedLosses: 0,
-        returnedPackages: 0,
         recoveryDone: 0,
         recoveryPending: 0,
-        recoveryInvalidId: 0,
         recoveryUninformed: 0,
     };
 
@@ -295,14 +279,10 @@ function createLossesMetrics(days) {
                     normalizeLossesCount(day.underReview);
                 metrics.confirmedLosses +=
                     normalizeLossesCount(day.confirmedLosses);
-                metrics.returnedPackages +=
-                    normalizeLossesCount(day.returnedPackages);
                 metrics.recoveryDone +=
                     normalizeLossesCount(day.recoveryDone);
                 metrics.recoveryPending +=
                     normalizeLossesCount(day.recoveryPending);
-                metrics.recoveryInvalidId +=
-                    normalizeLossesCount(day.recoveryInvalidId);
                 metrics.recoveryUninformed +=
                     normalizeLossesCount(day.recoveryUninformed);
             },
@@ -314,7 +294,6 @@ function createLossesMetrics(days) {
     metrics.packRecoveryTotal =
         metrics.recoveryDone +
         metrics.recoveryPending +
-        metrics.recoveryInvalidId +
         metrics.recoveryUninformed;
 
     return metrics;
@@ -484,7 +463,7 @@ function getLossesSummary(
     }
 
     return {
-        hasData: monthMetrics.total > 0,
+        hasData: monthMetrics.total > 0 || Boolean(state.sourceFileName),
         ...monthMetrics,
         chartDays:
             chartPeriods[0]?.days || [],
@@ -504,7 +483,6 @@ function restoreLossesState(sessionState) {
 }
 
 function resetLossesState() {
-    const offPackagesChanged = lossesState.offPackages !== null;
     Object.assign(
         lossesState,
         createInitialLossesState(),
@@ -512,7 +490,6 @@ function resetLossesState() {
 
     notifyLossesState({
         type: "losses-report-reset",
-        offPackagesChanged,
     });
 
     return true;
